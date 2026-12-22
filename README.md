@@ -2,7 +2,7 @@
 
 Compare orders with shipments by order number and SKU. See which items were short, which were over, and which appear in only one file.
 
-**[Download Order Check](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest) · [中文说明](#中文说明)
+**[Download Order Check](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest) · [Paid customization](#paid-customization) · [中文说明](#中文说明)
 
 Extract the ZIP and open `index.html` in a browser. The three tools work offline. Your files stay on your device.
 
@@ -31,11 +31,23 @@ Each row counts, even an identical row. Remove duplicated exports, returns and c
 
 The **Carton worksheet** prepares a freight inquiry in English and Chinese. **部品照合** checks a Japanese parts list for inconsistent names under one part number.
 
+## Paid customization
+
+Do you combine overlapping shipment exports? Order Check counts every row. A custom rule could flag two rows with the same shipment line ID for review, while keeping two separate deliveries of five units each.
+
+[Ask about a paid change](https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%7C%20Paid%20customization&body=This%20request%20will%20be%20public.%20Use%20made-up%20examples%20only.%20Leave%20out%20real%20files%20and%20contact%20details.%0A%0AWhich%20step%20takes%20the%20most%20time%3F%0A%0AExample%20input%20%28fictional%20rows%29%3A%0A%0AExpected%20result%3A). Include a few made-up rows and the result you need. The offline tools remain free. You can ask without committing to a purchase.
+
+GitHub requires sign-in. Your request will be public. Leave out real files, order details and contact information.
+
 ## 中文说明
 
 解压后用浏览器打开 `index.html`，点击右上角的“中文”。点击“载入示例”可检查一组虚构订单。订购和发货合计都是 40 件，仍有 4 项差异。
 
 核对自己的订单时，先清空两表，再分别粘贴带表头的 Excel 单元格，或打开 UTF-8 编码的 CSV、TSV。确认订单号、商品编码和数量三列。同一订单的同款商品分批发货会累加，重复导入的记录也会计入。点击“行号”查原表，筛选后导出 CSV。刷新前请先保存结果。
+
+如果两份发货表有重叠，现有工具会把每行都计入合计。可以[咨询付费定制](https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%7C%20%E4%BB%98%E8%B4%B9%E5%AE%9A%E5%88%B6%E5%92%A8%E8%AF%A2&body=%E5%86%85%E5%AE%B9%E5%B0%86%E5%85%AC%E5%BC%80%E3%80%82%E8%AF%B7%E5%8F%AA%E7%94%A8%E8%99%9A%E6%9E%84%E6%95%B0%E6%8D%AE%EF%BC%8C%E4%B8%8D%E4%B8%8A%E4%BC%A0%E7%9C%9F%E5%AE%9E%E6%96%87%E4%BB%B6%EF%BC%8C%E4%B8%8D%E7%95%99%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E3%80%82%0A%0A%E5%93%AA%E4%B8%80%E6%AD%A5%E6%9C%80%E8%B4%B9%E6%97%B6%E9%97%B4%EF%BC%9F%0A%0A%E7%A4%BA%E4%BE%8B%E8%BE%93%E5%85%A5%EF%BC%88%E8%99%9A%E6%9E%84%E5%87%A0%E8%A1%8C%E5%8D%B3%E5%8F%AF%EF%BC%89%0A%0A%E5%B8%8C%E6%9C%9B%E5%BE%97%E5%88%B0%E7%9A%84%E7%BB%93%E6%9E%9C)，例如把发货明细编号相同的两行标出来，保留编号不同的两次发货。离线工具仍免费，咨询不会下单。
+
+需要登录 GitHub。内容将公开，请只用虚构的几行数据说明预期结果，不上传真实文件，不留订单信息或联系方式。
 
 ## Feedback
 
