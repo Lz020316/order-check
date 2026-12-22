@@ -6,6 +6,8 @@ Compare orders with shipments by order number and SKU. See which items were shor
 
 Extract the ZIP and open `index.html` in a browser. The three tools work offline. Your files stay on your device.
 
+**Using Shopify?** Copy the `Name`, `Lineitem sku` and `Lineitem quantity` columns into Orders. Keep the `#` in order numbers on both sides. [Try a split shipment with fictional data](https://github.com/Lz020316/order-check/releases/tag/v1.1.0).
+
 ## Both totals are 40. What went wrong?
 
 Select **Try an example** or open the [orders](orders.csv) and [shipments](shipments.csv) files. In this fictional shipment, four lines need a second look.
@@ -42,6 +44,8 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 ## 中文说明
 
 解压后用浏览器打开 `index.html`，点击右上角的“中文”。点击“载入示例”可检查一组虚构订单。订购和发货合计都是 40 件，仍有 4 项差异。
+
+**使用 Shopify 时**，把 `Name`、`Lineitem sku` 和 `Lineitem quantity` 三列连表头粘贴到订单表。两表订单号的 `#` 等前缀要一致。[试算一张分批发货的订单](https://github.com/Lz020316/order-check/releases/tag/v1.1.0)。
 
 核对自己的订单时，先清空两表，再分别粘贴带表头的 Excel 单元格，或打开 UTF-8 编码的 CSV、TSV。确认订单号、商品编码和数量三列。同一订单的同款商品分批发货会累加，重复导入的记录也会计入。点击“行号”查原表，筛选后导出 CSV。刷新前请先保存结果。
 
