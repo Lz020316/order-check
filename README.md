@@ -8,6 +8,8 @@ Extract the ZIP and open `index.html` in a browser. The three tools work offline
 
 **Using Shopify?** Copy the `Name`, `Lineitem sku` and `Lineitem quantity` columns into Orders. Keep the `#` in order numbers on both sides. [Try a split shipment with fictional data](https://github.com/Lz020316/order-check/releases/tag/v1.1.0).
 
+**Only have warehouse shipment IDs?** Turn on **Match warehouse shipment IDs to order numbers** and add your two-column lookup. [Try one order split across two warehouse IDs](https://github.com/Lz020316/order-check/releases/tag/v1.2.0). If you use Bagisto, keep the store order number (`increment_id`) consistent across the order lines and the lookup.
+
 ## Both totals are 40. What went wrong?
 
 Select **Try an example** or open the [orders](orders.csv) and [shipments](shipments.csv) files. In this fictional shipment, four lines need a second look.
@@ -25,11 +27,11 @@ The 12 clips on SO-218 arrived in two batches of seven and five. Choose **Lines*
 
 ## Compare your own files
 
-1. Choose **Clear both**. Copy cells from Excel with the header row, or open one UTF-8 CSV or TSV per side. For an XLSX workbook, copy the cells.
+1. Clear the existing tables. Copy cells from Excel with the header row, or open one UTF-8 CSV or TSV per side. For an XLSX workbook, copy the cells.
 2. Check the columns for order number, SKU and quantity. Keep leading zeros in your source data. Letter case matters.
 3. Review missing records and quantity differences. Select a row to see the source line numbers. The export includes all pages matching your filters. Import identifiers as text in Excel.
 
-Each row counts, even an identical row. Remove duplicated exports, returns and cancelled orders first. Use whole units. Each input supports up to 25,000 data rows, 150 columns and 5 MB. Export before reloading.
+Every order and shipment row counts, even an identical row. Remove duplicated exports, returns and cancelled orders first. Use whole units. Each input supports up to 25,000 data rows, 150 columns and 5 MB. Export before reloading.
 
 The **Carton worksheet** prepares a freight inquiry in English and Chinese. **部品照合** checks a Japanese parts list for inconsistent names under one part number.
 
@@ -47,7 +49,9 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 **使用 Shopify 时**，把 `Name`、`Lineitem sku` 和 `Lineitem quantity` 三列连表头粘贴到订单表。两表订单号的 `#` 等前缀要一致。[试算一张分批发货的订单](https://github.com/Lz020316/order-check/releases/tag/v1.1.0)。
 
-核对自己的订单时，先清空两表，再分别粘贴带表头的 Excel 单元格，或打开 UTF-8 编码的 CSV、TSV。确认订单号、商品编码和数量三列。同一订单的同款商品分批发货会累加，重复导入的记录也会计入。点击“行号”查原表，筛选后导出 CSV。刷新前请先保存结果。
+**外仓只回传发货单号时**，勾选“用对照表将仓库发货单号关联到订单号”，再导入发货单号和订单号两列。[试算一张订单分两次发货](https://github.com/Lz020316/order-check/releases/tag/v1.2.0)。使用 Bagisto 时，订单表和对照表应采用相同的订单编号，例如店铺订单号 `increment_id`。
+
+核对自己的订单时，先清空原表，再分别粘贴带表头的 Excel 单元格，或打开 UTF-8 编码的 CSV、TSV。确认订单号、商品编码和数量三列。同一订单的同款商品分批发货会累加，重复导入的记录也会计入。点击“行号”查原表，筛选后导出 CSV。刷新前请先保存结果。
 
 如果两份发货表有重叠，现有工具会把每行都计入合计。可以[咨询付费定制](https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%7C%20%E4%BB%98%E8%B4%B9%E5%AE%9A%E5%88%B6%E5%92%A8%E8%AF%A2&body=%E5%86%85%E5%AE%B9%E5%B0%86%E5%85%AC%E5%BC%80%E3%80%82%E8%AF%B7%E5%8F%AA%E7%94%A8%E8%99%9A%E6%9E%84%E6%95%B0%E6%8D%AE%EF%BC%8C%E4%B8%8D%E4%B8%8A%E4%BC%A0%E7%9C%9F%E5%AE%9E%E6%96%87%E4%BB%B6%EF%BC%8C%E4%B8%8D%E7%95%99%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E3%80%82%0A%0A%E5%93%AA%E4%B8%80%E6%AD%A5%E6%9C%80%E8%B4%B9%E6%97%B6%E9%97%B4%EF%BC%9F%0A%0A%E7%A4%BA%E4%BE%8B%E8%BE%93%E5%85%A5%EF%BC%88%E8%99%9A%E6%9E%84%E5%87%A0%E8%A1%8C%E5%8D%B3%E5%8F%AF%EF%BC%89%0A%0A%E5%B8%8C%E6%9C%9B%E5%BE%97%E5%88%B0%E7%9A%84%E7%BB%93%E6%9E%9C)，例如把发货明细编号相同的两行标出来，保留编号不同的两次发货。离线工具仍免费，咨询不会下单。
 
