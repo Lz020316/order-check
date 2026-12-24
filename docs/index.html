@@ -391,10 +391,20 @@ const $=sel=>document.querySelector(sel);
 const sides=['orders','ships','links'];
 const names=['Orders|订单表','Shipments|发货表','Order lookup|发货单对照表'];
 const linkMode=$('#link-mode');
-const sample=[
-  'Order,SKU,Ordered\nSO-218,CLIP,12\nSO-218,BOLT,8\nSO-219,RAIL,6\nSO-220,PIN,4\nSO-221,CASE,10',
-  'Order,SKU,Shipped\nSO-218,CLIP,7\nSO-218,CLIP,5\nSO-218,BOLT,6\nSO-219,RAIL,8\nSO-221,CASE,10\nSO-222,PIN,4'
-];
+const examples={
+  '#sample':[
+    'Order,SKU,Ordered\nSO-218,CLIP,12\nSO-218,BOLT,8\nSO-219,RAIL,6\nSO-220,PIN,4\nSO-221,CASE,10',
+    'Order,SKU,Shipped\nSO-218,CLIP,7\nSO-218,CLIP,5\nSO-218,BOLT,6\nSO-219,RAIL,8\nSO-221,CASE,10\nSO-222,PIN,4'
+  ],
+  '#combined':[
+    'Name,Lineitem sku,Lineitem quantity\n#1052,CUP,1\n#1057,CUP,2',
+    'Order,SKU,Shipped,Parcel\n#1052,CUP,2,P1\n#1057,CUP,1,P1'
+  ],
+  '#swapped':[
+    'Order,SKU,Ordered\n100,KIT,1\n102,KIT,1\n108,KIT,1\n110,KIT,1',
+    'Order,SKU,Shipped\n100,KIT,1\n103,KIT,1\n107,KIT,1\n110,KIT,1'
+  ]
+};
 const labels=['Order|订单号','SKU|商品编码','Ordered|订购','Shipped|发货','Difference|差额','Status|状态','Source lines|原表行号'];
 const shipmentId='Shipment ID|发货单号';
 function roles(i){
@@ -417,7 +427,7 @@ const errors={
   duplicate:'Choose different columns for each field.|每个字段请选择不同的列。',
   missingId:'Fill in both identifiers without line breaks or tabs.|请填全两项编号，不能含换行或制表符。',
   needLinks:'Include shipment ID and order number columns with headers.|请包含发货单号、订单号两列及表头。',
-  conflict:'This shipment ID points to more than one order.|这个发货单号对应多个订单号。',
+  conflict:'One shipment ID points to multiple orders. For a shared parcel, turn off the lookup and enter the packed quantity for each order and SKU.|一个发货单号对应多个订单号。合箱发货请关闭对照表，按原订单号和商品编码填写各自的实装数量。',
   unlinked:'Shipment ID missing from the lookup. Check the ID column and the lookup.|对照表中找不到这个发货单号。请核对所选列和对照表。',
   longId:'Limit each identifier to 160 characters.|编号长度不能超过 160 个字符。',
   badQty:'Use whole units from 0 to 999999999, with no separators.|数量须为 0 至 999999999 的整数，不加分隔符。',
@@ -508,6 +518,8 @@ function parse(m,modeChanged=false){
 }
 function setInput(m,value,example=false,name=''){
   m.seq++; m.name=name; m.sample=example; m.area.value=value; m.source=null;
+  if(example) m.area.style.height='calc('+value.split('\n').length+'lh + 24px)';
+  else if(!value) m.area.style.removeProperty('height');
   parse(m);
 }
 async function load(m,files){
@@ -532,8 +544,8 @@ function replaceAll(example){
   if(inputs.some(m=>m.area.value&&!m.sample)&&!confirm(t('Replace all tables and discard the current results?|替换所有表格并清除当前核对结果？'))) return;
   linkMode.checked=false;
   $('#lookup').hidden=true;
-  inputs.forEach((m,i)=>setInput(m,example&&i<2?sample[i]:'',example&&i<2));
-  if(!example&&location.hash==='#sample')location.hash='';
+  inputs.forEach((m,i)=>setInput(m,example?.[i]??'',Boolean(example?.[i])));
+  if(!example&&examples[location.hash])location.hash='';
   refresh();
 }
 function refresh(clearFilter=true){
@@ -637,11 +649,12 @@ linkMode.onchange=()=>{
   if(ships.source) parse(ships,true);
   locale(zh);
 };
-$('#sample').onclick=()=>replaceAll(true);$('#reset').onclick=()=>replaceAll(false);
+$('#sample').onclick=()=>replaceAll(examples[location.hash]??examples['#sample']);
+$('#reset').onclick=()=>replaceAll();
 $('#query').oninput=filterReport;$('#filter').onchange=filterReport;
 for(const [id,step] of [['back',-1],['next',1]])$('#'+id).onclick=()=>{page+=step;render();$('.filters').scrollIntoView({block:'nearest'})};
 locale(navigator.language.toLowerCase().startsWith('zh'));
-if(location.hash==='#sample')replaceAll(true);
+if(examples[location.hash])replaceAll(examples[location.hash]);
 </script>
 </body>
 </html>

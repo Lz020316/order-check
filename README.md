@@ -14,6 +14,10 @@ For private records, extract all six files to one folder and open `index.html` o
 
 **Using Shopify?** Copy the `Name`, `Lineitem sku` and `Lineitem quantity` columns into Orders. Keep the `#` in order numbers on both sides. [Try a split shipment with fictional data](https://github.com/Lz020316/order-check/releases/tag/v1.1.0).
 
+**Two orders in one parcel?** [Check a three-cup shipment](https://lz020316.github.io/order-check/#combined). The packer recorded two cups for #1052 and one for #1057. Swap the two quantities in Shipments to match the orders. Both totals stay at three while **To review** falls from two to zero. Use the original order number and packed quantity on each SKU line. A shared parcel ID alone cannot tell you how to split the contents.
+
+**Four orders in, four orders out.** [Find the two substitutions](https://lz020316.github.io/order-check/#swapped). Both lists have four distinct IDs ranging from 100 to 110. Even the ID sums are equal. Filter by **To review** to see which two orders lack shipment records and which two shipments lack orders. All examples use fictional data.
+
 **Importing WooCommerce shipments?** [Check five fictional rows](https://lz020316.github.io/order-check/fulfillments.html#sample). Lines 2 and 3 list different parts under the same order and tracking number. [WooCommerce may skip the later row](https://developer.woocommerce.com/docs/features/fulfillments/csv-import/). Review both lines against the packing slip. The **Tracking numbers** tool checks up to 5,000 rows (5 MB) without connecting to your store.
 
 **Only have warehouse shipment IDs?** Turn on **Match warehouse shipment IDs to order numbers** and add your two-column lookup. [Try one order split across two warehouse IDs](https://github.com/Lz020316/order-check/releases/tag/v1.2.0). If you use Bagisto, keep the store order number (`increment_id`) consistent across the order lines and the lookup.
@@ -70,6 +74,10 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 [CNC 棒料采购试算](https://lz020316.github.io/order-check/bar-stock.html#zh)可比较两种下单数量。示例中每根棒料能切 12 件，订单从 24 件改到 25 件要多买一根，最后一根还剩 2,697 毫米可用。可修改尺寸、锯缝、预留、美元采购价和数量，再打印结果。每件计一次切割，两种方案各自使用新料，不抵扣余料，不含加工、调机或税费。离线版可打开 `bar-stock.html`。
 
 [直接试算一组虚构订单](https://lz020316.github.io/order-check/#sample)，可在右上角切换为中文。订购和发货合计都是 40 件，逐项核对仍有 4 处差异。[从空表开始](https://lz020316.github.io/order-check/)时，表格在当前浏览器中处理，无需上传。涉及内部数据时，建议[下载离线包](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)，将六个文件解压到同一文件夹，断网打开 `index.html`。首页顶部可进入装箱询价、发货运单核对、包裹交接、棒料采购和日文部件照合。
+
+[两单合箱](https://lz020316.github.io/order-check/#combined)里一共 3 个杯子，发货表把两单数量写反了。把 #1052 的数量改为 1、#1057 改为 2，待核对项就会从 2 条变成 0 条。合箱时保留每行的原订单号和实装数量，仅凭一个包裹号无法拆出各单件数。
+
+[四单进、四单出](https://lz020316.github.io/order-check/#swapped)里订单号的去重数、最大值、最小值和总和都相同。筛选「待核对」，能看到两个缺发货记录的订单和两个找不到订单的发货记录。两组示例均为虚构数据。
 
 **核对 Amazon 自配送订单时**，从[订单报告](https://sellercentral.amazon.com/gp/help/external/G201648780?locale=en-US)中只复制 `order-id`、`sku`、`quantity-purchased` 三列，保留表头。发货表使用同批订单的 `order-id`、`sku`、`quantity-shipped`。请剔除买家资料、取消订单及退货。[试算两边合计都是 8 件的拆单](https://github.com/Lz020316/order-check/releases/tag/v1.4.0)。
 
