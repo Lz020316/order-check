@@ -16,6 +16,12 @@ For private records, extract the ZIP and open `index.html` offline. The ZIP incl
 
 **Only have warehouse shipment IDs?** Turn on **Match warehouse shipment IDs to order numbers** and add your two-column lookup. [Try one order split across two warehouse IDs](https://github.com/Lz020316/order-check/releases/tag/v1.2.0). If you use Bagisto, keep the store order number (`increment_id`) consistent across the order lines and the lookup.
 
+## Parcel pickup
+
+[Try the six-parcel list](https://lz020316.github.io/order-check/pickup.html#sample). Order SO-218 has two boxes. Mark A as **Collected**, then filter by **To pack**. B should still be on the bench. Mark a box collected only once the carrier takes it.
+
+[Start a list](https://lz020316.github.io/order-check/pickup.html) with one row per parcel and the headers `order,parcel,contents`. Use distinct parcel IDs within an order. Up to 500 rows. **Save all as CSV** includes hidden rows. Pass the latest file to the next shift and reopen it directly in the tool to keep leading zeros. There is no automatic sync, payment update or email. The worksheet runs in one tab and is separate from the ZIP above.
+
 ## CNC bar stock calculator
 
 [Compare 24 and 25 blanks](https://lz020316.github.io/order-check/bar-stock.html). A shop buys 3,000 mm bars at $96 each and loses 60 mm per bar to trimming and unusable ends. A 240 mm blank plus a 3 mm saw cut takes 243 mm. That leaves room for 12 blanks per bar. The 25th blank requires buying a third bar, with 2,697 mm still usable on that bar.
@@ -56,6 +62,8 @@ Do you combine overlapping shipment exports? Order Check counts every row. A cus
 GitHub requires sign-in. Your request will be public. Leave out real files, order details and contact information.
 
 ## 中文说明
+
+**[包裹交接](https://lz020316.github.io/order-check/pickup.html#zh)**　每个包裹一行，表头用 `order,parcel,contents`。同一订单分箱时分别填写包裹号，实际交接后再选择已取件。筛选后仍会保存整张清单，交班时用新导出的 CSV 继续。只在本地操作，不同步店铺。
 
 [CNC 棒料采购试算](https://lz020316.github.io/order-check/bar-stock.html#zh)可比较两种下单数量。示例中每根棒料能切 12 件，订单从 24 件改到 25 件要多买一根，最后一根还剩 2,697 毫米可用。可修改尺寸、锯缝、预留、美元采购价和数量，再打印结果。每件计一次切割，两种方案各自使用新料，不抵扣余料，不含加工、调机或税费。此独立页面不在压缩包内。
 
