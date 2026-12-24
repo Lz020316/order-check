@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>CSV Key Diff · Compare two CSV files by column</title>
+<meta name="description" content="Compare two CSV files in your browser by one or more key columns. Find changed values and missing rows, trace line numbers and export the filtered results.">
+<style>:root{--ink:#102f35;--muted:#50696a;--line:#cfddda;--base:#f2f6f4;--accent:#08685f;--deep:#0c373b;--lime:#dcfb79}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--base);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif;color:var(--ink)}
+.shell{width:min(1120px,92%);margin:auto}
+.row,button,.brand,.languages,.actions,h2,nav,.privacy{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between}
+header .row{border-bottom:1px solid var(--line);padding:16px 0;gap:24px}
+.brand{font-size:21px;letter-spacing:-.6px;font-weight:750}
+nav{margin-left:auto;gap:22px}
+a,.text{color:var(--accent);font-size:14px;text-decoration:none;font-weight:600}
+a:hover,.text:hover{text-decoration:underline}
+small{font-size:10px;border:1px solid var(--line);padding:2px 4px;border-radius:4px}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,input{font-size:14px;border:1px solid #bfd0cb;background:white;border-radius:8px;padding:8px 13px;min-height:38px}
+button,select,summary{cursor:pointer}
+button{font-weight:600;justify-content:center;line-height:1.35;white-space:nowrap}
+button:disabled{opacity:.56;cursor:default}
+button:enabled:hover{border-color:var(--accent);background:#e1efeb}
+:focus-visible{outline:3px solid #cc7a08;outline-offset:2px}
+.languages{gap:2px;background:#e0ebe7;border-radius:9px;padding:3px}
+.languages button{border:0;font-size:13px;background:none;min-height:30px;padding:5px 11px}
+.languages [aria-pressed=true]{color:white;background:var(--deep);pointer-events:none}
+.languages button[aria-pressed=true]:enabled:hover{color:white;background:var(--deep)}
+.intro{margin:28px 0 22px;gap:16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.04em;line-height:1.16}
+p{color:var(--muted);margin-top:8px}
+#sample{background:var(--accent);border-color:var(--accent);color:white}
+#sample:hover{background:var(--deep)}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.source,.report{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 5px #042c3304}
+.source{padding:14px 18px;display:flex;flex-direction:column;gap:11px;container-type:inline-size}
+.source.drag{background:#eaf7dd;outline:2px dashed var(--accent)}
+h2{font-size:18px;letter-spacing:-.02em}
+.number{font-size:12px;background:#e1f2eb;color:var(--accent);padding:4px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.upload{color:var(--accent);gap:6px;min-height:34px;padding:6px 11px;font-size:13px}
+textarea{display:block;width:100%;resize:vertical;min-height:93px;height:119px;padding:10px 12px;tab-size:12;border:1px dashed #a6bcb8;border-radius:9px;background:#f7faf9;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+textarea::placeholder,input::placeholder{color:#677e7d;opacity:1}
+textarea:focus{border-style:solid}
+.status,.under,.filters,.pager,details{font-size:13px;color:var(--muted)}
+.status{min-height:19px;overflow-wrap:anywhere}
+.error{color:#9f3619;font-weight:600}
+.mapping{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mapping label{font-size:12px;color:var(--muted);font-weight:600}
+.mapping select{display:block;width:100%;font-size:13px;color:var(--ink);padding:4px;margin-top:3px;min-height:32px}
+.link-toggle{display:flex;align-items:center;gap:8px;width:fit-content;cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;margin:12px 2px 0}
+#link-mode{accent-color:var(--accent);min-height:0;width:17px;height:17px;flex:none;margin:0;cursor:pointer}
+#lookup p{font-size:14px;margin:6px 2px 12px}
+#lookup .mapping{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lookup textarea{height:95px}
+.under{margin:8px 2px 14px}
+.privacy{gap:6px}
+svg{flex-shrink:0}
+.text{padding:3px 0;border:none;background:none;font-size:13px}
+.text:enabled:hover{background:none}
+.report{overflow:hidden}
+.banner{background:var(--deep);padding:19px 24px 23px;color:white}
+.report-title{justify-content:flex-start}
+.report-title h2{font-size:20px}
+#sampleBadge{font-size:12px;color:#d5e6e5;border:1px solid #69908e;padding:3px 8px;border-radius:6px}
+#export{margin-left:auto;background:var(--lime);border-color:var(--lime);color:var(--deep)}
+#export:enabled:hover{background:#ecffae}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;gap:16px}
+.totals div{min-width:0}
+.totals div+div{border-left:1px solid #426569;padding-left:24px}
+.totals span{display:block;font-size:14px;color:#cae2de}
+.totals strong{display:block;font-size:clamp(22px,2.5vw,34px);font-variant-numeric:tabular-nums;line-height:1.23;letter-spacing:-.02em;overflow-wrap:anywhere}
+.totals strong.long{font-size:18px}
+#review{color:var(--lime)}
+.filters,.pager{padding:14px 22px}
+.filters{justify-content:flex-start}
+#filter,#query{color:var(--ink)}
+#query{min-width:0;width:min(290px,40vw)}
+#shown{margin-left:auto}
+.empty{text-align:center;padding:30px 13px;color:var(--muted)}
+.table{overflow:auto}
+.table:focus-visible{outline-offset:-3px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:11px 14px;text-align:left;border-top:1px solid #e0e9e6}
+th{background:#f6f9f8;color:var(--muted);font-size:12px;font-weight:600}
+th:first-child,td:first-child{padding-left:24px}
+th:last-child,td:last-child{padding-right:24px}
+td:first-child,td:nth-child(2){white-space:normal;overflow-wrap:anywhere;min-width:113px;max-width:240px}
+td:nth-child(n+3):nth-child(-n+5),th:nth-child(n+3):nth-child(-n+5){text-align:right;font-variant-numeric:tabular-nums}
+td:last-child,th:last-child{text-align:right}
+tr.entry{cursor:pointer}
+tr.entry:hover,tr.entry:focus-within{background:#f6faf7}
+.tag{display:inline-block;font-weight:600;padding:3px 8px;border-radius:6px;background:#ffe8dc;color:#963818;font-size:12px}
+.ok{background:#def3e9;color:#19644f}
+.over,.extra{background:#fff0c8;color:#805108}
+.inspect{margin-left:auto;color:var(--accent);padding:4px 8px;min-height:30px;font-size:13px}
+.trace td{background:#eff7f4;padding:13px 24px;white-space:normal;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+.pager{border-top:1px solid var(--line)}
+details{margin:20px 0 36px;max-width:850px}
+summary{font-weight:600;color:var(--accent);font-size:14px}
+li{margin:7px 0}
+@media(max-width:800px){
+ .intro{align-items:flex-start;flex-direction:column;margin:22px 0 16px}
+ .sources{grid-template-columns:minmax(0,1fr);gap:12px}
+ .source{padding:14px;gap:9px}
+ textarea{height:99px}
+ .totals div+div{padding-left:14px}
+}
+@media(max-width:620px){
+ header .row{gap:10px;flex-wrap:wrap;padding:12px 0}
+ nav{order:3;flex-basis:100%;margin:0}
+ .under{align-items:flex-start;flex-direction:column;gap:0;margin-bottom:5px}
+ .banner{padding:16px}
+ .report-title{gap:7px;flex-wrap:wrap}
+ .report-title h2{font-size:17px}
+ #export{font-size:13px;padding:7px;gap:5px}
+ #sampleBadge{order:3;flex-basis:100%;padding:0;border:0}
+ .totals{grid-template-columns:1fr 1fr;gap:12px}
+ .totals div:nth-child(3){border:0;padding:0}
+ .totals span{font-size:13px}
+ .filters{flex-wrap:wrap;padding:12px}
+ #filter,#query{font-size:13px;padding:5px 7px}
+ #query{flex:1;width:100%;min-width:110px}
+ #shown{width:100%}
+ .table{overflow:visible}
+ table,tbody{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tr.entry{display:grid;grid-template-columns:1fr 1fr 1fr;padding:12px 14px;gap:11px;border-top:1px solid var(--line)}
+ .entry td{display:block;padding:0;border:0;min-width:0;max-width:none;white-space:normal;text-align:left!important;overflow-wrap:anywhere}
+ .entry td:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}
+ .entry td:first-child{grid-column:1/3}
+ .entry td:nth-child(2){grid-column:3}
+ .entry td:nth-child(6){grid-column:1/3;align-self:center}
+ .entry td:nth-child(n+6):before{content:none}
+ .trace,.trace td{display:block;max-width:none!important}
+ .pager{padding:12px}
+ .pager button{padding:6px 9px;font-size:13px}
+}
+@container (max-width:440px){
+ #lookup .mapping,.mapping{grid-template-columns:1fr;gap:6px}
+ .mapping label{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}
+ .mapping select{margin:0}
+}
+
+.brand{gap:9px}
+.local{margin-left:auto;font-size:13px;color:var(--accent);font-weight:600}
+.local:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#188264;margin-right:7px}
+.mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.mode label{font-weight:650;font-size:14px}
+.mode span{font-size:13px;color:var(--muted)}
+#preset{font-weight:600;padding:5px 10px}
+textarea{height:137px;white-space:pre;overflow:auto;min-height:110px}
+.source{gap:10px}
+.setup{margin:18px 0;padding:16px 20px;background:#e3eeeb;border:1px solid #cbded9;border-radius:14px}
+.setup .row{gap:12px}
+#pairs>div{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:11px}
+#pairs select{min-width:0;width:100%}
+#pairs span{text-align:center;color:var(--accent)}
+#pairs>div:only-child{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}
+#pairs button{padding:4px;width:38px}
+#keynote{font-size:14px;margin-top:5px;overflow-wrap:anywhere}
+#notice{margin:0}
+#notice.error{display:block;padding:0 4px 14px}
+.table{overflow:auto}
+table{table-layout:fixed}
+th:first-child{width:26%}
+th:last-child{width:14%}
+tbody td, tbody td:first-child,tbody td:nth-child(2){min-width:0;max-width:none;overflow-wrap:anywhere;white-space:normal;vertical-align:top}
+.table tr th:nth-child(n),.table tr td:nth-child(n){text-align:left}
+.table tr td:last-child,.table tr th:last-child{text-align:right}
+.table tr td:nth-child(2),.table tr th:nth-child(2){background-color:#f8faf9}
+.table tr td:nth-child(3),.table tr th:nth-child(3){background-color:#f0f8f5}
+.table tr th:nth-child(n){background-color:#eaf0ee}
+@media(min-width:681px) and (max-width:960px){th:last-child{width:20%}}
+@media(min-width:801px) and (max-width:940px){h1{font-size:28px}}
+.field{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.field b,.line{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px}
+.field+.field{margin-top:7px}
+.field code{font:13px/1.4 ui-monospace,monospace}
+.line{margin:6px 0 0}
+.tag.changed{background:#fff0c8;color:#805108}
+.tag.same{background:#e8eeee;color:#3d565a}
+.tag.added{background:#def3e9;color:#19644f}
+.no-value{font-style:italic;color:var(--muted)}
+.footer{margin:18px auto 45px;align-items:baseline;flex-wrap:wrap}
+details{margin:0}
+#help p{font-size:14px}
+@media(max-width:680px){
+ header .row{gap:8px}
+ .local{order:3;flex-basis:100%}
+ .languages{margin-left:auto}
+ .setup{padding:13px}
+ #pairs>div{gap:6px;grid-template-columns:minmax(0,1fr) 15px minmax(0,1fr) auto}
+ #pairs select{padding:6px}
+ #pairs button{width:30px}
+ #pairs>div:only-child{grid-template-columns:minmax(0,1fr) 15px minmax(0,1fr)}
+ .table table,.table tbody{display:block}
+ .table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .table tr{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:15px;border-top:1px solid var(--line)}
+ .table td:nth-child(n){padding:0;border:none;display:block;min-width:0}
+ .table tr td:nth-child(2),.table tr td:nth-child(3){border-radius:6px;padding:8px}
+ .table td:first-child{grid-column:1}
+ .table td:last-child{grid-row:1;grid-column:2;justify-self:end}
+ .table td:nth-child(2):before,.table td:nth-child(3):before{content:attr(data-label);display:block;color:var(--accent);font-size:12px;font-weight:bold;margin-bottom:4px}
+ .setup h2{font-size:16px}
+ #export{margin-left:0}
+ .pager{font-size:12px;gap:6px}
+}
+</style>
+</head>
+<body>
+<header><div class="shell row">
+  <div class="brand"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path d="M2 9 17 1l15 8v18l-15 8L2 27Z" fill="#0c373b"/><path d="M9 13h8m-4 8h12m-6-4v8" stroke="#dcfb79" stroke-width="2.6"/></svg>CSV Key Diff</div>
+  <span class="local" data-i="Files stay in your browser|文件仅在本机处理"></span>
+  <div class="languages"><button id="en" lang="en">EN</button><button id="zh" lang="zh-CN">中文</button></div>
+</div></header>
+<main class="shell">
+  <section class="row intro">
+    <div><h1 data-i="What changed between two CSVs?|两张表，哪些记录变了？"></h1>
+    <p data-i="Match by one or more columns, even if the rows are in a different order.|按一列或多列匹配记录，行序不同也能核对。"></p></div>
+    <div class="actions"><button id="sample" data-i="Try an example|载入示例"></button><button id="reset" data-i="Clear both|清空两表"></button></div>
+  </section>
+  <div class="mode">
+    <label for="preset" data-i="Compare by|比对方式"></label>
+    <select id="preset"><option value="key" data-i="Custom keys|自选关键列"></option><option value="orders" data-i="Order + SKU|订单号和商品编码"></option></select>
+    <span id="description"></span>
+  </div>
+  <div id="sources" class="sources"></div>
+  <template id="panel"><section class="source">
+    <div class="row"><h2><span class="number"></span><label></label></h2>
+    <button class="upload" data-i="Open file|选择文件"></button><input type="file" accept=".csv,.tsv,.txt" hidden></div>
+    <textarea spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off"></textarea>
+    <div class="status" role="status"></div>
+  </section></template>
+  <div class="setup">
+    <div class="row"><h2 id="keytitle"></h2><button id="add" class="upload" data-i="+ Add key|＋ 增加关键列" hidden></button></div>
+    <div id="pairs"></div>
+    <p id="keynote"></p>
+  </div>
+  <p role="alert" id="notice"></p>
+  <section class="report">
+    <div class="banner">
+      <div class="row report-title"><h2 data-i="Comparison|比对结果"></h2><span id="sampleBadge" hidden data-i="Example data|示例数据"></span>
+      <button id="export" disabled data-i="Export view as CSV|导出筛选结果"></button></div>
+      <div id="counts" class="totals" aria-live="polite"></div>
+    </div>
+    <div class="row filters" hidden>
+      <select id="filter"></select><input id="query" type="search" autocomplete="off"><span id="shown"></span>
+    </div>
+    <div id="empty" class="empty"></div>
+    <div class="table" hidden><table><thead><tr></tr></thead><tbody></tbody></table></div>
+    <div class="row pager" hidden><button id="prev" data-i="Previous|上一页"></button><span id="page"></span><button id="next" data-i="Next|下一页"></button></div>
+  </section>
+  <div class="row footer">
+    <details id="help"><summary data-i="File limits, matching and export|文件限制、比对规则与导出说明"></summary>
+      <p data-i="Each UTF-8 file can contain 25,000 data rows, 150 columns and 5 MB. Use unique, nonempty headers. Commas, tabs and semicolons are detected. Empty lines are skipped. Values are trimmed and case-sensitive. Quotes can enclose line breaks.|每份 UTF-8 文件最多 25,000 行数据、150 列和 5 MB。表头不能留空或重名。支持逗号、制表符和分号。忽略空行，去除单元格首尾空白，区分大小写，双引号内可换行。"></p>
+      <p data-i="Keys can have different names. Other columns match by exact header, so a renamed field appears as a removed column and a new one. An empty cell differs from a missing column. Source lines count from 1, including the header.|左右关键列可以不同名。其余各列按表头精确匹配，改名视为删列和新增列。空单元格与缺列不同。原始行号从 1 开始，含表头。"></p>
+      <p data-i="Export includes every filtered row across all pages. IDs keep their zeros in the CSV. Import as text in spreadsheets. A leading apostrophe protects text that could run as a formula. No files or settings are sent to a server.|导出包含筛选后的所有页。CSV 文件保留编号前导零，请在表格软件中按文本导入。可能被当作公式的文本会加单引号。文件和设置不会发送至服务器。"></p>
+    </details>
+    <a href="https://github.com/Lz020316/order-check#paid-customization" target="_blank" rel="noopener" data-i="Request a custom format ↗|咨询格式定制 ↗"></a>
+  </div>
+</main>
+<noscript>JavaScript is required to compare files in this browser.</noscript>
+<script>
+/* One source row represents one quantity movement, including split shipments. */
+const OrderData = (() => {
+  const MAX_ROWS = 25000, MAX_FIELDS = 150, MAX_UNITS = 999999999;
+  const aliases = [
+    ['order','orderno','ordernumber','orderid','incrementid','orderreference','salesorder','po','pono','ponumber','订单','订单号','订单编号','销售单号','订单号码','订单id','注文番号'],
+    ['sku','item','productcode','itemcode','itemsku','variant sku','partnumber','partno','货号','产品编号','产品编码','商品编码','商家编码','商品sku','物料编码','品番'],
+    ['qty','quantity','units','count','数量','件数','個数']
+  ];
+  const shipmentIds = ['shipmentid','shipmentnumber','shipmentno','warehouseshipmentid','发货单号','仓库发货单号','出库单号'];
+  const quantityAliases = {
+    orders:['ordered','orderedqty','qtyordered','orderedquantity','quantityordered','quantitypurchased','orderqty','订购','下单数量','订购数量','订单数量','订购量','受注数'],
+    ships:['shipped','shippedqty','qtyshipped','shippedquantity','quantityshipped','shippedunits','dispatchqty','发货','发货数量','已发货数量','已发数量','发货量','发货数','出荷数']
+  };
+  const shopifyOrder = ['name','lineitemsku','lineitemquantity'];
+  const norm = s => s.toLowerCase().replace(/[\s_#.\-]/gu, '');
+  function fail(code, row) { throw Object.assign(new Error(code), {code, row}); }
+  // Ignore separators inside quotes when detecting the first record's format.
+  function delimiter(text) {
+    const counts = new Map([['\t',0],[',',0],[';',0]]);
+    let quoted = false;
+    for (const c of text) {
+      if (c === '"') quoted = !quoted;
+      if (quoted) continue;
+      if (c === '\n') break;
+      if (counts.has(c)) counts.set(c,counts.get(c)+1);
+    }
+    return [...counts].sort((a,b) => b[1]-a[1])[0][0];
+  }
+  function read(input, side, linkShipments=false) {
+    if (input.length > 5000000) fail('tooBig');
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]/.test(input)) fail('invalidFile');
+    const normalized = input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    const first = normalized.search(/[^ \t\n]/);
+    if (first < 0) return null;
+    const begin = normalized.lastIndexOf('\n',first)+1;
+    const text = normalized.slice(begin);
+    const sep = delimiter(text), rows = [];
+    let line = 1;
+    for (let i=0;i<begin;i++) if(normalized[i]==='\n') line++;
+    let start = line, fields = [], part = '', quoted = false, afterQuote = false;
+    for (let i=0;i<=text.length;i++) {
+      const c = i === text.length ? '\n' : text[i];
+      if (quoted) {
+        if (c === '"') {
+          if (text[i+1] === '"') { part += '"'; i++; }
+          else { quoted = false; afterQuote = true; }
+        } else {
+          if (c === '\n') line++;
+          part += c;
+        }
+      } else if (c === sep || c === '\n') {
+        fields.push(part.trim());
+        part = ''; afterQuote = false;
+        if (fields.length > MAX_FIELDS) fail('tooWide',start);
+        if (c === '\n') {
+          if (fields.some(Boolean) || (side==='table' && fields.length>1)) {
+            if (rows.length && fields.length !== rows[0].fields.length) fail('width',start);
+            if (rows.length > MAX_ROWS) fail('tooMany',start);
+            rows.push({fields, line:start});
+          }
+          fields = []; start = ++line;
+        }
+      } else if (afterQuote) {
+        if (!/\s/.test(c)) fail('quote',start);
+      } else if (c === '"') {
+        if (part.trim()) fail('quote',start);
+        part=''; quoted=true;
+      } else part+=c;
+      if (part.length > 8192) fail('tooLong',start);
+    }
+    if (quoted) fail('quote',start);
+    if (!rows.length) return null;
+    const header = rows.shift().fields;
+    if (side==='table') return {header, rows};
+    if (side==='links' && header.length<2) fail('needLinks');
+    if (side!=='links' && header.length<3) fail('needCols');
+    if (!rows.length) fail('empty');
+    // Only Shopify's complete order header makes "Name" an order number.
+    const keys = header.map(norm);
+    const shopify = side==='orders' && shopifyOrder.every(key=>keys.includes(key));
+    const fieldsByRole = side==='links' ? [shipmentIds, aliases[0]] :
+      side==='ships' && linkShipments ? [shipmentIds, aliases[1], aliases[2]] : aliases;
+    const columns = fieldsByRole.map((names,j) => {
+      const set = new Set((j===2 ? names.concat(quantityAliases[side]) : names).map(norm));
+      if (shopify) set.add(shopifyOrder[j]);
+      const matches = keys.flatMap((key,i)=>set.has(key) ? [i] : []);
+      return matches.length===1 ? matches[0] : -1;
+    });
+    return {header, columns, rows};
+  }
+  function validateColumns(source, count) {
+    const cols = source.columns;
+    if (cols.length !== count || cols.some(c=>!Number.isInteger(c)||c<0||c>=source.header.length)) fail('mapping');
+    if (new Set(cols).size !== count) fail('duplicate');
+    return cols;
+  }
+  function identifiers(a,b,line) {
+    if (!a || !b || /[\r\n\t]/.test(a+b)) fail('missingId',line);
+    if (a.length>160 || b.length>160) fail('longId',line);
+  }
+  function shipmentOrders(source) {
+    const [idCol,orderCol]=validateColumns(source,2);
+    const links=new Map();
+    for (const {fields,line} of source.rows) {
+      const id=fields[idCol], order=fields[orderCol];
+      identifiers(id,order,line);
+      if (links.has(id) && links.get(id)!==order) fail('conflict',line);
+      links.set(id,order);
+    }
+    return links;
+  }
+  function aggregate(source,links) {
+    const cols=validateColumns(source,3);
+    if (/^\d+$/.test(source.header[cols[2]])) fail('header');
+    const items = new Map();
+    for (const {fields,line} of source.rows) {
+      const [reference,sku,raw] = cols.map(c=>fields[c]);
+      identifiers(reference,sku,line);
+      const order=links ? links.get(reference) : reference;
+      if (!order) fail('unlinked',line);
+      if (!/^\d+$/.test(raw) || Number(raw)>MAX_UNITS) fail('badQty',line);
+      const id=JSON.stringify([order,sku]);
+      if (!items.has(id)) items.set(id,{order,sku,qty:0,lines:[]});
+      const item=items.get(id);
+      item.qty+=Number(raw);
+      item.lines.push(line);
+    }
+    return items;
+  }
+  function match(orders,ships) {
+    const result=[];
+    for (const key of new Set([...orders.keys(),...ships.keys()])) {
+      const a=orders.get(key), b=ships.get(key);
+      const {order,sku}=a||b, expected=a?.qty??0, sent=b?.qty??0, delta=sent-expected;
+      const state=!a?'extra':!b?'absent':delta<0?'short':delta>0?'over':'ok';
+      result.push({order,sku,expected,sent,delta,state,left:a?.lines||[],right:b?.lines||[]});
+    }
+    return result.sort((a,b)=>Number(a.state==='ok')-Number(b.state==='ok'));
+  }
+  function csv(records) {
+    const escape = value => {
+      if (typeof value === 'number') return String(value);
+      const s=String(value);
+      const prefix = /^[\s\u200b-\u200f\u202a-\u202e\u2060\ufeff]*[=+@\-＝＋＠－]/u.test(s) ? "'" : '';
+      return '"'+prefix+s.replaceAll('"','""')+'"';
+    };
+    return '\uFEFF'+records.map(r=>r.map(escape).join(',')).join('\r\n')+'\r\n';
+  }
+  return {read,aggregate,shipmentOrders,match,csv};
+})();
+if (typeof module!=='undefined') module.exports=OrderData;
+
+const KeyDiff = (() => {
+  const csv = typeof module === 'undefined' ? OrderData : require('./compare.js');
+
+  function table(text, orders, side) {
+    const data = csv.read(text, orders ? (side === 0 ? 'orders' : 'ships') : 'table');
+    if (!data) return null;
+    const {header, rows} = data;
+    if (header.includes('') || new Set(header).size !== header.length) throw new Error('headers');
+    if (!orders) return data;
+    return {
+      header: ['Order','SKU','Units'],
+      rows: Array.from(csv.aggregate(data).values(), item => ({
+        fields: [item.order, item.sku, String(item.qty)], line: item.lines.join(', ')
+      }))
+    };
+  }
+
+  function index(data, columns, side) {
+    const map = new Map();
+    for (const row of data.rows) {
+      const values = columns.map(i => row.fields[i]);
+      if (values.includes('')) throw Object.assign(new Error('blank'), {side, row:row.line});
+      const id = JSON.stringify(values);
+      if (map.has(id)) throw Object.assign(new Error('repeated'), {side, row:row.line, first:map.get(id).line});
+      map.set(id,row);
+    }
+    return map;
+  }
+
+  function compare(a,b,pairs) {
+    const keys = [0,1].map(side => pairs.map(p => p[side]));
+    for (const [side, data] of [a,b].entries()) {
+      const indices = keys[side];
+      if (!indices.length || new Set(indices).size !== indices.length ||
+          indices.some(i => !Number.isInteger(i) || i < 0 || i >= data.header.length))
+        throw new Error('keys');
+    }
+    const left = index(a,keys[0],0), right = index(b,keys[1],1);
+    const fields = [a,b].map((t,i) => new Map(t.header.flatMap((name,j) => keys[i].includes(j) ? [] : [[name,j]])));
+    const columns = Array.from(new Set([...fields[0].keys(), ...fields[1].keys()]), name =>
+      ({name, l:fields[0].get(name), r:fields[1].get(name)}));
+    const rows = [];
+    const counts = {changed:0, added:0, removed:0, same:0};
+    function add(before,after,status) {
+      counts[status]++;
+      rows.push({before,after,status});
+    }
+    for (const [id, before] of left) {
+      const after = right.get(id);
+      if (!after) add(before,null,'removed');
+      else add(before,after,columns.some(c => before.fields[c.l] !== after.fields[c.r]) ? 'changed' : 'same');
+    }
+    for (const [id, after] of right) if (!left.has(id)) add(null,after,'added');
+    const names = pairs.map(([i]) => a.header[i]);
+    const values = row => pairs.map(([i,j]) => row.before ? row.before.fields[i] : row.after.fields[j]);
+    return {names, values, columns, rows, counts};
+  }
+
+  function exportCSV(report,rows) {
+    const titles = ['Status','Before lines','After lines',...report.names.map(n => 'Key / '+n)];
+    for (const c of report.columns) {
+      if (c.l !== undefined) titles.push('Before / '+c.name);
+      if (c.r !== undefined) titles.push('After / '+c.name);
+    }
+    // Serialize in batches so a wide report does not build millions of cells in memory.
+    const chunks = [csv.csv([titles])];
+    for (let i=0; i<rows.length; i+=250) {
+      const batch = rows.slice(i,i+250).map(row => {
+        const {before,after,status} = row;
+        const line = [status,before?.line ?? '',after?.line ?? '',...report.values(row)];
+        for (const c of report.columns) {
+          if (c.l !== undefined) line.push(before?.fields[c.l] ?? '');
+          if (c.r !== undefined) line.push(after?.fields[c.r] ?? '');
+        }
+        return line;
+      });
+      chunks.push(csv.csv(batch).slice(1));
+    }
+    return chunks.join('');
+  }
+  return {table,compare,exportCSV};
+})();
+if (typeof module !== 'undefined') module.exports=KeyDiff;
+
+const $ = selector => document.querySelector(selector);
+let columns = '';
+let zh = false, orders = false, example = false, pairs = [], report = null, filtered = [], page = 0;
+const t = value => value.split('|')[Number(zh)];
+const pageSize = 25;
+const labels = {all:'All rows|所有记录', changed:'Changed|变更', added:'Added|新增', removed:'Removed|移除', same:'Unchanged|未变'};
+const samples = [
+  ['id,locale,label\n001,en,Save\n002,fr,Retour\n003,es,Editar', 'locale,id,label\nfr,002,Retour\nen,001,Save draft\nde,004,Öffnen'],
+  ['Order,SKU,Ordered\n#1052,CUP,1\n#1057,CUP,2', 'Order,SKU,Shipped\n#1057,CUP,1\n#1057,CUP,1\n#1052,CUP,2']
+];
+const errors = {
+  tooBig:'File exceeds 5 MB.|文件超过 5 MB。', tooWide:'Limit each file to 150 columns.|每份文件最多 150 列。',
+  tooLong:'A field exceeds 8,192 characters.|单元格超过 8,192 字符。', tooMany:'Limit each file to 25,000 rows.|数据行不能超过 25,000 行。',
+  invalidFile:'Use one UTF-8 CSV or TSV file.|请选择一个 UTF-8 CSV 或 TSV 文件。',
+  quote:'Check quotation marks.|请检查引号是否配对。', width:'Column count differs from the header.|列数与表头不符。',
+  headers:'Give each column a unique, nonempty name.|请确保每列表头非空，且不重名。',
+  keys:'Use each key column only once per file.|同一份表中的关键列不能重复使用。',
+  blank:'A key is empty. Fill it or choose another key.|关键列有空值。请补全或换列。',
+  repeated:'Duplicate key. Add another key or check the rows.|关键列组合有重复。请增加关键列或核对原数据。',
+  empty:'Add data below the header.|请在表头下方添加记录。',
+  missingId:'Fill in order and SKU without tabs or line breaks.|请填全订单号和商品编码，不能含换行或制表符。',
+  longId:'Keep IDs within 160 characters.|编号长度不能超过 160 个字符。',
+  badQty:'Use whole quantities from 0 to 999999999.|数量须为 0 至 999999999 的整数。',
+  mapping:'Use Order, SKU and Qty headers, or switch to custom keys.|请用订单号、商品编码、数量作为表头，或切换到自选关键列。'
+};
+function element(tag,text,style) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (style) el.className = style;
+  return el;
+}
+function message(e) {
+  const line = e.first ? e.first+' & '+e.row : e.row;
+  return (line ? t('Line |行 ')+line+' · ' : '') + t(errors[e.code || e.message] || errors.mapping);
+}
+const sides = [0,1].map(i => {
+  const node = $('#panel').content.firstElementChild.cloneNode(true);
+  const get = tag => node.querySelector(tag);
+  const area = get('textarea'), file = get('input');
+  const item = {node,area,label:get('label'),status:get('.status'),revision:0};
+  get('.number').textContent = '0'+(i+1);
+  area.id = i ? 'after' : 'before';
+  item.label.htmlFor = area.id;
+  get('button').onclick = () => file.click();
+  file.onchange = () => {
+    if (file.files.length) openFiles(item,file.files);
+    file.value = '';
+  };
+  node.ondragover = e => { e.preventDefault(); node.classList.add('drag'); };
+  node.ondragleave = () => node.classList.remove('drag');
+  node.ondrop = e => {
+    e.preventDefault(); node.classList.remove('drag');
+    openFiles(item,e.dataTransfer.files);
+  };
+  area.oninput = () => {
+    example = false;
+    resetSource(item);
+    refresh();
+  };
+  $('#sources').append(node);
+  return item;
+});
+function resetSource(item) {
+  item.revision++;
+  item.loading = false;
+  item.fileError = null;
+  item.name = '';
+}
+async function openFiles(item,files) {
+  const file = files[0];
+  if (!file) return;
+  example = false;
+  resetSource(item);
+  const revision = item.revision;
+  item.loading = true;
+  item.area.value = '';
+  refresh();
+  try {
+    if (files.length !== 1) throw new Error('invalidFile');
+    if (file.size > 5000000) throw new Error('tooBig');
+    const input = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if (item.revision !== revision) return;
+    if (!input.trim()) throw new Error('empty');
+    item.area.value = input;
+    item.name = file.name;
+  } catch (e) {
+    if (item.revision !== revision) return;
+    item.fileError = new Error(['tooBig','empty'].includes(e.message) ? e.message : 'invalidFile');
+  }
+  item.loading = false;
+  refresh();
+}
+function parse(item,i) {
+  item.data = null;
+  item.status.className = 'status';
+  if (item.loading) { item.status.textContent = t('Reading file…|正在读取…'); return; }
+  try {
+    if (item.fileError) throw item.fileError;
+    item.data = KeyDiff.table(item.area.value,orders,i);
+    const d = item.data;
+    if (!d) {
+      item.status.textContent = t('Drop a CSV or TSV here, or paste cells above.|可拖入 CSV、TSV 或在上方粘贴。');
+      return;
+    }
+    const n = d.rows.length, width = d.header.length;
+    const count = orders ? n+t(n===1 ? ' order/SKU pair| 个订单商品组合' : ' order/SKU pairs| 个订单商品组合')
+      : n+t(n===1 ? ' row · | 行 · ' : ' rows · | 行 · ')+width+t(width===1 ? ' column| 列' : ' columns| 列');
+    item.status.textContent = (item.name ? item.name+' · ' : '')+count;
+  } catch (e) {
+    item.status.classList.add('error');
+    item.status.textContent = message(e);
+  }
+}
+function renderPairs() {
+  const ready = sides.every(item => item.data);
+  $('#keytitle').textContent = orders ? t('Order + SKU|订单号和商品编码') : t('Key columns|关键列');
+  $('#keynote').textContent = orders ? t('Use Order, SKU and Qty headers. Split quantities are added before comparison.|表头可用订单号、商品编码、数量。分批发货先合计再比较。')
+    : ready ? t('Keys identify a row. Other columns match by exact header.|关键列组合须唯一，其余列按表头名称精确比较。')
+    : t('Add both tables to select the columns that identify each row.|填入两张表后，选择可唯一标识每行的列。');
+  const box = $('#pairs');
+  box.replaceChildren();
+  $('#add').hidden = !ready || orders;
+  if (!ready || orders) return;
+  $('#add').disabled = sides.some(x => pairs.length >= x.data.header.length);
+  pairs.forEach((pair,n) => {
+    const row = element('div');
+    sides.forEach((item,i) => {
+      if (i) row.append(element('span','→'));
+      const select = element('select');
+      select.setAttribute('aria-label',item.label.textContent+t(' key |关键列 ')+(n+1));
+      item.data.header.forEach((name,k) => select.add(new Option(name,String(k))));
+      select.value = String(pair[i]);
+      select.onchange = () => { pair[i] = Number(select.value); compare(); };
+      row.append(select);
+    });
+    const remove = element('button','×');
+    remove.hidden = pairs.length === 1;
+    remove.setAttribute('aria-label', t('Remove key |删除关键列 ')+(n+1));
+    remove.onclick = () => { pairs.splice(n,1); renderPairs(); compare(); $('#add').focus(); };
+    row.append(remove);
+    box.append(row);
+  });
+}
+function nextPair() {
+  const available = sides.map((s,i) => s.data.header.map((_,j)=>j).filter(j => !pairs.some(p => p[i]===j)));
+  const [a,b] = sides.map(s => s.data.header);
+  for (const i of available[0]) {
+    const j = b.indexOf(a[i]);
+    if (available[1].includes(j)) return [i,j];
+  }
+  return available.map(list => list[0]);
+}
+$('#add').onclick = () => {
+  pairs.push(nextPair());
+  renderPairs(); compare();
+  $('#pairs>div:last-child select').focus();
+};
+function refresh() {
+  sides.forEach(parse);
+  // Keep the chosen keys while a cell edit temporarily leaves a row incomplete.
+  if (sides.every(item => item.data)) {
+    const names = JSON.stringify(sides.map(item => item.data.header));
+    if (!pairs.length || names !== columns) {
+      columns = names;
+      pairs = orders ? [[0,0],[1,1]] : [];
+      if (!orders) pairs.push(nextPair());
+    }
+  }
+  $('#sampleBadge').hidden = !example;
+  renderPairs();
+  compare();
+}
+function compare() {
+  report = null;
+  $('#notice').textContent = '';
+  $('#notice').className = '';
+  if (sides.every(item => item.data)) {
+    try { report = KeyDiff.compare(sides[0].data,sides[1].data,pairs); }
+    catch(e) {
+      $('#notice').className = 'error';
+      $('#notice').textContent = (e.side === undefined ? '' : sides[e.side].label.textContent+' · ')+message(e);
+    }
+  }
+  const counts = $('#counts');
+  counts.replaceChildren();
+  for (const name of ['changed','added','removed','same']) {
+    const item = element('div');
+    const amount = element('strong',report ? report.counts[name].toLocaleString('en-US') : '—');
+    if (name==='changed') amount.id='review';
+    item.append(element('span',t(labels[name])), amount);
+    counts.append(item);
+  }
+  filter();
+}
+
+function filter() {
+  const name = $('#filter').value, query = $('#query').value.trim().toLowerCase();
+  filtered = report ? report.rows.filter(row => (name==='all' || name===row.status) &&
+    (!query || report.values(row).some(value=>value.toLowerCase().includes(query)))) : [];
+  page = 0;
+  draw();
+}
+function field(cell,name,value) {
+  const div = element('div',undefined,'field');
+  div.append(element('b',name));
+  if (value === undefined || value === '') div.append(element('span',value === undefined ?
+    t('No column|缺少此列') : t('Empty cell|空单元格'),'no-value'));
+  else div.append(element('code',value));
+  cell.append(div);
+}
+function renderRow(row) {
+  const tr = element('tr');
+  const id = tr.insertCell();
+  report.values(row).forEach((v,i) => field(id,report.names[i],v));
+  const shown = row.status === 'changed' ? report.columns.filter(c =>
+    row.before.fields[c.l] !== row.after.fields[c.r]) : report.columns;
+  for (const [i,entry] of [row.before,row.after].entries()) {
+    const cell = tr.insertCell();
+    cell.dataset.label = sides[i].label.textContent;
+    if (!entry) { cell.append(element('span',t('No row|没有记录'),'no-value')); continue; }
+    for (const c of shown) {
+      const col = i ? c.r : c.l;
+      if (col !== undefined || row.status==='changed') field(cell,c.name,entry.fields[col]);
+    }
+    cell.append(element('span', t('Line |行 ')+entry.line,'line'));
+  }
+  tr.insertCell().append(element('span',t(labels[row.status]),'tag '+row.status));
+  return tr;
+}
+function draw() {
+  $('.filters').hidden = !report;
+  $('.table').hidden = $('#export').disabled = !filtered.length;
+  $('#empty').hidden = !!filtered.length;
+  $('#empty').textContent = report ? t('No rows match this view.|当前筛选没有记录。') :
+    t('Your results will appear here after both tables are ready.|两张表准备好后，结果将显示在这里。');
+  const start = page*pageSize;
+  $('tbody').replaceChildren(...filtered.slice(start,start+pageSize).map(renderRow));
+  $('#shown').textContent = filtered.length+' / '+(report?.rows.length ?? 0)+t(' rows| 行');
+  $('.pager').hidden = filtered.length<=pageSize;
+  $('#page').textContent = (page+1)+' / '+Math.ceil(filtered.length/pageSize);
+  $('#prev').disabled = !page;
+  $('#next').disabled = start+pageSize>=filtered.length;
+}
+$('#prev').onclick = () => { page--; draw(); };
+$('#next').onclick = () => { page++; draw(); };
+$('#filter').onchange = $('#query').oninput = filter;
+$('#export').onclick = () => {
+  if (!report || !filtered.length) return;
+  const file = new Blob([KeyDiff.exportCSV(report,filtered)],{type:'text/csv;charset=utf-8'});
+  const a = element('a');
+  a.download = 'csv-key-diff.csv';
+  a.href = URL.createObjectURL(file);
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href),30000);
+};
+function fill(useSample) {
+  sides.forEach((item,i) => {
+    resetSource(item);
+    item.area.value = useSample ? samples[Number(orders)][i] : '';
+  });
+  pairs = [];
+  example = useSample;
+  $('#query').value = '';
+  $('#filter').value = 'all';
+  refresh();
+}
+$('#sample').onclick = () => {
+  if (!example && sides.some(item => item.area.value || item.loading) &&
+      !confirm(t('Replace both inputs with example data?|使用示例替换两张表的现有内容？'))) return;
+  fill(true);
+};
+$('#reset').onclick = () => fill(false);
+function language(chinese) {
+  zh = chinese;
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+  $('#en').setAttribute('aria-pressed',String(!zh));
+  $('#zh').setAttribute('aria-pressed',String(zh));
+  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));
+  const names = orders ? ['Orders|订单','Shipments|发货'] : ['Before|原表','After|新表'];
+  sides.forEach((item,i) => {
+    item.label.textContent = t(names[i]);
+    item.area.placeholder = t('Paste a table including its header row|粘贴表格，包含首行表头');
+    item.node.querySelector('button').setAttribute('aria-label',t('Open file · |选择文件 · ')+t(names[i]));
+  });
+  $('#description').textContent = orders ? t('Compare total quantities per order and SKU.|按订单和商品编码比较总数量。') :
+    t('Show added, removed and edited rows.|找出新增、移除及变更的记录。');
+  $('#query').placeholder = t('Search key values|搜索关键列的值');
+  $('#query').setAttribute('aria-label',$('#query').placeholder);
+  $('#filter').setAttribute('aria-label',t('Filter by status|按状态筛选'));
+  const status = $('#filter').value || 'all';
+  $('#filter').replaceChildren(...Object.entries(labels).map(([k,v])=>new Option(t(v),k)));
+  $('#filter').value = status;
+  $('thead tr').replaceChildren(...['Key|关键列',...names,'Status|状态'].map(name=>element('th',t(name))));
+  refresh();
+}
+$('#preset').onchange = () => {
+  orders = $('#preset').value === 'orders';
+  pairs = [];
+  $('#filter').value = 'all';
+  $('#query').value = '';
+  if (example) fill(true);
+  language(zh);
+};
+$('#en').onclick = () => language(false);
+$('#zh').onclick = () => language(true);
+$('#preset').value = 'key';
+language(false);
+
+</script>
+</body>
+</html>

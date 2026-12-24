@@ -6,6 +6,8 @@ Compare orders with shipments by order number and SKU. See which items were shor
 
 Both files total 40 items. Select **To review** to see the four discrepancies. The comparison runs in your browser without uploading your files.
 
+**[CSV Key Diff](https://lz020316.github.io/order-check/csv-diff.html)** compares two tables by one or more key columns. For example, match translation files by ID and locale even if the rows move. The report shows edited cells, missing rows and original line numbers. Choose **Order + SKU** to sum split deliveries. [View the standalone source](docs/csv-diff.html).
+
 **[Download the offline tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest) · [Paid customization](#paid-customization)
 
 For private records, extract all six files to one folder and open `index.html` offline. From the top of the order comparison, open the carton worksheet, tracking number check, parcel pickup list, CNC bar stock calculator or Japanese parts checker. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
@@ -68,6 +70,8 @@ Do you combine overlapping shipment exports? Order Check counts every row. A cus
 GitHub requires sign-in. Your request will be public. Leave out real files, order details and contact information.
 
 ## 中文说明
+
+[CSV 关键列比对](https://lz020316.github.io/order-check/csv-diff.html) 可按一列或多列匹配两张表。比如按编号和语言比对翻译表，行序变化也可以找出改动。选“订单号和商品编码”会先合计分批发货的数量。
 
 **[包裹交接](https://lz020316.github.io/order-check/pickup.html#zh)**　每个包裹一行，表头用 `order,parcel,contents`。同一订单分箱时分别填写包裹号，实际交接后再选择已取件。筛选后仍会保存整张清单，交班时用新导出的 CSV 继续。只在本地操作，不同步店铺。
 
