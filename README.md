@@ -8,9 +8,11 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 **[Download the offline tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest) · [Paid customization](#paid-customization)
 
-For private records, extract the ZIP and open `index.html` offline. The ZIP includes all three tools. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
+For private records, extract the ZIP and open `index.html` offline. The ZIP includes the order comparison, carton worksheet and Japanese parts checker. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
 
 **Using Shopify?** Copy the `Name`, `Lineitem sku` and `Lineitem quantity` columns into Orders. Keep the `#` in order numbers on both sides. [Try a split shipment with fictional data](https://github.com/Lz020316/order-check/releases/tag/v1.1.0).
+
+**Importing WooCommerce shipments?** [Check five fictional rows](https://lz020316.github.io/order-check/fulfillments.html#sample). Lines 2 and 3 list different parts under the same order and tracking number. [WooCommerce may skip the later row](https://developer.woocommerce.com/docs/features/fulfillments/csv-import/). Review both lines against the packing slip. This separate browser tool checks up to 5,000 rows (5 MB) without connecting to your store. It is outside the ZIP.
 
 **Only have warehouse shipment IDs?** Turn on **Match warehouse shipment IDs to order numbers** and add your two-column lookup. [Try one order split across two warehouse IDs](https://github.com/Lz020316/order-check/releases/tag/v1.2.0). If you use Bagisto, keep the store order number (`increment_id`) consistent across the order lines and the lookup.
 
@@ -52,6 +54,8 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 [直接试算一组虚构订单](https://lz020316.github.io/order-check/#sample)，可在右上角切换为中文。订购和发货合计都是 40 件，逐项核对仍有 4 处差异。[从空表开始](https://lz020316.github.io/order-check/)时，表格在当前浏览器中处理，无需上传。涉及内部数据时，建议[下载离线包](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)，解压后断网打开 `index.html`。
 
 **使用 Shopify 时**，把 `Name`、`Lineitem sku` 和 `Lineitem quantity` 三列连表头粘贴到订单表。两表订单号的 `#` 等前缀要一致。[试算一张分批发货的订单](https://github.com/Lz020316/order-check/releases/tag/v1.1.0)。
+
+**向 WooCommerce 导入发货单前**，可[试查五行虚构数据](https://lz020316.github.io/order-check/fulfillments.html#sample)。第 2、3 行是不同商品，订单与运单号却相同。[按导入规则](https://developer.woocommerce.com/docs/features/fulfillments/csv-import/)，后一行可能被跳过，请对照装箱单核实两行。这个独立网页只在浏览器中检查文件，最多 5,000 行、5 MB，无需连接店铺，未包含在离线压缩包中。
 
 **外仓只回传发货单号时**，勾选“用对照表将仓库发货单号关联到订单号”，再导入发货单号和订单号两列。[试算一张订单分两次发货](https://github.com/Lz020316/order-check/releases/tag/v1.2.0)。使用 Bagisto 时，订单表和对照表应采用相同的订单编号，例如店铺订单号 `increment_id`。
 
