@@ -10,6 +10,8 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 For private records, extract all six files to one folder and open `index.html` offline. From the top of the order comparison, open the carton worksheet, tracking number check, parcel pickup list, CNC bar stock calculator or Japanese parts checker. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
 
+**Checking Amazon seller-fulfilled orders?** Copy just `order-id`, `sku` and `quantity-purchased` from your [Order Report](https://sellercentral.amazon.com/gp/help/external/G201648780?locale=en-US), including the headers. Compare with `order-id`, `sku` and `quantity-shipped` from your shipping log for the same orders. Leave out customer details, cancellations and returns. [Try a split shipment with eight units on each side](https://github.com/Lz020316/order-check/releases/tag/v1.4.0).
+
 **Using Shopify?** Copy the `Name`, `Lineitem sku` and `Lineitem quantity` columns into Orders. Keep the `#` in order numbers on both sides. [Try a split shipment with fictional data](https://github.com/Lz020316/order-check/releases/tag/v1.1.0).
 
 **Importing WooCommerce shipments?** [Check five fictional rows](https://lz020316.github.io/order-check/fulfillments.html#sample). Lines 2 and 3 list different parts under the same order and tracking number. [WooCommerce may skip the later row](https://developer.woocommerce.com/docs/features/fulfillments/csv-import/). Review both lines against the packing slip. The **Tracking numbers** tool checks up to 5,000 rows (5 MB) without connecting to your store.
@@ -68,6 +70,8 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 [CNC 棒料采购试算](https://lz020316.github.io/order-check/bar-stock.html#zh)可比较两种下单数量。示例中每根棒料能切 12 件，订单从 24 件改到 25 件要多买一根，最后一根还剩 2,697 毫米可用。可修改尺寸、锯缝、预留、美元采购价和数量，再打印结果。每件计一次切割，两种方案各自使用新料，不抵扣余料，不含加工、调机或税费。离线版可打开 `bar-stock.html`。
 
 [直接试算一组虚构订单](https://lz020316.github.io/order-check/#sample)，可在右上角切换为中文。订购和发货合计都是 40 件，逐项核对仍有 4 处差异。[从空表开始](https://lz020316.github.io/order-check/)时，表格在当前浏览器中处理，无需上传。涉及内部数据时，建议[下载离线包](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)，将六个文件解压到同一文件夹，断网打开 `index.html`。首页顶部可进入装箱询价、发货运单核对、包裹交接、棒料采购和日文部件照合。
+
+**核对 Amazon 自配送订单时**，从[订单报告](https://sellercentral.amazon.com/gp/help/external/G201648780?locale=en-US)中只复制 `order-id`、`sku`、`quantity-purchased` 三列，保留表头。发货表使用同批订单的 `order-id`、`sku`、`quantity-shipped`。请剔除买家资料、取消订单及退货。[试算两边合计都是 8 件的拆单](https://github.com/Lz020316/order-check/releases/tag/v1.4.0)。
 
 **使用 Shopify 时**，把 `Name`、`Lineitem sku` 和 `Lineitem quantity` 三列连表头粘贴到订单表。两表订单号的 `#` 等前缀要一致。[试算一张分批发货的订单](https://github.com/Lz020316/order-check/releases/tag/v1.1.0)。
 
