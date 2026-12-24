@@ -16,6 +16,12 @@ For private records, extract the ZIP and open `index.html` offline. The ZIP incl
 
 **Only have warehouse shipment IDs?** Turn on **Match warehouse shipment IDs to order numbers** and add your two-column lookup. [Try one order split across two warehouse IDs](https://github.com/Lz020316/order-check/releases/tag/v1.2.0). If you use Bagisto, keep the store order number (`increment_id`) consistent across the order lines and the lookup.
 
+## CNC bar stock calculator
+
+[Compare 24 and 25 blanks](https://lz020316.github.io/order-check/bar-stock.html). A shop buys 3,000 mm bars at $96 each and loses 60 mm per bar to trimming and unusable ends. A 240 mm blank plus a 3 mm saw cut takes 243 mm. That leaves room for 12 blanks per bar. The 25th blank requires buying a third bar, with 2,697 mm still usable on that bar.
+
+Edit either quantity, the lengths in millimetres or the price in USD. The sheet recalculates how many whole bars to buy and shows the last bar for each order size. Use **Print sheet** for a paper copy. Each order starts with new bars and uses one saw cut per blank. Offcut credit, setup, machining and tax are excluded. This [standalone page](docs/bar-stock.html) runs locally and is separate from the ZIP.
+
 ## Both totals are 40. What went wrong?
 
 Select **Try an example** or open the [orders](orders.csv) and [shipments](shipments.csv) files. In this fictional shipment, four lines need a second look.
@@ -50,6 +56,8 @@ Do you combine overlapping shipment exports? Order Check counts every row. A cus
 GitHub requires sign-in. Your request will be public. Leave out real files, order details and contact information.
 
 ## 中文说明
+
+[CNC 棒料采购试算](https://lz020316.github.io/order-check/bar-stock.html#zh)可比较两种下单数量。示例中每根棒料能切 12 件，订单从 24 件改到 25 件要多买一根，最后一根还剩 2,697 毫米可用。可修改尺寸、锯缝、预留、美元采购价和数量，再打印结果。每件计一次切割，两种方案各自使用新料，不抵扣余料，不含加工、调机或税费。此独立页面不在压缩包内。
 
 [直接试算一组虚构订单](https://lz020316.github.io/order-check/#sample)，可在右上角切换为中文。订购和发货合计都是 40 件，逐项核对仍有 4 处差异。[从空表开始](https://lz020316.github.io/order-check/)时，表格在当前浏览器中处理，无需上传。涉及内部数据时，建议[下载离线包](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)，解压后断网打开 `index.html`。
 

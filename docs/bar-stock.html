@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>CNC bar stock calculator · Order Check</title>
+<style>:root{--ink:#102f35;--muted:#50696a;--line:#cfddda;--base:#f2f6f4;--accent:#08685f;--deep:#0c373b;--lime:#dcfb79}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--base);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif;color:var(--ink)}
+.shell{width:min(1120px,92%);margin:auto}
+.row,button,.brand,.languages,.actions,h2,nav,.privacy{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between}
+header .row{border-bottom:1px solid var(--line);padding:16px 0;gap:24px}
+.brand{font-size:21px;letter-spacing:-.6px;font-weight:750}
+nav{margin-left:auto;gap:22px}
+a,.text{color:var(--accent);font-size:14px;text-decoration:none;font-weight:600}
+a:hover,.text:hover{text-decoration:underline}
+small{font-size:10px;border:1px solid var(--line);padding:2px 4px;border-radius:4px}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,input{font-size:14px;border:1px solid #bfd0cb;background:white;border-radius:8px;padding:8px 13px;min-height:38px}
+button,select,summary{cursor:pointer}
+button{font-weight:600;justify-content:center;line-height:1.35;white-space:nowrap}
+button:disabled{opacity:.56;cursor:default}
+button:enabled:hover{border-color:var(--accent);background:#e1efeb}
+:focus-visible{outline:3px solid #cc7a08;outline-offset:2px}
+.languages{gap:2px;background:#e0ebe7;border-radius:9px;padding:3px}
+.languages button{border:0;font-size:13px;background:none;min-height:30px;padding:5px 11px}
+.languages [aria-pressed=true]{color:white;background:var(--deep);pointer-events:none}
+.languages button[aria-pressed=true]:enabled:hover{color:white;background:var(--deep)}
+.intro{margin:28px 0 22px;gap:16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.04em;line-height:1.16}
+p{color:var(--muted);margin-top:8px}
+#sample{background:var(--accent);border-color:var(--accent);color:white}
+#sample:hover{background:var(--deep)}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.source,.report{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 5px #042c3304}
+.source{padding:14px 18px;display:flex;flex-direction:column;gap:11px;container-type:inline-size}
+.source.drag{background:#eaf7dd;outline:2px dashed var(--accent)}
+h2{font-size:18px;letter-spacing:-.02em}
+.number{font-size:12px;background:#e1f2eb;color:var(--accent);padding:4px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.upload{color:var(--accent);gap:6px;min-height:34px;padding:6px 11px;font-size:13px}
+textarea{display:block;width:100%;resize:vertical;min-height:93px;height:119px;padding:10px 12px;tab-size:12;border:1px dashed #a6bcb8;border-radius:9px;background:#f7faf9;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+textarea::placeholder,input::placeholder{color:#677e7d;opacity:1}
+textarea:focus{border-style:solid}
+.status,.under,.filters,.pager,details{font-size:13px;color:var(--muted)}
+.status{min-height:19px;overflow-wrap:anywhere}
+.error{color:#9f3619;font-weight:600}
+.mapping{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mapping label{font-size:12px;color:var(--muted);font-weight:600}
+.mapping select{display:block;width:100%;font-size:13px;color:var(--ink);padding:4px;margin-top:3px;min-height:32px}
+.link-toggle{display:flex;align-items:center;gap:8px;width:fit-content;cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;margin:12px 2px 0}
+#link-mode{accent-color:var(--accent);min-height:0;width:17px;height:17px;flex:none;margin:0;cursor:pointer}
+#lookup p{font-size:14px;margin:6px 2px 12px}
+#lookup .mapping{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lookup textarea{height:95px}
+.under{margin:8px 2px 14px}
+.privacy{gap:6px}
+svg{flex-shrink:0}
+.text{padding:3px 0;border:none;background:none;font-size:13px}
+.text:enabled:hover{background:none}
+.report{overflow:hidden}
+.banner{background:var(--deep);padding:19px 24px 23px;color:white}
+.report-title{justify-content:flex-start}
+.report-title h2{font-size:20px}
+#sampleBadge{font-size:12px;color:#d5e6e5;border:1px solid #69908e;padding:3px 8px;border-radius:6px}
+#export{margin-left:auto;background:var(--lime);border-color:var(--lime);color:var(--deep)}
+#export:enabled:hover{background:#ecffae}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;gap:16px}
+.totals div{min-width:0}
+.totals div+div{border-left:1px solid #426569;padding-left:24px}
+.totals span{display:block;font-size:14px;color:#cae2de}
+.totals strong{display:block;font-size:clamp(22px,2.5vw,34px);font-variant-numeric:tabular-nums;line-height:1.23;letter-spacing:-.02em;overflow-wrap:anywhere}
+.totals strong.long{font-size:18px}
+#review{color:var(--lime)}
+.filters,.pager{padding:14px 22px}
+.filters{justify-content:flex-start}
+#filter,#query{color:var(--ink)}
+#query{min-width:0;width:min(290px,40vw)}
+#shown{margin-left:auto}
+.empty{text-align:center;padding:30px 13px;color:var(--muted)}
+.table{overflow:auto}
+.table:focus-visible{outline-offset:-3px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:11px 14px;text-align:left;border-top:1px solid #e0e9e6}
+th{background:#f6f9f8;color:var(--muted);font-size:12px;font-weight:600}
+th:first-child,td:first-child{padding-left:24px}
+th:last-child,td:last-child{padding-right:24px}
+td:first-child,td:nth-child(2){white-space:normal;overflow-wrap:anywhere;min-width:113px;max-width:240px}
+td:nth-child(n+3):nth-child(-n+5),th:nth-child(n+3):nth-child(-n+5){text-align:right;font-variant-numeric:tabular-nums}
+td:last-child,th:last-child{text-align:right}
+tr.entry{cursor:pointer}
+tr.entry:hover,tr.entry:focus-within{background:#f6faf7}
+.tag{display:inline-block;font-weight:600;padding:3px 8px;border-radius:6px;background:#ffe8dc;color:#963818;font-size:12px}
+.ok{background:#def3e9;color:#19644f}
+.over,.extra{background:#fff0c8;color:#805108}
+.inspect{margin-left:auto;color:var(--accent);padding:4px 8px;min-height:30px;font-size:13px}
+.trace td{background:#eff7f4;padding:13px 24px;white-space:normal;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+.pager{border-top:1px solid var(--line)}
+details{margin:20px 0 36px;max-width:850px}
+summary{font-weight:600;color:var(--accent);font-size:14px}
+li{margin:7px 0}
+@media(max-width:800px){
+ .intro{align-items:flex-start;flex-direction:column;margin:22px 0 16px}
+ .sources{grid-template-columns:minmax(0,1fr);gap:12px}
+ .source{padding:14px;gap:9px}
+ textarea{height:99px}
+ .totals div+div{padding-left:14px}
+}
+@media(max-width:620px){
+ header .row{gap:10px;flex-wrap:wrap;padding:12px 0}
+ nav{order:3;flex-basis:100%;margin:0}
+ .under{align-items:flex-start;flex-direction:column;gap:0;margin-bottom:5px}
+ .banner{padding:16px}
+ .report-title{gap:7px;flex-wrap:wrap}
+ .report-title h2{font-size:17px}
+ #export{font-size:13px;padding:7px;gap:5px}
+ #sampleBadge{order:3;flex-basis:100%;padding:0;border:0}
+ .totals{grid-template-columns:1fr 1fr;gap:12px}
+ .totals div:nth-child(3){border:0;padding:0}
+ .totals span{font-size:13px}
+ .filters{flex-wrap:wrap;padding:12px}
+ #filter,#query{font-size:13px;padding:5px 7px}
+ #query{flex:1;width:100%;min-width:110px}
+ #shown{width:100%}
+ .table{overflow:visible}
+ table,tbody{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tr.entry{display:grid;grid-template-columns:1fr 1fr 1fr;padding:12px 14px;gap:11px;border-top:1px solid var(--line)}
+ .entry td{display:block;padding:0;border:0;min-width:0;max-width:none;white-space:normal;text-align:left!important;overflow-wrap:anywhere}
+ .entry td:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}
+ .entry td:first-child{grid-column:1/3}
+ .entry td:nth-child(2){grid-column:3}
+ .entry td:nth-child(6){grid-column:1/3;align-self:center}
+ .entry td:nth-child(n+6):before{content:none}
+ .trace,.trace td{display:block;max-width:none!important}
+ .pager{padding:12px}
+ .pager button{padding:6px 9px;font-size:13px}
+}
+@container (max-width:440px){
+ #lookup .mapping,.mapping{grid-template-columns:1fr;gap:6px}
+ .mapping label{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}
+ .mapping select{margin:0}
+}
+
+.brand{color:var(--deep)}
+#print{background:var(--accent);color:white}
+#print:enabled:hover{background:var(--deep)}
+main{font-variant-numeric:tabular-nums}
+.sources{grid-template-columns:35% minmax(0,1fr);align-items:start}
+.source{gap:14px;padding:20px}
+.pair,.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:14px;font-weight:600;display:block;min-width:0}
+input{display:block;width:100%;font-size:16px;line-height:1.3;padding:10px;margin-top:5px}
+input[aria-invalid=true]{border-color:#a23517;background:#fff4ef}
+.source h2:nth-of-type(2){border-top:1px solid var(--line);padding-top:16px}
+.note{font-size:13px;margin-top:0}
+.banner{padding:22px 26px}
+.banner .row{flex-wrap:wrap}
+.banner h2{font-weight:500;font-size:16px}
+#change{font-size:clamp(26px,3.2vw,42px);line-height:1.2;letter-spacing:-.035em;color:var(--lime);overflow-wrap:anywhere}
+#capacity{font-size:14px;color:#d5e6e5}
+.batch{padding:20px 26px}
+.batch+.batch{border-top:1px solid var(--line);background:#f6faf8}
+.batch h2{flex-wrap:wrap;gap:7px;font-size:17px}
+.batch h2 b{font-size:22px;margin-left:auto;overflow-wrap:anywhere}
+.stats{display:flex;flex-wrap:wrap;justify-content:space-between;color:var(--muted);font-size:14px;gap:2px 12px;margin:4px 0 12px}
+.diagram{height:32px;background:#dcf1ed;display:flex;overflow:hidden;border-radius:5px;outline:1px solid #b1ccc6}
+.cuts{position:relative;background:var(--accent)}
+.cuts i{position:absolute;inset-block:0;border-left:1px solid white}
+.reserve{background:repeating-linear-gradient(120deg,#925132 0 2px,#ffddbf 2px 6px);margin-left:auto}
+.key{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:12px 26px;border-top:1px solid var(--line)}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{display:block;width:13px;height:13px;border-radius:2px}
+.key span:first-child i{background:var(--accent)}
+.key span:nth-child(2) i{background:#dcf1ed;border:1px solid #a4c4be}
+.batch p{font-size:14px}
+.notes{margin:20px 0 26px;max-width:90ch;font-size:14px}
+.notes a{text-decoration:underline;text-underline-offset:3px}
+#error{padding:22px;background:#fff8f1;border:1px solid #eeccb4;border-radius:14px}
+@media(max-width:920px){.sources{grid-template-columns:1fr}.pair label{display:flex;flex-direction:column;justify-content:space-between}.intro{flex-wrap:wrap}}
+@media(max-width:620px){.source,.batch,.banner,.key{padding:14px}.source{gap:10px}.batch h2 b{font-size:19px}.banner .row{gap:5px}.diagram{height:26px}}
+@media print{
+  body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  header,.actions,.notes a{display:none}
+  .shell{width:100%}.sources{display:block}.intro{margin:0 0 12px}
+  .source{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;margin-bottom:12px}
+  .source h2{display:none}
+  .source .note{grid-column:1/-1}
+  input{padding:4px;min-height:28px;caret-color:transparent}
+  input:focus-visible{outline:none}
+  #status{display:none}
+  .reserve{background:#c67446}
+  .batch,.banner,.key{padding:12px 18px}
+  .report{break-inside:avoid}
+}
+</style>
+<header><div class="shell row">
+  <a href="https://lz020316.github.io/order-check/" class="brand" target="_blank" rel="noreferrer"><svg width="32" height="34" viewBox="0 0 34 36" aria-hidden="true"><path d="M2 9 17 1l15 8v18l-15 8L2 27Z" fill="#0c373b"/><path d="m9 18 5 5 11-12" stroke="#dcfb79" stroke-width="3" fill="none"/></svg>Order Check</a>
+  <div class="languages" role="group" aria-label="Language / 语言"><button id="en" lang="en">EN</button><button id="zh" lang="zh-CN">中文</button></div>
+</div></header>
+<main class="shell">
+  <div class="intro row">
+    <div><h1 data-i="CNC bar stock calculator|CNC 棒料采购试算"></h1>
+      <p data-i="Will a larger order need another full bar? Compare two quantities before quoting.|多接一件就得多买一根料吗？报单价前，先比较两种订购数量。"></p></div>
+    <div class="actions"><button id="reset" data-i="Reset example|还原示例"></button><button id="print" data-i="Print sheet|打印试算单"></button></div>
+  </div>
+  <div class="sources">
+    <section class="source" id="inputs">
+      <h2 data-i="Stock and cut lengths|棒料与切割尺寸"></h2>
+      <div class="pair">
+        <label><span data-i="Bar length (mm)|整根长度 (mm)"></span><input id="stock" inputmode="decimal" value="3000"></label>
+        <label><span data-i="Blank length (mm)|毛坯长度 (mm)"></span><input id="blank" inputmode="decimal" value="240"></label>
+      </div>
+      <div class="pair">
+        <label><span data-i="Saw kerf (mm)|锯缝宽度 (mm)"></span><input id="kerf" inputmode="decimal" value="3"></label>
+        <label><span data-i="End loss (mm)|每根预留 (mm)"></span><input id="reserve" inputmode="decimal" value="60"></label>
+      </div>
+      <label><span data-i="Price per bar (USD)|每根采购价（美元）"></span><input id="price" inputmode="decimal" value="96.00"></label>
+      <h2 data-i="Order quantities|订购数量"></h2>
+      <div class="pair">
+        <label><span data-i="A · Original|A · 原数量"></span><input id="a" inputmode="numeric" value="24"></label>
+        <label><span data-i="B · Revised|B · 新数量"></span><input id="b" inputmode="numeric" value="25"></label>
+      </div>
+      <p class="note" id="status"></p>
+    </section>
+    <div>
+      <p class="error" id="error" role="alert" hidden></p>
+      <section class="report" aria-live="polite" aria-atomic="true">
+        <div class="banner">
+          <div class="row"><h2 data-i="Change in material spend · B − A|材料采购支出变化 · B − A"></h2><strong id="change"></strong></div>
+          <p id="capacity"></p>
+        </div>
+        <div id="batches"></div>
+        <div class="key">
+          <span><i></i><span data-i="Blanks + kerf|毛坯及锯缝"></span></span>
+          <span><i></i><span data-i="Unused length|剩余可用长度"></span></span>
+          <span><i class="reserve"></i><span data-i="End loss|预留"></span></span>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="notes">
+    <p data-i="Each blank uses one saw cut. End loss covers the total trim and unusable length on each bar. The diagram shows the last bar only.|每件毛坯计一次锯缝。每根预留含两端修整和不能使用的长度。图示仅为最后一根。"></p>
+    <p data-i="Material only. Each order starts with fresh bars. No credit for offcuts. The per-blank amount is rounded to cents. Excludes machining, setup and tax.|只算材料采购。两种方案各自从整根新料开始，不抵扣余料。单件分摊四舍五入到美分，不含加工、调机和税费。"></p>
+    <p><a href="https://github.com/Lz020316/order-check#feedback" target="_blank" rel="noreferrer" data-i="Share feedback using fictional numbers ↗|用虚构数字反馈问题 ↗"></a></p>
+  </div>
+</main>
+<script>'use strict';
+
+// Work in thousandths of a millimetre and cents. Each blank uses one saw cut.
+function barPlan(fields) {
+  function read(key, digits, zeroAllowed = false) {
+    const raw = String(fields[key]).trim();
+    const error = digits === 3 ? 'length' : digits === 2 ? 'price' : 'quantity';
+    const [whole, fraction = ''] = raw.split('.');
+    if (!/^[0-9]{1,6}(?:\.[0-9]+)?$/.test(raw) || fraction.length > digits)
+      throw Object.assign(new Error(error), {key});
+    const value = Number(whole + fraction.padEnd(digits, '0'));
+    if (!zeroAllowed && !value) throw Object.assign(new Error(error), {key});
+    return value;
+  }
+  const stock = read('stock', 3);
+  const pitch = read('blank', 3) + read('kerf', 3, true);
+  const reserve = read('reserve', 3, true);
+  const price = read('price', 2, true);
+  const capacity = Math.floor((stock - reserve) / pitch);
+  if (capacity < 1) throw Object.assign(new Error('fit'), {key:'blank'});
+
+  function batch(quantity) {
+    const bars = Math.ceil(quantity / capacity);
+    const last = quantity - (bars - 1) * capacity;
+    const total = bars * price;
+    const left = stock - reserve - last * pitch;
+    return {quantity, bars, last, left, total, perPart:Math.round(total / quantity)};
+  }
+  return {stock, reserve, pitch, capacity, a:batch(read('a', 0)), b:batch(read('b', 0))};
+}
+
+if (typeof module !== 'undefined') module.exports = barPlan;
+</script>
+<script>'use strict';
+const el = id => document.getElementById(id);
+const inputs = [...el('inputs').querySelectorAll('input')];
+const money = cents => (cents / 100).toLocaleString('en-US', {style:'currency', currency:'USD'});
+const number = value => value.toLocaleString('en-US');
+let zh = false;
+const t = pair => pair.split('|')[Number(zh)];
+const errors = {
+  length:'Use up to six digits and three decimal places in mm. Bar and blank lengths must be positive.|请用毫米，整数部分最多六位，小数最多三位。整根和毛坯长度须大于零。',
+  quantity:'Enter a whole number from 1 to 999999.|请输入 1 至 999999 之间的整数。',
+  price:'Enter 0 to 999999.99 USD with up to two decimal places.|请输入 0 至 999999.99 美元，最多两位小数。',
+  fit:'A blank plus one cut must fit after end loss. Check all four lengths.|扣除预留后，至少应能放下一件毛坯和一道锯缝。请核对四个长度。'
+};
+
+function drawBatch(id, batch, plan) {
+  const {quantity, bars, last, left, total, perPart} = batch;
+  const {stock, pitch, reserve} = plan;
+  const box = document.createElement('div');
+  box.className = 'batch';
+  box.innerHTML = '<h2><span class="number"></span><span></span><b></b></h2>' +
+    '<div class="stats"><span></span><span></span></div>' +
+    '<div class="diagram" aria-hidden="true"><div class="cuts"></div><div class="reserve"></div></div><p></p>';
+  const [badge, title, count, average] = box.querySelectorAll('span');
+  badge.textContent = id;
+  title.textContent = zh ? number(quantity)+' 件' : number(quantity)+(quantity===1 ? ' blank' : ' blanks');
+  box.querySelector('b').textContent = money(total);
+  count.textContent = zh ? '采购 '+number(bars)+' 根' : number(bars)+(bars===1 ? ' bar' : ' bars')+' to buy';
+  average.textContent = money(perPart)+t(' per blank| / 件');
+  const cuts = box.querySelector('.cuts');
+  cuts.style.width = last*pitch/stock*100+'%';
+  // Show a solid span for dense batches so tick marks cannot obscure the material.
+  if (last<=40 && pitch/stock>=0.01) {
+    for (let i=1; i<last; i++) {
+      const mark = document.createElement('i');
+      mark.style.left = 100*i/last+'%';
+      cuts.append(mark);
+    }
+  }
+  box.querySelector('.reserve').style.width = reserve/stock*100+'%';
+  const leftover = number(left/1000)+' mm';
+  box.querySelector('p').textContent = zh
+    ? '最后一根切 '+number(last)+' 件，余 '+leftover+(last<plan.capacity ? '，还可切 '+number(plan.capacity-last)+' 件。' : '。')
+    : 'Last bar · '+number(last)+' of '+number(plan.capacity)+' blanks cut · '+leftover+' left';
+  return box;
+}
+
+function update() {
+  const report = document.querySelector('.report');
+  const fields = {};
+  for (const input of inputs) {
+    fields[input.id] = input.value;
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  }
+  el('status').textContent = inputs.every(i=>i.value===i.defaultValue)
+    ? t('Example values · Edit any field to recalculate.|示例数据 · 修改任一数字即可重新试算。')
+    : t('Changes stay on this page until you reload.|输入仅在当前页面计算，刷新后清空。');
+  let plan;
+  try {
+    plan = barPlan(fields);
+  } catch (error) {
+    if (!errors[error.message]) throw error;
+    const input = el(error.key);
+    input.setAttribute('aria-invalid','true');
+    input.setAttribute('aria-describedby','error');
+    el('error').textContent = input.labels[0].textContent+' — '+t(errors[error.message]);
+    el('error').hidden = false;
+    report.hidden = el('print').disabled = true;
+    return;
+  }
+  report.hidden = el('print').disabled = false;
+  el('error').hidden = true;
+  const delta = plan.b.total - plan.a.total;
+  el('change').textContent = (delta>0 ? '+' : '') + money(delta);
+  el('capacity').textContent = zh ? '每件含锯缝 '+number(plan.pitch/1000)+' mm，每根可切 '+number(plan.capacity)+' 件。'
+    : number(plan.pitch/1000)+' mm per cut including kerf · '+number(plan.capacity)+(plan.capacity===1 ? ' blank' : ' blanks')+' per bar';
+  el('batches').replaceChildren(drawBatch('A',plan.a,plan),drawBatch('B',plan.b,plan));
+}
+
+function language(chinese) {
+  zh = chinese;
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+  for (const node of document.querySelectorAll('[data-i]')) node.textContent = t(node.dataset.i);
+  el('en').setAttribute('aria-pressed', String(!zh));
+  el('zh').setAttribute('aria-pressed', String(zh));
+  update();
+}
+el('en').onclick = () => language(false);
+el('zh').onclick = () => language(true);
+el('inputs').oninput = update;
+el('reset').onclick = () => {
+  for (const input of inputs) input.value = input.defaultValue;
+  update();
+};
+el('print').onclick = () => window.print();
+language(location.hash==='#zh');
+</script>
