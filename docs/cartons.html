@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Freight request / 运输询价</title>
+<style>
+:root{--ink:#102f35;--soft:#4d6569;--line:#cfdbda;--surface:#fff;--paper:#f1f5f3;--signal:#dcfb79;--accent:#08685f;--navy:#0c373b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif}
+main,header{width:min(1120px,93%);margin:auto}
+header,.row,.brand,.intro,.actions,.line,.totals,.switch{display:flex;align-items:center;gap:12px}
+header,.row,.intro,.totals{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:760;letter-spacing:-.6px;font-size:20px;overflow-wrap:anywhere}
+.brand svg{flex:none;color:var(--accent)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.05em;line-height:1.12}
+h2{font-size:19px;letter-spacing:-.5px}
+p,.muted{color:var(--soft);font-size:14px}
+.intro{margin:25px 0}
+.intro p{margin-top:7px;font-size:15px}
+button,select,input,textarea{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--line);background-color:var(--surface);height:44px;padding:0 12px;min-width:0}
+button{appearance:none;background:var(--surface);font-weight:620;cursor:pointer;line-height:1.2}
+button:hover:not(:disabled):not([aria-pressed=true]){background:#e7f1ed;color:#103f3a}
+button:disabled{cursor:default;opacity:.52}
+:focus-visible{outline:3px solid #dc7412;outline-offset:2px}
+input,select{width:100%;display:block;margin-top:6px;font-size:16px;font-weight:450;color:var(--ink)}
+label{font-size:13px;color:var(--soft);font-weight:600;min-width:0}
+.switch{flex:none;gap:0;padding:3px;border-radius:11px;background:var(--surface);border:1px solid var(--line)}
+.switch button{font-size:13px;border:none;min-width:52px;height:40px}
+.switch [aria-pressed=true]{background:var(--navy);color:white;box-shadow:inset 0 0 0 1px #6c9290}
+.grid{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(310px,1fr);gap:22px;align-items:start}
+.panel,aside,dialog{border-radius:18px;background:var(--surface);padding:24px;border:1px solid var(--line)}
+.panel+.panel{margin-top:18px}
+.num,.mono{font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
+.num{color:var(--accent);margin-right:12px}
+.route{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:17px}
+#sampleNote{background:#fff1ca;color:#714600;flex-wrap:wrap;border:1px solid #e7c67f;border-radius:10px;margin:0 0 18px;padding:6px 14px;font-size:14px;font-weight:600}
+#sampleNote button{background:transparent;color:inherit;height:auto;min-height:40px;border:none;text-decoration:underline}
+.panel p{margin-top:5px}
+.line{align-items:end;display:grid;grid-template-columns:1.12fr .76fr repeat(3,1fr) 1.1fr 40px;gap:9px;padding:16px 0;border-bottom:1px solid var(--line)}
+.line input,.line select{padding:0 8px}
+.line input{appearance:textfield;-moz-appearance:textfield;font-variant-numeric:tabular-nums}
+input::-webkit-inner-spin-button{appearance:none}
+.remove{font-size:24px;font-weight:400;padding:0;border-color:transparent;color:var(--soft)}
+.remove:hover:not(:disabled){color:#a62c13;background:#fff2ed}
+#add{margin-top:16px;color:var(--accent);border-color:var(--accent)}
+input[aria-invalid=true]{border-color:#ba4419;box-shadow:0 0 0 1px #ba4419}
+aside{position:sticky;top:12px;background:var(--navy);color:#fff;overflow:hidden;border:none}
+aside p{color:#c0d8d7;font-size:13px}
+aside .mono{color:var(--signal);text-transform:uppercase;letter-spacing:.1em}
+.art{display:block;width:100%;height:156px;margin:10px 0 6px}
+#volume{font-size:clamp(32px,3.6vw,46px);letter-spacing:-.045em;font-weight:650;overflow-wrap:anywhere}
+.big{padding:0 0 13px;line-height:1.25}
+.big span{font-size:18px;color:#c0d8d7}
+.totals{border-top:1px solid #ffffff38;padding:15px 0;gap:10px;align-items:start}
+.totals div{max-width:65%;overflow-wrap:anywhere}
+.totals b{font-size:21px}
+aside button{width:100%;background:transparent;border-color:#8db0ad;height:auto;min-height:46px}
+aside .primary{background:var(--signal);border:0;color:#123635;margin:6px 0 10px}
+.primary svg{vertical-align:middle;margin-right:8px}
+aside .actions{gap:10px}
+#status{color:#d4e6e5;line-height:1.45;margin-top:13px;overflow-wrap:anywhere}
+footer{color:var(--soft);font-size:13px;margin:20px 0 28px;display:flex;align-items:center;gap:8px}
+footer svg{flex:none}
+dialog{width:min(560px,94vw);color:var(--ink);padding:20px}
+dialog::backdrop{background:#092529a6}
+textarea{display:block;width:100%;resize:vertical;font-size:14px;height:min(52vh,420px);line-height:1.55;margin:15px 0;padding:15px;background:var(--paper)}
+#manual{margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:1040px){.grid{grid-template-columns:1fr}.art{float:right;width:40%;height:128px;margin:0 0 5px 15px}.big{padding-top:15px}aside{position:static}.totals{justify-content:start;gap:40px}aside .actions{clear:both}}
+@media(max-width:690px){
+ header{padding:12px 0}.brand{font-size:17px;gap:8px}.switch button{min-width:46px;height:44px;padding:0 7px}.intro{align-items:start;flex-direction:column;margin:20px 0 16px}.intro p{font-size:14px}
+ .panel,aside{padding:17px}.grid{gap:15px}.panel+.panel{margin-top:14px}
+ .route{grid-template-columns:1fr;gap:11px}.line{grid-template-columns:repeat(3,minmax(0,1fr));position:relative;gap:12px 10px}
+ .line label:nth-child(3){grid-column:1}.line label:last-of-type{grid-column:3;grid-row:1}
+ .remove{position:absolute;right:-5px;top:-37px;width:44px;border:1px solid var(--line);height:44px}
+ .line{margin-top:48px;border-top:1px dashed var(--line);border-bottom:none;padding:13px 0 8px}
+ .line:before{position:absolute;content:attr(aria-label);top:-25px;left:0;color:var(--accent);font-size:14px;font-weight:650}
+ .remove{top:-46px}.art{height:105px;width:36%;margin:0 0 0 8px}.totals{justify-content:space-between;gap:8px;clear:both}.big{padding-top:23px}#sampleNote{gap:2px;padding-top:10px}
+}
+@media(max-width:365px){.line input,.line select{padding:0 4px}.panel{padding:13px}.art{float:none;width:100%}.big{padding-top:3px}}
+@media(prefers-color-scheme:dark){
+ :root{--paper:#0f1d20;--surface:#192b2f;--ink:#edf6f4;--line:#476367;--accent:#aeebbd;--soft:#b5cecf}
+}
+@media print {
+ header,main,dialog{display:none!important}
+ #sheet[hidden]{display:block!important;color:#14393b;font-size:11pt}
+ #sheet h1{font-size:22pt;letter-spacing:-.04em;margin:8mm 0 2mm}
+ #sheet h2{font-size:13pt;margin-bottom:6mm;overflow-wrap:anywhere}
+ #sheet .mast{display:flex;justify-content:space-between;align-items:center;gap:6mm;padding-bottom:4mm;border-bottom:2pt solid #14393b;overflow-wrap:anywhere}
+ #sheet .mast strong{font-size:15pt}
+ #sheet .mast span{text-align:right;font-size:10pt;color:#985709}
+ #sheet p{font-size:10.5pt;color:#294c4c;overflow-wrap:anywhere;margin:1mm 0}
+ #sheet table{width:100%;table-layout:fixed;text-align:left;border-collapse:collapse;margin:7mm 0}
+ #sheet tr{break-inside:avoid}
+ #sheet td{white-space:pre-line;vertical-align:top}
+ #sheet th,#sheet td{overflow-wrap:anywhere;border-bottom:.6pt solid #a6bfb8;padding:2.5mm 0}
+ #sheet th{font-size:10pt;border-bottom:1.5pt solid #163436}
+ #sheet th:first-child{width:12%}
+ #sheet th:last-child{width:32%}
+ #sheet .sum{border-bottom:1.5pt solid #163436;padding-bottom:5mm;margin-bottom:6mm;font-size:14pt;font-weight:650}
+ #sheet .notes{break-inside:avoid}
+ body{background:white}
+}
+
+.return{margin:auto;width:min(1120px,93%);padding-top:12px;font:600 14px system-ui}
+.return a{color:#08685f;text-decoration:none}
+.return a:hover{text-decoration:underline}
+@media print{.return{display:none}}
+</style>
+</head>
+<body>
+<nav class="return"><a href="index.html">← Order Check</a></nav>
+<header>
+ <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M2 10 18 1l16 9-16 9zM2 13l14.5 8.2v14L2 27zM19.5 21.2 34 13v7l-14.5 8.2zm0 10L34 23v4L19.5 35.2z"/></svg><span id="brand">Carton worksheet</span></div>
+ <div class="switch" role="group" aria-label="Language / 语言"><button id="en" lang="en">EN</button><button id="zh" lang="zh-CN">中文</button></div>
+</header>
+<main>
+ <div class="intro"><div><h1 data-i="Prepare a freight request|准备运输询价单"></h1><p data-i="Enter packed dimensions. Get a request with English and Chinese labels.|填写外箱尺寸，生成中英双语询价单。输入内容保留原文。"></p></div><button id="example" data-i="Load example|载入示例"></button></div>
+ <div id="sampleNote" class="row" hidden><span data-i="Example data · This draft is marked as a sample.|示例数据 · 此单将保留示例标记。"></span><button id="clear" data-i="Start a blank request|清空示例，开始填写"></button></div>
+ <div class="grid">
+ <div id="fields">
+  <section class="panel">
+   <h2><span class="num">01</span><span data-i="Route &amp; goods|路线与货物"></span></h2>
+   <div class="route">
+    <label><span data-i="From · city / country|起运城市及国家"></span><input id="origin" maxlength="80" placeholder="Shenzhen, CN" autocomplete="off" required></label>
+    <label><span data-i="To · city / country|目的城市及国家"></span><input id="destination" maxlength="80" placeholder="Long Beach, US" autocomplete="off" required></label>
+    <label><span data-i="Goods description|货物描述"></span><input id="goods" maxlength="120" placeholder="Ceramic mugs" autocomplete="off" required></label>
+    <label><span data-i="Transport|运输方式"></span><select id="mode"></select></label>
+   </div>
+  </section>
+  <section class="panel">
+   <h2><span class="num">02</span><span data-i="Carton groups|外箱明细"></span></h2>
+   <p data-i="One row per size and weight. Enter gross weight per carton.|同尺寸、同毛重的箱子填一行。重量填每箱毛重。"></p>
+   <div id="groups"></div>
+   <button id="add" data-i="＋ Add another size|＋ 添加箱型"></button>
+  </section>
+ </div>
+ <aside>
+  <div class="mono" data-i="Shipment summary|货量汇总"></div>
+  <svg class="art" viewBox="0 0 300 152" aria-hidden="true">
+   <defs>
+    <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" fill="#a7d6bc" opacity=".25"/></pattern>
+    <g id="box" stroke="#103b38" stroke-width="1.5" stroke-linejoin="round">
+      <path fill="currentColor" d="m0 0 42-21L84 0 42 21Z"/>
+      <path fill="currentColor" d="M0 0v42l42 21 42-21V0L42 21Z"/>
+      <path fill="#073835" opacity=".17" d="M0 0v42l42 21V21Z"/>
+      <path fill="#073835" opacity=".42" d="M42 21v42l42-21V0Z"/>
+      <path d="M16-8 58 13v14l10-5V8L26-13" fill="#fff" stroke="none" opacity=".65"/>
+      <path d="M7 23v10l15 7V30Z" fill="#123e39" stroke="none"/>
+      <path d="m54 48 17-8m-17 4 12-6" fill="none"/>
+    </g>
+   </defs>
+   <rect width="300" height="152" fill="url(#dots)"/>
+   <path d="m26 87 117-58 126 63-117 58Z" fill="none" stroke="#a8cbb1" stroke-dasharray="4 5"/>
+   <use href="#box" x="105" y="46" color="#8cb5a6"/><use href="#box" x="61" y="68" color="#94c4b2"/><use href="#box" x="150" y="68" color="#c7e6d4"/><use href="#box" x="105" y="22" color="var(--signal)"/>
+  </svg>
+  <p data-i="Total volume|总体积"></p>
+  <div class="big"><b id="volume">—</b> <span>m³</span></div>
+  <div class="totals">
+   <div><p data-i="Gross weight|总毛重"></p><b id="mass">—</b> kg</div>
+   <div><p data-i="Cartons|总箱数"></p><b id="count">—</b></div>
+  </div>
+  <button id="copy" class="primary" disabled><svg width="19" height="19" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 14H3V2h11v3"/></svg><span data-i="Copy bilingual request|复制双语询价单"></span></button>
+  <div class="actions"><button id="preview" disabled data-i="Preview|预览"></button><button id="print" disabled data-i="Print / PDF|打印或存为 PDF"></button></div>
+  <p id="status" role="status"></p>
+  <p id="inbox" hidden style="margin-top:10px;overflow-wrap:anywhere"></p>
+ </aside>
+ </div>
+ <footer><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2"/></svg><span data-i="Local calculations. Nothing is sent automatically. Refreshing clears your edits.|本地计算，不自动发送。刷新会清除本次修改。"></span></footer>
+</main>
+<dialog id="review" aria-labelledby="title"><div class="row"><h2 id="title" data-i="Bilingual request|双语询价单"></h2><button id="close" data-i="Close|关闭"></button></div><textarea id="text" readonly aria-labelledby="title"></textarea><p id="manual" data-i="Review the details. Select and copy this text if clipboard access is blocked.|请核对明细。如剪贴板受限，可选中上方文本手动复制。"></p></dialog>
+<pre id="paper" hidden></pre>
+<section id="sheet" hidden>
+ <div class="mast"><strong id="printBrand"></strong><span id="printSample"></span></div>
+ <h1>Freight inquiry · 运输询价</h1>
+ <h2 id="printRoute"></h2>
+ <p id="printGoods"></p><p id="printMode"></p><p id="printInbox"></p>
+ <table>
+  <thead><tr><th>Cartons<br>箱数</th><th>L × W × H<br>外箱长 × 宽 × 高</th><th>Gross wt. per carton<br>单箱毛重</th></tr></thead>
+  <tbody id="printLines"></tbody>
+ </table>
+ <div class="notes">
+  <div class="sum" id="printTotal"></div>
+  <p>Please confirm rates, transit time and exclusions.<br>请确认运价、时效及未包含的费用。</p><br>
+  <p>Estimated volume and gross weight only. Carrier terms apply.<br>体积与毛重仅供估算，计费标准以承运方确认为准。</p>
+ </div>
+</section>
+<noscript>Enable JavaScript to prepare a request. 请启用 JavaScript。</noscript>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const groups = el('groups');
+const routeFields = [el('origin'), el('destination'), el('goods')];
+const modes = ['Please advise|请推荐','Sea|海运','Air|空运','Express|快递','Rail|铁路'];
+const labels = ['Qty|箱数','Length|长','Width|宽','Height|高','Each|单箱重'];
+const sample = [[0,12,60,40,30,15],[1,4,20,16,12,33]];
+let chinese = navigator.language.startsWith('zh');
+let demo = false;
+const t = pair => pair.split('|')[Number(chinese)];
+const rows = () => [...groups.children];
+const inputs = row => [...row.querySelectorAll('input')];
+const label = (pair, node) => {
+  const wrap = document.createElement('label');
+  const caption = document.createElement('span');
+  caption.dataset.i = pair;
+  wrap.append(caption, node);
+  return wrap;
+};
+modes.forEach(pair => {
+  const option = new Option('',pair);
+  option.dataset.i = pair;
+  el('mode').add(option);
+});
+function addGroup(values = [0]) {
+  const row = document.createElement('div');
+  row.className = 'line';
+  row.setAttribute('role','group');
+  const select = document.createElement('select');
+  select.add(new Option('cm / kg','metric'));
+  select.add(new Option('in / lb','imperial'));
+  select.selectedIndex = values[0];
+  row.append(label('Units|单位',select));
+  labels.forEach((name,i) => {
+    const field = document.createElement('input');
+    Object.assign(field, {type:'number', min:i ? '0.01' : '1', max:'99999', step:i ? '0.01' : '1',
+      inputMode:i ? 'decimal' : 'numeric', required:true, value:values[i+1] ?? ''});
+    row.append(label(name,field));
+  });
+  const remove = document.createElement('button');
+  remove.textContent = '×';
+  remove.className = 'remove';
+  remove.onclick = () => {
+    if (groups.childElementCount < 2) return;
+    if (inputs(row).some(f=>f.value) && !confirm(t('Remove this group?|删除此箱型？'))) return;
+    row.remove();
+    render();
+    el('add').focus();
+  };
+  select.onchange = () => {
+    const dims = inputs(row).slice(1);
+    if (dims.some(f=>f.value)) {
+      if (!confirm(t('Switch units and clear this group’s dimensions and weight?|切换单位将清空本行尺寸和重量，是否继续？'))) {
+        select.selectedIndex = 1 - select.selectedIndex;
+      } else dims.forEach(f=>f.value = '');
+    }
+    render();
+  };
+  row.append(remove);
+  groups.append(row);
+}
+function render() {
+  document.documentElement.lang = chinese ? 'zh-CN' : 'en';
+  el('en').setAttribute('aria-pressed',String(!chinese));
+  el('zh').setAttribute('aria-pressed',String(chinese));
+  document.querySelectorAll('[data-i]').forEach(tag => tag.textContent = t(tag.dataset.i));
+  rows().forEach((row,i) => {
+    const group = t('Group |箱型 ') + (i+1);
+    row.setAttribute('aria-label',group);
+    row.querySelector('button').setAttribute('aria-label',t('Remove |删除')+group);
+    row.querySelector('button').disabled = groups.childElementCount === 1;
+    const [length,weight] = row.querySelector('select').value === 'metric' ? ['cm','kg'] : ['in','lb'];
+    row.querySelectorAll('label span').forEach((s,j)=>{
+      if (j>1) s.textContent += ' ' + (j===5 ? weight : length);
+    });
+  });
+  el('example').hidden = demo;
+  el('sampleNote').hidden = !demo;
+  el('add').disabled = groups.childElementCount >= 20;
+  update();
+}
+function start(example) {
+  demo = example;
+  const data = demo ? ['Shenzhen, CN','Long Beach, US','Ceramic mugs'] : ['','',''];
+  routeFields.forEach((f,i)=>f.value=data[i]);
+  el('mode').selectedIndex = demo ? 1 : 0;
+  groups.replaceChildren();
+  (demo ? sample : [[0]]).forEach(addGroup);
+  render();
+}
+// Inputs have at most two decimals. Use µm and 10^-10 kg for both line items and totals.
+const hundredths = value => BigInt(Math.round(value * 100));
+const micrometres = (value,metric) => hundredths(value) * (metric ? 100n : 254n);
+const scaledKg = (value,metric) => hundredths(value) * (metric ? 100000000n : 45359237n);
+function totals(items) {
+  let volume=0n, mass=0n, count=0;
+  for (const {metric,values:[qty,l,w,h,weight]} of items) {
+    count += qty;
+    const edge = value => micrometres(value,metric);
+    volume += BigInt(qty) * edge(l) * edge(w) * edge(h);
+    mass += BigInt(qty) * scaledKg(weight,metric);
+  }
+  return {volume, mass, count};
+}
+function format(value, scale, places) {
+  const step = 10n ** BigInt(scale - places);
+  if (value < step) return '<0.' + '1'.padStart(places,'0');
+  const digits = String((value + step/2n) / step).padStart(places + 1,'0');
+  return digits.slice(0,-places) + '.' + digits.slice(-places);
+}
+function cartonLabels(metric,[,l,w,h,m],separator=' = ') {
+  const dimensions = [l,w,h].join(' × ');
+  if (metric) return [dimensions+' cm',m+' kg'];
+  const exact = (value,scale) => format(value,scale,scale).replace(/\.?0+$/,'');
+  const cm = [l,w,h].map(x=>exact(micrometres(x,false),4)).join(' × ');
+  return [dimensions+' in'+separator+cm+' cm',m+' lb'+separator+exact(scaledKg(m,false),10)+' kg'];
+}
+function brief(items,volume,mass,count) {
+  const [from,to,goods] = routeFields.map(f=>f.value.trim());
+  const lines = items.map(({metric,values},i)=>
+    (i+1) + '. ' + values[0] + ' × (' + cartonLabels(metric,values).join(', ') + ')');
+  return [
+    ...(demo ? ['SAMPLE / 示例 · FOR REVIEW ONLY / 仅供演示',''] : []),
+    el('brand').textContent+'   /   Freight inquiry · 运输询价',el('inbox').textContent,
+    'From / 起运地    '+from, 'To / 目的地    '+to, 'Goods / 货物    '+goods,
+    'Mode / 方式    '+el('mode').value.replace('|',' / '),'',
+    'Cartons × (L × W × H, gross weight per carton)',
+    '箱数 × (长 × 宽 × 高, 单箱毛重)',...lines,'',
+    'Total / 合计    '+count+' ctns · '+volume+' m³ · '+mass+' kg','',
+    'Please confirm rates, transit time and exclusions.',
+    '请确认运价、时效及未包含的费用。',
+    'Estimated volume and gross weight only. Carrier terms apply.',
+    '体积与毛重仅供估算，计费标准以承运方确认为准。'
+  ].join('\n');
+}
+function update() {
+  const numeric = rows().flatMap(inputs);
+  const validNumber = f=>f.validity.valid && Number.isFinite(f.valueAsNumber);
+  for (const f of numeric) f.setAttribute('aria-invalid',String(!validNumber(f) && (f.value!=='' || f.validity.badInput)));
+  const ready = numeric.every(validNumber);
+  const complete = ready && routeFields.every(f=>f.value.trim() && f.validity.valid);
+  const items = rows().map(row=>({metric:row.querySelector('select').value==='metric',values:inputs(row).map(f=>f.valueAsNumber)}));
+  const sum = ready ? totals(items) : null;
+  const volume = ready ? format(sum.volume,18,3) : '—';
+  const mass = ready ? format(sum.mass,10,2) : '—';
+  el('volume').textContent = volume;
+  el('mass').textContent = mass;
+  el('count').textContent = sum ? sum.count : '—';
+  el('paper').textContent = complete ? brief(items,volume,mass,sum.count) : '';
+  for (const id of ['preview','copy','print']) el(id).disabled = !complete;
+  el('status').textContent = !ready ?
+    t('Complete each row. Use whole quantities and positive measurements up to 99,999 with at most two decimals.|请补全每行。箱数填正整数，尺寸和毛重填正数，最多两位小数，各项不超过 99,999。') :
+    !complete ? t('Enter the origin, destination and goods to prepare your brief.|请填写起运地、目的地和货物。') :
+    t('Estimates only. Send the brief to your forwarder to confirm pricing.|以上为估算值。请将询价单发给货代确认费用。');
+}
+function preparePrint() {
+  el('sheet').style.visibility=el('print').disabled?'hidden':'visible';
+  if (el('print').disabled) return;
+  el('printBrand').textContent=el('brand').textContent;
+  el('printSample').textContent=demo ? 'SAMPLE / 示例 · FOR REVIEW ONLY / 仅供演示' : '';
+  el('printRoute').textContent=el('origin').value.trim()+'   →   '+el('destination').value.trim();
+  el('printGoods').textContent='Goods / 货物    '+el('goods').value.trim();
+  el('printMode').textContent='Mode / 方式    '+el('mode').value.replace('|',' / ');
+  el('printInbox').textContent=el('inbox').textContent;
+  el('printLines').replaceChildren();
+  for (const row of rows()) {
+    const values=inputs(row).map(f=>f.valueAsNumber);
+    const metric=row.querySelector('select').value==='metric';
+    const line=el('printLines').insertRow();
+    line.insertCell().textContent=values[0];
+    for (const label of cartonLabels(metric,values,'\n= ')) line.insertCell().textContent=label;
+  }
+  el('printTotal').textContent='Total / 合计    '+el('count').textContent+' ctns · '+el('volume').textContent+' m³ · '+el('mass').textContent+' kg';
+}
+window.addEventListener('beforeprint',preparePrint);
+function preview(select=false) {
+  el('text').value=el('paper').textContent;
+  el('review').showModal();
+  if (select) { el('text').focus(); el('text').select(); }
+}
+el('fields').oninput = update;
+el('en').onclick = ()=>{chinese=false;render()};
+el('zh').onclick = ()=>{chinese=true;render()};
+el('example').onclick = ()=>{
+  if (([...routeFields,...rows().flatMap(inputs)].some(f=>f.value) || groups.childElementCount>1 || el('mode').selectedIndex) &&
+      !confirm(t('Replace your entries with example data?|用示例替换当前输入？'))) return;
+  start(true);
+};
+el('clear').onclick = ()=>{
+  if (confirm(t('Clear all example data and edits?|清空示例及所有修改？'))) start(false);
+};
+el('add').onclick = ()=>{addGroup();render();groups.lastElementChild.querySelector('select').focus()};
+el('preview').onclick = ()=>preview();
+el('close').onclick = ()=>el('review').close();
+el('print').onclick = ()=>window.print();
+el('copy').onclick = async ()=>{
+  const value = el('paper').textContent;
+  try {
+    await navigator.clipboard.writeText(value);
+    if (value===el('paper').textContent) el('status').textContent=t('Copied. Paste into your message and review before sending.|已复制。请粘贴到消息并核对后发送。');
+  } catch { if (el('paper').textContent && !el('review').open) preview(true); }
+};
+start(location.hash==='#sample');
+</script>
+</body>
+</html>

@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Order Check · Orders and shipments</title>
+<style>:root{--ink:#102f35;--muted:#50696a;--line:#cfddda;--base:#f2f6f4;--accent:#08685f;--deep:#0c373b;--lime:#dcfb79}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--base);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif;color:var(--ink)}
+.shell{width:min(1120px,92%);margin:auto}
+.row,button,.brand,.languages,.actions,h2,nav,.privacy{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between}
+header .row{border-bottom:1px solid var(--line);padding:16px 0;gap:24px}
+.brand{font-size:21px;letter-spacing:-.6px;font-weight:750}
+nav{margin-left:auto;gap:22px}
+a,.text{color:var(--accent);font-size:14px;text-decoration:none;font-weight:600}
+a:hover,.text:hover{text-decoration:underline}
+small{font-size:10px;border:1px solid var(--line);padding:2px 4px;border-radius:4px}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,input{font-size:14px;border:1px solid #bfd0cb;background:white;border-radius:8px;padding:8px 13px;min-height:38px}
+button,select,summary{cursor:pointer}
+button{font-weight:600;justify-content:center;line-height:1.35;white-space:nowrap}
+button:disabled{opacity:.56;cursor:default}
+button:enabled:hover{border-color:var(--accent);background:#e1efeb}
+:focus-visible{outline:3px solid #cc7a08;outline-offset:2px}
+.languages{gap:2px;background:#e0ebe7;border-radius:9px;padding:3px}
+.languages button{border:0;font-size:13px;background:none;min-height:30px;padding:5px 11px}
+.languages [aria-pressed=true]{color:white;background:var(--deep);pointer-events:none}
+.languages button[aria-pressed=true]:enabled:hover{color:white;background:var(--deep)}
+.intro{margin:28px 0 22px;gap:16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.04em;line-height:1.16}
+p{color:var(--muted);margin-top:8px}
+#sample{background:var(--accent);border-color:var(--accent);color:white}
+#sample:hover{background:var(--deep)}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.source,.report{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 5px #042c3304}
+.source{padding:14px 18px;display:flex;flex-direction:column;gap:11px;container-type:inline-size}
+.source.drag{background:#eaf7dd;outline:2px dashed var(--accent)}
+h2{font-size:18px;letter-spacing:-.02em}
+.number{font-size:12px;background:#e1f2eb;color:var(--accent);padding:4px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.upload{color:var(--accent);gap:6px;min-height:34px;padding:6px 11px;font-size:13px}
+textarea{display:block;width:100%;resize:vertical;min-height:93px;height:119px;padding:10px 12px;tab-size:12;border:1px dashed #a6bcb8;border-radius:9px;background:#f7faf9;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+textarea::placeholder,input::placeholder{color:#677e7d;opacity:1}
+textarea:focus{border-style:solid}
+.status,.under,.filters,.pager,details{font-size:13px;color:var(--muted)}
+.status{min-height:19px;overflow-wrap:anywhere}
+.error{color:#9f3619;font-weight:600}
+.mapping{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mapping label{font-size:12px;color:var(--muted);font-weight:600}
+.mapping select{display:block;width:100%;font-size:13px;color:var(--ink);padding:4px;margin-top:3px;min-height:32px}
+.link-toggle{display:flex;align-items:center;gap:8px;width:fit-content;cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;margin:12px 2px 0}
+#link-mode{accent-color:var(--accent);min-height:0;width:17px;height:17px;flex:none;margin:0;cursor:pointer}
+#lookup p{font-size:14px;margin:6px 2px 12px}
+#lookup .mapping{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lookup textarea{height:95px}
+.under{margin:8px 2px 14px}
+.privacy{gap:6px}
+svg{flex-shrink:0}
+.text{padding:3px 0;border:none;background:none;font-size:13px}
+.text:enabled:hover{background:none}
+.report{overflow:hidden}
+.banner{background:var(--deep);padding:19px 24px 23px;color:white}
+.report-title{justify-content:flex-start}
+.report-title h2{font-size:20px}
+#sampleBadge{font-size:12px;color:#d5e6e5;border:1px solid #69908e;padding:3px 8px;border-radius:6px}
+#export{margin-left:auto;background:var(--lime);border-color:var(--lime);color:var(--deep)}
+#export:enabled:hover{background:#ecffae}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;gap:16px}
+.totals div{min-width:0}
+.totals div+div{border-left:1px solid #426569;padding-left:24px}
+.totals span{display:block;font-size:14px;color:#cae2de}
+.totals strong{display:block;font-size:clamp(22px,2.5vw,34px);font-variant-numeric:tabular-nums;line-height:1.23;letter-spacing:-.02em;overflow-wrap:anywhere}
+.totals strong.long{font-size:18px}
+#review{color:var(--lime)}
+.filters,.pager{padding:14px 22px}
+.filters{justify-content:flex-start}
+#filter,#query{color:var(--ink)}
+#query{min-width:0;width:min(290px,40vw)}
+#shown{margin-left:auto}
+.empty{text-align:center;padding:30px 13px;color:var(--muted)}
+.table{overflow:auto}
+.table:focus-visible{outline-offset:-3px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:11px 14px;text-align:left;border-top:1px solid #e0e9e6}
+th{background:#f6f9f8;color:var(--muted);font-size:12px;font-weight:600}
+th:first-child,td:first-child{padding-left:24px}
+th:last-child,td:last-child{padding-right:24px}
+td:first-child,td:nth-child(2){white-space:normal;overflow-wrap:anywhere;min-width:113px;max-width:240px}
+td:nth-child(n+3):nth-child(-n+5),th:nth-child(n+3):nth-child(-n+5){text-align:right;font-variant-numeric:tabular-nums}
+td:last-child,th:last-child{text-align:right}
+tr.entry{cursor:pointer}
+tr.entry:hover,tr.entry:focus-within{background:#f6faf7}
+.tag{display:inline-block;font-weight:600;padding:3px 8px;border-radius:6px;background:#ffe8dc;color:#963818;font-size:12px}
+.ok{background:#def3e9;color:#19644f}
+.over,.extra{background:#fff0c8;color:#805108}
+.inspect{margin-left:auto;color:var(--accent);padding:4px 8px;min-height:30px;font-size:13px}
+.trace td{background:#eff7f4;padding:13px 24px;white-space:normal;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+.pager{border-top:1px solid var(--line)}
+details{margin:20px 0 36px;max-width:850px}
+summary{font-weight:600;color:var(--accent);font-size:14px}
+li{margin:7px 0}
+@media(max-width:800px){
+ .intro{align-items:flex-start;flex-direction:column;margin:22px 0 16px}
+ .sources{grid-template-columns:minmax(0,1fr);gap:12px}
+ .source{padding:14px;gap:9px}
+ textarea{height:99px}
+ .totals div+div{padding-left:14px}
+}
+@media(max-width:620px){
+ header .row{gap:10px;flex-wrap:wrap;padding:12px 0}
+ nav{order:3;flex-basis:100%;margin:0}
+ .under{align-items:flex-start;flex-direction:column;gap:0;margin-bottom:5px}
+ .banner{padding:16px}
+ .report-title{gap:7px;flex-wrap:wrap}
+ .report-title h2{font-size:17px}
+ #export{font-size:13px;padding:7px;gap:5px}
+ #sampleBadge{order:3;flex-basis:100%;padding:0;border:0}
+ .totals{grid-template-columns:1fr 1fr;gap:12px}
+ .totals div:nth-child(3){border:0;padding:0}
+ .totals span{font-size:13px}
+ .filters{flex-wrap:wrap;padding:12px}
+ #filter,#query{font-size:13px;padding:5px 7px}
+ #query{flex:1;width:100%;min-width:110px}
+ #shown{width:100%}
+ .table{overflow:visible}
+ table,tbody{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tr.entry{display:grid;grid-template-columns:1fr 1fr 1fr;padding:12px 14px;gap:11px;border-top:1px solid var(--line)}
+ .entry td{display:block;padding:0;border:0;min-width:0;max-width:none;white-space:normal;text-align:left!important;overflow-wrap:anywhere}
+ .entry td:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}
+ .entry td:first-child{grid-column:1/3}
+ .entry td:nth-child(2){grid-column:3}
+ .entry td:nth-child(6){grid-column:1/3;align-self:center}
+ .entry td:nth-child(n+6):before{content:none}
+ .trace,.trace td{display:block;max-width:none!important}
+ .pager{padding:12px}
+ .pager button{padding:6px 9px;font-size:13px}
+}
+@container (max-width:440px){
+ #lookup .mapping,.mapping{grid-template-columns:1fr;gap:6px}
+ .mapping label{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}
+ .mapping select{margin:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="shell row">
+    <div class="brand"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path d="M2 9 17 1l15 8v18l-15 8L2 27Z" fill="#0c373b"/><path d="m9 18 5 5 11-12" stroke="#dcfb79" stroke-width="3" fill="none"/></svg>Order Check</div>
+    <nav aria-label="Tools / 工具"><a href="cartons.html" target="_blank" rel="noopener" data-i="Carton worksheet ↗|装箱询价 ↗"></a><a lang="ja" href="parts.html" target="_blank" rel="noopener">部品照合 <small>JA</small> ↗</a></nav>
+    <div class="languages" role="group" aria-label="Language / 语言"><button id="en" lang="en">EN</button><button id="zh" lang="zh-CN">中文</button></div>
+  </div>
+</header>
+<main class="shell">
+  <div class="intro row">
+    <div><h1 data-i="Did the right items ship?|订单与发货核对"></h1>
+    <p data-i="Match orders by order number and SKU. Split shipments add up automatically.|按订单号和商品编码逐项对比，分批发货自动合计。"></p></div>
+    <div class="actions"><button id="sample" data-i="Try an example|载入示例"></button><button id="reset" data-i="Clear both|清空两表"></button></div>
+  </div>
+  <div class="sources" id="sources"></div>
+  <label class="link-toggle">
+    <input type="checkbox" id="link-mode" aria-controls="lookup" autocomplete="off">
+    <span data-i="Match warehouse shipment IDs to order numbers|用对照表将仓库发货单号关联到订单号"></span>
+  </label>
+  <div id="lookup" hidden>
+    <p data-i="Choose the shipment ID in Shipments. Add a row below for each shipment ID and its order number. Several shipments can share an order.|在发货表中选择发货单号列。下表每行填一个发货单号和对应的订单号。同一订单可分多次发货。"></p>
+  </div>
+  <template id="panel">
+    <section class="source">
+      <div class="row panel-head"><h2><span class="number"></span><label></label></h2><button class="upload"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13V3m-5 5 5-5 5 5M3 12v5h14v-5"/></svg><span data-i="Open file|选择文件"></span></button><input class="import" type="file" accept=".csv,.tsv,.txt" hidden></div>
+      <textarea wrap="off" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+      <div class="mapping" hidden></div>
+      <div class="status" role="status"></div>
+    </section>
+  </template>
+  <div class="under row">
+    <div class="privacy"><svg width="15" height="16" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8V5a4 4 0 0 1 8 0v3"/><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M8 11v3"/></svg><span data-i="Files stay in this tab. Reload to erase your entries.|在浏览器内核对，数据不上传，刷新后清空。"></span></div>
+    <button class="text" id="template"></button>
+  </div>
+  <section class="report" aria-labelledby="title">
+    <div class="banner">
+      <div class="row report-title">
+        <h2 id="title" data-i="Shipment report|发货核对表"></h2>
+        <div id="sampleBadge" hidden data-i="Example data|示例数据"></div>
+        <button id="export" disabled><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 12v5h14v-5"/></svg><span data-i="Export CSV|导出 CSV"></span></button>
+      </div>
+      <div class="totals" aria-live="polite" aria-atomic="true">
+        <div><span data-i="Order &amp; SKU pairs|订单商品项"></span><strong id="pairs">—</strong></div>
+        <div><span data-i="Units ordered|订购件数"></span><strong id="ordered">—</strong></div>
+        <div><span data-i="Units shipped|发货件数"></span><strong id="shipped">—</strong></div>
+        <div><span data-i="Pairs to review|待核对项"></span><strong id="review">—</strong></div>
+      </div>
+    </div>
+    <div class="row filters" hidden>
+      <select id="filter" aria-label="Status / 状态"></select>
+      <input type="search" id="query" aria-label="Order or SKU / 订单号或商品编码" maxlength="160" autocomplete="off">
+      <span id="shown"></span>
+    </div>
+    <div class="empty" id="empty" role="status"></div>
+    <div class="table" hidden tabindex="0" role="region" aria-label="Results / 结果">
+      <table><thead><tr id="head"></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="pager row" hidden>
+      <button id="back" data-i="Previous|上一页"></button><span id="page"></span><button id="next" data-i="Next|下一页"></button>
+    </div>
+  </section>
+  <details>
+    <summary data-i="File format, matching and export rules|文件格式、核对和导出规则"></summary>
+    <ul>
+      <li data-i="Paste cells from Excel including headers, or drop one UTF-8 CSV or TSV file onto each panel. Limits per table are 5 MB, 25,000 data rows and 150 columns. Choose the three columns if they are not detected.|从 Excel 复制包含表头的单元格，或将 UTF-8 编码的 CSV 或 TSV 拖到对应区域。每表最多 5 MB、25,000 行数据、150 列。若列名未识别，请手动选择三列。"></li>
+      <li data-i="Order numbers and SKUs are case-sensitive. Outer whitespace is trimmed and leading zeros are kept. Use whole units from 0 to 999,999,999 with no separators. Leave out returns and cancelled orders.|订单号和商品编码区分大小写，去除首尾空格，保留前导零。数量须为 0 至 999999999 的整数，不加分隔符。请先剔除退货和取消的订单。"></li>
+      <li data-i="Every record counts, including identical records. Remove duplicate exports before comparing. Difference equals shipped minus ordered. A missing record is flagged even if the quantity on the other side is zero.|分批记录全部累加，完全相同的行也会计入。请先清理重复导出的记录。差额等于发货减订购。即使另一表数量为零，缺失的记录也会标出。"></li>
+      <li data-i="If the warehouse sends shipment IDs, use shipment_id, sku, qty for Shipments and shipment_id, order for the lookup. Each shipment ID must belong to one order. Only include quantities for the same batch on both sides.|外仓只提供发货单号时，发货表可用发货单号、商品编码、数量三列，对照表可用发货单号、订单号两列。每个发货单号只能对应一个订单号。两边只核对同一批次的数量。"></li>
+      <li data-i="Select a result to see its source lines. Export includes all filtered rows across pages. In Excel, import CSV identifiers as text to keep leading zeros. Formula-like identifiers start with an extra apostrophe in CSV for safety.|点击结果可查看原表行号。导出包括所有页中符合筛选条件的行。用 Excel 导入 CSV 时请将编号列设为文本以保留前导零。导出时以公式符号开头的编号前会加英文单引号。"></li>
+    </ul>
+  </details>
+</main>
+<script>/* One source row represents one quantity movement, including split shipments. */
+const OrderData = (() => {
+  const MAX_ROWS = 25000, MAX_FIELDS = 150, MAX_UNITS = 999999999;
+  const aliases = [
+    ['order','orderno','ordernumber','orderid','incrementid','orderreference','salesorder','po','pono','ponumber','订单','订单号','订单编号','销售单号','订单号码','订单id','注文番号'],
+    ['sku','item','productcode','itemcode','itemsku','variant sku','partnumber','partno','货号','产品编号','产品编码','商品编码','商家编码','商品sku','物料编码','品番'],
+    ['qty','quantity','units','count','数量','件数','個数']
+  ];
+  const shipmentIds = ['shipmentid','shipmentnumber','shipmentno','warehouseshipmentid','发货单号','仓库发货单号','出库单号'];
+  const quantityAliases = {
+    orders:['ordered','orderedqty','qtyordered','orderedquantity','quantityordered','orderqty','订购','下单数量','订购数量','订单数量','订购量','受注数'],
+    ships:['shipped','shippedqty','qtyshipped','shippedquantity','quantityshipped','shippedunits','dispatchqty','发货','发货数量','已发货数量','已发数量','发货量','发货数','出荷数']
+  };
+  const shopifyOrder = ['name','lineitemsku','lineitemquantity'];
+  const norm = s => s.toLowerCase().replace(/[\s_#.\-]/gu, '');
+  function fail(code, row) { throw Object.assign(new Error(code), {code, row}); }
+  // Ignore separators inside quotes when detecting the first record's format.
+  function delimiter(text) {
+    const counts = new Map([['\t',0],[',',0],[';',0]]);
+    let quoted = false;
+    for (const c of text) {
+      if (c === '"') quoted = !quoted;
+      if (quoted) continue;
+      if (c === '\n') break;
+      if (counts.has(c)) counts.set(c,counts.get(c)+1);
+    }
+    return [...counts].sort((a,b) => b[1]-a[1])[0][0];
+  }
+  function read(input, side, linkShipments=false) {
+    if (input.length > 5000000) fail('tooBig');
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]/.test(input)) fail('invalidFile');
+    const normalized = input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    const first = normalized.search(/[^ \t\n]/);
+    if (first < 0) return null;
+    const begin = normalized.lastIndexOf('\n',first)+1;
+    const text = normalized.slice(begin);
+    const sep = delimiter(text), rows = [];
+    let line = 1;
+    for (let i=0;i<begin;i++) if(normalized[i]==='\n') line++;
+    let start = line, fields = [], part = '', quoted = false, afterQuote = false;
+    for (let i=0;i<=text.length;i++) {
+      const c = i === text.length ? '\n' : text[i];
+      if (quoted) {
+        if (c === '"') {
+          if (text[i+1] === '"') { part += '"'; i++; }
+          else { quoted = false; afterQuote = true; }
+        } else {
+          if (c === '\n') line++;
+          part += c;
+        }
+      } else if (c === sep || c === '\n') {
+        fields.push(part.trim());
+        part = ''; afterQuote = false;
+        if (fields.length > MAX_FIELDS) fail('tooWide',start);
+        if (c === '\n') {
+          if (fields.some(Boolean)) {
+            if (rows.length && fields.length !== rows[0].fields.length) fail('width',start);
+            if (rows.length > MAX_ROWS) fail('tooMany',start);
+            rows.push({fields, line:start});
+          }
+          fields = []; start = ++line;
+        }
+      } else if (afterQuote) {
+        if (!/\s/.test(c)) fail('quote',start);
+      } else if (c === '"') {
+        if (part.trim()) fail('quote',start);
+        part=''; quoted=true;
+      } else part+=c;
+      if (part.length > 8192) fail('tooLong',start);
+    }
+    if (quoted) fail('quote',start);
+    if (!rows.length) return null;
+    const header = rows.shift().fields;
+    if (side==='links' && header.length<2) fail('needLinks');
+    if (side!=='links' && header.length<3) fail('needCols');
+    if (!rows.length) fail('empty');
+    // Only Shopify's complete order header makes "Name" an order number.
+    const keys = header.map(norm);
+    const shopify = side==='orders' && shopifyOrder.every(key=>keys.includes(key));
+    const fieldsByRole = side==='links' ? [shipmentIds, aliases[0]] :
+      side==='ships' && linkShipments ? [shipmentIds, aliases[1], aliases[2]] : aliases;
+    const columns = fieldsByRole.map((names,j) => {
+      const set = new Set((j===2 ? names.concat(quantityAliases[side]) : names).map(norm));
+      if (shopify) set.add(shopifyOrder[j]);
+      const matches = keys.flatMap((key,i)=>set.has(key) ? [i] : []);
+      return matches.length===1 ? matches[0] : -1;
+    });
+    return {header, columns, rows};
+  }
+  function validateColumns(source, count) {
+    const cols = source.columns;
+    if (cols.length !== count || cols.some(c=>!Number.isInteger(c)||c<0||c>=source.header.length)) fail('mapping');
+    if (new Set(cols).size !== count) fail('duplicate');
+    return cols;
+  }
+  function identifiers(a,b,line) {
+    if (!a || !b || /[\r\n\t]/.test(a+b)) fail('missingId',line);
+    if (a.length>160 || b.length>160) fail('longId',line);
+  }
+  function shipmentOrders(source) {
+    const [idCol,orderCol]=validateColumns(source,2);
+    const links=new Map();
+    for (const {fields,line} of source.rows) {
+      const id=fields[idCol], order=fields[orderCol];
+      identifiers(id,order,line);
+      if (links.has(id) && links.get(id)!==order) fail('conflict',line);
+      links.set(id,order);
+    }
+    return links;
+  }
+  function aggregate(source,links) {
+    const cols=validateColumns(source,3);
+    if (/^\d+$/.test(source.header[cols[2]])) fail('header');
+    const items = new Map();
+    for (const {fields,line} of source.rows) {
+      const [reference,sku,raw] = cols.map(c=>fields[c]);
+      identifiers(reference,sku,line);
+      const order=links ? links.get(reference) : reference;
+      if (!order) fail('unlinked',line);
+      if (!/^\d+$/.test(raw) || Number(raw)>MAX_UNITS) fail('badQty',line);
+      const id=JSON.stringify([order,sku]);
+      if (!items.has(id)) items.set(id,{order,sku,qty:0,lines:[]});
+      const item=items.get(id);
+      item.qty+=Number(raw);
+      item.lines.push(line);
+    }
+    return items;
+  }
+  function match(orders,ships) {
+    const result=[];
+    for (const key of new Set([...orders.keys(),...ships.keys()])) {
+      const a=orders.get(key), b=ships.get(key);
+      const {order,sku}=a||b, expected=a?.qty??0, sent=b?.qty??0, delta=sent-expected;
+      const state=!a?'extra':!b?'absent':delta<0?'short':delta>0?'over':'ok';
+      result.push({order,sku,expected,sent,delta,state,left:a?.lines||[],right:b?.lines||[]});
+    }
+    return result.sort((a,b)=>Number(a.state==='ok')-Number(b.state==='ok'));
+  }
+  function csv(records) {
+    const escape = value => {
+      if (typeof value === 'number') return String(value);
+      const s=String(value);
+      const prefix = /^[\s\u200b-\u200f\u202a-\u202e\u2060\ufeff]*[=+@\-＝＋＠－]/u.test(s) ? "'" : '';
+      return '"'+prefix+s.replaceAll('"','""')+'"';
+    };
+    return '\uFEFF'+records.map(r=>r.map(escape).join(',')).join('\r\n')+'\r\n';
+  }
+  return {read,aggregate,shipmentOrders,match,csv};
+})();
+if (typeof module!=='undefined') module.exports=OrderData;
+</script>
+<script>'use strict';
+const $=sel=>document.querySelector(sel);
+const sides=['orders','ships','links'];
+const names=['Orders|订单表','Shipments|发货表','Order lookup|发货单对照表'];
+const linkMode=$('#link-mode');
+const sample=[
+  'Order,SKU,Ordered\nSO-218,CLIP,12\nSO-218,BOLT,8\nSO-219,RAIL,6\nSO-220,PIN,4\nSO-221,CASE,10',
+  'Order,SKU,Shipped\nSO-218,CLIP,7\nSO-218,CLIP,5\nSO-218,BOLT,6\nSO-219,RAIL,8\nSO-221,CASE,10\nSO-222,PIN,4'
+];
+const labels=['Order|订单号','SKU|商品编码','Ordered|订购','Shipped|发货','Difference|差额','Status|状态','Source lines|原表行号'];
+const shipmentId='Shipment ID|发货单号';
+function roles(i){
+  if(i===2) return [shipmentId,labels[0]];
+  return [i===1&&linkMode.checked?shipmentId:labels[0],labels[1],labels[2+i]];
+}
+const filters={all:'All items|全部',issues:'To review|待核对',short:'Short|少发',over:'Over|多发',absent:'No shipment|缺发货记录',extra:'No order|缺订单记录',ok:'Matched|一致'};
+const errors={
+  tooBig:'File exceeds 5 MB.|文件超过 5 MB。',
+  tooWide:'Use at most 150 columns.|最多 150 列。',
+  tooMany:'Use at most 25,000 data rows.|数据行不能超过 25,000 行。',
+  tooLong:'A field exceeds 8,192 characters.|单元格超过 8192 个字符。',
+  quote:'Check the quotation marks.|请检查引号是否配对。',
+  width:'Column count differs from the header.|列数与表头不一致。',
+  needCols:'Include a header with order, SKU and quantity columns.|请包含订单号、商品编码和数量三列及表头。',
+  header:'The quantity header looks like data. Add a header row with column names.|数量列表头像数据，请在第一行加上列名。',
+  empty:'Add at least one row below the header.|请在表头下方至少添加一行记录。',
+  invalidFile:'Open one UTF-8 CSV or TSV file, or paste cells from Excel.|请选择单个 UTF-8 CSV 或 TSV 文件，或从 Excel 粘贴单元格。',
+  mapping:'Choose the matching columns above.|请为上方各项选择对应的列。',
+  duplicate:'Choose different columns for each field.|每个字段请选择不同的列。',
+  missingId:'Fill in both identifiers without line breaks or tabs.|请填全两项编号，不能含换行或制表符。',
+  needLinks:'Include shipment ID and order number columns with headers.|请包含发货单号、订单号两列及表头。',
+  conflict:'This shipment ID points to more than one order.|这个发货单号对应多个订单号。',
+  unlinked:'Shipment ID missing from the lookup. Check the ID column and the lookup.|对照表中找不到这个发货单号。请核对所选列和对照表。',
+  longId:'Limit each identifier to 160 characters.|编号长度不能超过 160 个字符。',
+  badQty:'Use whole units from 0 to 999999999, with no separators.|数量须为 0 至 999999999 的整数，不加分隔符。',
+  reading:'Reading file…|正在读取…'
+};
+let zh=false, rows=null, visible=[], page=0;
+const t=str=>str.split('|')[Number(zh)];
+const fmt=n=>n.toLocaleString('en-US');
+const size=40;
+const inputs=sides.map((side,i)=>{
+  const box=$('#panel').content.firstElementChild.cloneNode(true), find=s=>box.querySelector(s);
+  $(i===2?'#lookup':'#sources').append(box);
+  const area=find('textarea'), file=find('input');
+  area.id=side;
+  find('label').htmlFor=side;
+  find('label').dataset.i=names[i];
+  find('.number').textContent='0'+(i+1);
+  find('.status').id=side+'-status';
+  area.setAttribute('aria-describedby',side+'-status');
+  const model={area,box,file,i,map:find('.mapping'),status:find('.status'),seq:0,sample:false,source:null,data:null};
+  find('.upload').onclick=()=>file.click();
+  file.onchange=()=>{if(file.files.length) load(model,[...file.files]);file.value=''};
+  box.ondragover=e=>{e.preventDefault(); box.classList.add('drag')};
+  box.ondragleave=()=>box.classList.remove('drag');
+  box.ondrop=e=>{e.preventDefault(); box.classList.remove('drag'); if(e.dataTransfer.files.length) load(model,[...e.dataTransfer.files])};
+  area.oninput=()=>{model.seq++; model.sample=false; model.name=''; parse(model); refresh()};
+  return model;
+});
+function updateStatus(m){
+  const err=m.issue;
+  const description=m.name || (m.sample?t('Example|示例'):t('Pasted cells|粘贴内容'));
+  let message=t('Drop a CSV or TSV here, or paste a table with headers.|拖入 CSV、TSV 文件或粘贴含表头的表格。');
+  if(err){
+    const line=err.row?(zh?'第 '+err.row+' 行 · ':'Line '+err.row+' · '):'';
+    message=line+t(errors[err.code]||errors.invalidFile);
+  }else if(m.data){
+    const count=m.source.rows.length, distinct=m.data.size;
+    const unit=m.i===2?'shipment ID':'distinct pair';
+    const counts=zh?fmt(count)+' 行 · '+fmt(distinct)+(m.i===2?' 个发货单号':' 项'):
+      fmt(count)+(count===1?' row':' rows')+' · '+fmt(distinct)+' '+unit+(distinct===1?'':'s');
+    message=description+' · '+counts;
+  }else if(m.source&&m.i===1&&linkMode.checked){
+    message=t('Complete the order lookup below.|请先填写下方的发货单对照表。');
+  }
+  m.status.textContent=message;
+  m.status.classList.toggle('error',!!err&&err.code!=='reading');
+  m.area.setAttribute('aria-invalid',String(!!err&&err.code!=='reading'));
+}
+function aggregate(m,links){
+  if(!m.source) return;
+  m.issue=null; m.data=null;
+  try{
+    if(m.i===2) m.data=OrderData.shipmentOrders(m.source);
+    else if(!linkMode.checked||m.i===0||links) m.data=OrderData.aggregate(m.source,links);
+  }catch(err){
+    if(!errors[err.code]) throw err;
+    m.issue=err;
+  }
+  updateStatus(m);
+}
+function columns(m){
+  m.map.replaceChildren();
+  m.map.hidden=!m.source;
+  if(!m.source) return;
+  roles(m.i).forEach((title,i)=>{
+    const label=document.createElement('label'), sel=document.createElement('select');
+    label.textContent=t(title);
+    sel.add(new Option(t('Choose…|请选择'),'-1'));
+    m.source.header.forEach((h,j)=>sel.add(new Option((j+1)+' · '+h.slice(0,80),String(j))));
+    sel.value=m.source.columns[i];
+    sel.onchange=()=>{m.source.columns[i]=Number(sel.value); refresh()};
+    label.append(sel); m.map.append(label);
+  });
+}
+function parse(m,modeChanged=false){
+  const previous=m.source;
+  m.data=null; m.source=null; m.issue=null;
+  try {
+    m.source=OrderData.read(m.area.value,sides[m.i],linkMode.checked);
+    if(previous&&m.source&&JSON.stringify(previous.header)===JSON.stringify(m.source.header)){
+      const id=m.source.columns[0];
+      m.source.columns=previous.columns.slice();
+      if(modeChanged) m.source.columns[0]=id;
+    }
+  }catch(err){m.issue=err}
+  updateStatus(m);
+  columns(m);
+}
+function setInput(m,value,example=false,name=''){
+  m.seq++; m.name=name; m.sample=example; m.area.value=value; m.source=null;
+  parse(m);
+}
+async function load(m,files){
+  if(m.area.value&&!m.sample&&!confirm(t('Replace the entries in this table?|替换这张表里的内容？'))) return;
+  const n=++m.seq, f=files[0];
+  m.issue={code:'reading'};m.data=null;m.source=null;
+  columns(m);updateStatus(m);refresh();
+  try{
+    if(files.length!==1||!f||!/\.(csv|tsv|txt)$/i.test(f.name)||!f.size) throw {code:'invalidFile'};
+    if(f.size>5000000) throw {code:'tooBig'};
+    const value=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+    if(n!==m.seq) return;
+    if(!value.trim()) throw {code:'empty'};
+    setInput(m,value,false,f.name);
+  }catch(e){
+    if(n!==m.seq) return;
+    m.issue={code:e.code&&errors[e.code]?e.code:'invalidFile'};updateStatus(m);
+  }
+  refresh();
+}
+function replaceAll(example){
+  if(inputs.some(m=>m.area.value&&!m.sample)&&!confirm(t('Replace all tables and discard the current results?|替换所有表格并清除当前核对结果？'))) return;
+  linkMode.checked=false;
+  $('#lookup').hidden=true;
+  inputs.forEach((m,i)=>setInput(m,example&&i<2?sample[i]:'',example&&i<2));
+  if(!example&&location.hash==='#sample')location.hash='';
+  refresh();
+}
+function refresh(clearFilter=true){
+  const [orders,ships,lookup]=inputs;
+  aggregate(orders);
+  if(linkMode.checked) aggregate(lookup);
+  aggregate(ships,linkMode.checked?lookup.data:null);
+  const ready=orders.data&&ships.data;
+  rows=ready?OrderData.match(orders.data,ships.data):null;
+  const totals=ready?[rows.length,rows.reduce((n,r)=>n+r.expected,0),rows.reduce((n,r)=>n+r.sent,0),rows.filter(r=>r.state!=='ok').length]:null;
+  ['pairs','ordered','shipped','review'].forEach((id,i)=>{
+    const el=$('#'+id); el.textContent=ready?fmt(totals[i]):'—'; el.classList.toggle('long',el.textContent.length>10);
+  });
+  $('#sampleBadge').hidden=!inputs.some(m=>m.sample);
+  $('#sampleBadge').textContent=!linkMode.checked&&orders.sample&&ships.sample?t('Example data|示例数据'):t('Includes example rows|含示例数据');
+  $('#reset').disabled=!linkMode.checked&&!inputs.some(m=>m.area.value||m.issue);
+  $('#reset').textContent=t(linkMode.checked?'Clear all|清空全部':'Clear both|清空两表');
+  $('#template').textContent=t(linkMode.checked?'Download order template ↓|下载订单表模板 ↓':'Download CSV template ↓|下载 CSV 模板 ↓');
+  $('#sample').disabled=!linkMode.checked&&[orders,ships].every(m=>m.sample&&m.data&&m.source.columns.every((c,i)=>c===i));
+  $('.filters').hidden=!ready;
+  if(clearFilter){$('#filter').value='all';$('#query').value=''}
+  filterReport();
+}
+function filterReport(){
+  const type=$('#filter').value, query=$('#query').value.toLowerCase().trim();
+  visible=(rows||[]).filter(r=> (type==='all'||r.state===type||type==='issues'&&r.state!=='ok')&&
+      (r.order.toLowerCase().includes(query)||r.sku.toLowerCase().includes(query)));
+  $('#shown').textContent=fmt(visible.length)+' / '+fmt(rows?.length||0)+t(rows?.length===1?' pair| 项':' pairs| 项');
+  $('#export').disabled=!visible.length;
+  $('#empty').hidden=!!visible.length;
+  $('#empty').textContent=rows?t('No matching rows. Change the search or status filter.|没有符合条件的记录，请更改搜索词或筛选条件。'):
+    inputs.some(m=>m.issue)?t('Resolve the input messages above to generate a report.|请先处理上方表格中的提示。'):
+    t('Add both tables to see missing, short and excess shipments.|两张表填好后，这里会列出漏发、少发和多发的商品。');
+  $('.table').hidden=!visible.length;
+  page=0; render();
+}
+function render(){
+  const body=$('tbody'); body.replaceChildren();
+  for(const r of visible.slice(page*size,(page+1)*size)){
+    const tr=body.insertRow();tr.className='entry';
+    const cell=()=>{const c=tr.insertCell();c.dataset.label=t(labels[c.cellIndex]);return c};
+    for(const v of [r.order,r.sku,fmt(r.expected),fmt(r.sent),(r.delta>0?'+':'')+fmt(r.delta)])cell().textContent=v;
+    const tag=document.createElement('span');tag.className='tag '+r.state;tag.textContent=t(filters[r.state]);cell().append(tag);
+    const btn=document.createElement('button');btn.className='inspect';cell().append(btn);
+    btn.textContent=t('Lines|行号');btn.setAttribute('aria-expanded','false');
+    btn.setAttribute('aria-label',t('Source lines|原表行号')+' '+r.order+' '+r.sku);
+    tr.onclick=()=>{
+      const expanded=btn.getAttribute('aria-expanded')==='true';
+      if(expanded){tr.nextElementSibling.remove()}
+      else {
+        const trace=document.createElement('tr');trace.className='trace';
+        const info=trace.insertCell();info.colSpan=7;
+        info.textContent=[r.left,r.right].map((lines,i)=>t(names[i])+' · '+(lines.length?lines.join(', '):'—')).join('     /     ');
+        tr.after(trace);
+      }
+      btn.setAttribute('aria-expanded',String(!expanded));
+      btn.textContent=t(expanded?'Lines|行号':'Hide|收起');
+    };
+  }
+  $('.pager').hidden=visible.length<=size;
+  $('#back').disabled=page===0;
+  $('#next').disabled=(page+1)*size>=visible.length;
+  $('#page').textContent=(page+1)+' / '+Math.ceil(visible.length/size);
+}
+function download(name,data){
+  const url=URL.createObjectURL(new Blob([OrderData.csv(data)],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download=name;
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function locale(chinese){
+  zh=chinese;document.documentElement.lang=zh?'zh-CN':'en';
+  document.title=t('Order Check · Orders and shipments|Order Check · 订单与发货核对');
+  $('#en').setAttribute('aria-pressed',String(!zh));$('#zh').setAttribute('aria-pressed',String(zh));
+  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));
+  inputs.forEach(m=>{
+    m.area.placeholder=t('Paste from Excel with headers|粘贴 Excel 内容，包含表头')+'\n'+roles(m.i).map(t).join('    ');
+    columns(m);updateStatus(m);
+  });
+  const f=$('#filter'), before=f.value;
+  f.replaceChildren(...Object.entries(filters).map(([v,k])=>new Option(t(k),v)));f.value=before||'all';
+  $('#query').placeholder=t('Search order or SKU|搜索订单号或商品编码');
+  $('#head').replaceChildren(...labels.map(label=>{const th=document.createElement('th');th.scope='col';th.textContent=t(label);return th}));
+  refresh(false);
+}
+$('#export').onclick=()=>download((inputs.some(m=>m.sample)?'example-':'')+'order-check.csv',[
+  [...labels.slice(0,6), 'Order lines|订单表行号','Shipment lines|发货表行号'].map(t),
+  ...visible.map(r=>[r.order,r.sku,r.expected,r.sent,r.delta,t(filters[r.state]),r.left.join(' / '),r.right.join(' / ')])
+]);
+$('#template').onclick=()=>download('order-check-template.csv',[[t(labels[0]),'SKU',t('Quantity|数量')]]);
+$('#en').onclick=()=>locale(false);$('#zh').onclick=()=>locale(true);
+linkMode.onchange=()=>{
+  const [,ships,lookup]=inputs;
+  if(!linkMode.checked){
+    if(lookup.area.value&&!confirm(t('Turn off matching and clear the order lookup?|关闭关联并清空发货单对照表？'))){
+      linkMode.checked=true;
+      return;
+    }
+    setInput(lookup,'');
+  }
+  $('#lookup').hidden=!linkMode.checked;
+  if(ships.source) parse(ships,true);
+  locale(zh);
+};
+$('#sample').onclick=()=>replaceAll(true);$('#reset').onclick=()=>replaceAll(false);
+$('#query').oninput=filterReport;$('#filter').onchange=filterReport;
+for(const [id,step] of [['back',-1],['next',1]])$('#'+id).onclick=()=>{page+=step;render();$('.filters').scrollIntoView({block:'nearest'})};
+locale(navigator.language.toLowerCase().startsWith('zh'));
+if(location.hash==='#sample')replaceAll(true);
+</script>
+</body>
+</html>
