@@ -2,9 +2,13 @@
 
 Compare orders with shipments by order number and SKU. See which items were short, which were over, and which appear in only one file.
 
-**[Download Order Check](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest) · [Paid customization](#paid-customization) · [中文说明](#中文说明)
+**[Try the 40-item example](https://lz020316.github.io/order-check/#sample)** · [Start with empty tables](https://lz020316.github.io/order-check/) · [中文说明](#中文说明)
 
-Extract the ZIP and open `index.html` in a browser. The three tools work offline. Your files stay on your device.
+Both files total 40 items. Select **To review** to see the four discrepancies. The comparison runs in your browser without uploading your files.
+
+**[Download the offline tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest) · [Paid customization](#paid-customization)
+
+For private records, extract the ZIP and open `index.html` offline. The ZIP includes all three tools. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
 
 **Using Shopify?** Copy the `Name`, `Lineitem sku` and `Lineitem quantity` columns into Orders. Keep the `#` in order numbers on both sides. [Try a split shipment with fictional data](https://github.com/Lz020316/order-check/releases/tag/v1.1.0).
 
@@ -45,7 +49,7 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 ## 中文说明
 
-解压后用浏览器打开 `index.html`，点击右上角的“中文”。点击“载入示例”可检查一组虚构订单。订购和发货合计都是 40 件，仍有 4 项差异。
+[直接试算一组虚构订单](https://lz020316.github.io/order-check/#sample)，可在右上角切换为中文。订购和发货合计都是 40 件，逐项核对仍有 4 处差异。[从空表开始](https://lz020316.github.io/order-check/)时，表格在当前浏览器中处理，无需上传。涉及内部数据时，建议[下载离线包](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)，解压后断网打开 `index.html`。
 
 **使用 Shopify 时**，把 `Name`、`Lineitem sku` 和 `Lineitem quantity` 三列连表头粘贴到订单表。两表订单号的 `#` 等前缀要一致。[试算一张分批发货的订单](https://github.com/Lz020316/order-check/releases/tag/v1.1.0)。
 
