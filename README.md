@@ -8,11 +8,11 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 **[Download the offline tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest) · [Paid customization](#paid-customization)
 
-For private records, extract the ZIP and open `index.html` offline. The ZIP includes the order comparison, carton worksheet and Japanese parts checker. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
+For private records, extract all six files to one folder and open `index.html` offline. From the top of the order comparison, open the carton worksheet, tracking number check, parcel pickup list, CNC bar stock calculator or Japanese parts checker. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
 
 **Using Shopify?** Copy the `Name`, `Lineitem sku` and `Lineitem quantity` columns into Orders. Keep the `#` in order numbers on both sides. [Try a split shipment with fictional data](https://github.com/Lz020316/order-check/releases/tag/v1.1.0).
 
-**Importing WooCommerce shipments?** [Check five fictional rows](https://lz020316.github.io/order-check/fulfillments.html#sample). Lines 2 and 3 list different parts under the same order and tracking number. [WooCommerce may skip the later row](https://developer.woocommerce.com/docs/features/fulfillments/csv-import/). Review both lines against the packing slip. This separate browser tool checks up to 5,000 rows (5 MB) without connecting to your store. It is outside the ZIP.
+**Importing WooCommerce shipments?** [Check five fictional rows](https://lz020316.github.io/order-check/fulfillments.html#sample). Lines 2 and 3 list different parts under the same order and tracking number. [WooCommerce may skip the later row](https://developer.woocommerce.com/docs/features/fulfillments/csv-import/). Review both lines against the packing slip. The **Tracking numbers** tool checks up to 5,000 rows (5 MB) without connecting to your store.
 
 **Only have warehouse shipment IDs?** Turn on **Match warehouse shipment IDs to order numbers** and add your two-column lookup. [Try one order split across two warehouse IDs](https://github.com/Lz020316/order-check/releases/tag/v1.2.0). If you use Bagisto, keep the store order number (`increment_id`) consistent across the order lines and the lookup.
 
@@ -20,13 +20,13 @@ For private records, extract the ZIP and open `index.html` offline. The ZIP incl
 
 [Try the six-parcel list](https://lz020316.github.io/order-check/pickup.html#sample). Order SO-218 has two boxes. Mark A as **Collected**, then filter by **To pack**. B should still be on the bench. Mark a box collected only once the carrier takes it.
 
-[Start a list](https://lz020316.github.io/order-check/pickup.html) with one row per parcel and the headers `order,parcel,contents`. Use distinct parcel IDs within an order. Up to 500 rows. **Save all as CSV** includes hidden rows. Pass the latest file to the next shift and reopen it directly in the tool to keep leading zeros. There is no automatic sync, payment update or email. The worksheet runs in one tab and is separate from the ZIP above.
+[Start a list](https://lz020316.github.io/order-check/pickup.html) with one row per parcel and the headers `order,parcel,contents`. Use distinct parcel IDs within an order. Up to 500 rows. **Save all as CSV** includes hidden rows. Pass the latest file to the next shift and reopen it directly in the tool to keep leading zeros. There is no automatic sync, payment update or email. The worksheet runs in one tab. Save before closing it.
 
 ## CNC bar stock calculator
 
 [Compare 24 and 25 blanks](https://lz020316.github.io/order-check/bar-stock.html). A shop buys 3,000 mm bars at $96 each and loses 60 mm per bar to trimming and unusable ends. A 240 mm blank plus a 3 mm saw cut takes 243 mm. That leaves room for 12 blanks per bar. The 25th blank requires buying a third bar, with 2,697 mm still usable on that bar.
 
-Edit either quantity, the lengths in millimetres or the price in USD. The sheet recalculates how many whole bars to buy and shows the last bar for each order size. Use **Print sheet** for a paper copy. Each order starts with new bars and uses one saw cut per blank. Offcut credit, setup, machining and tax are excluded. This [standalone page](docs/bar-stock.html) runs locally and is separate from the ZIP.
+Edit either quantity, the lengths in millimetres or the price in USD. The sheet recalculates how many whole bars to buy and shows the last bar for each order size. Use **Print sheet** for a paper copy. Each order starts with new bars and uses one saw cut per blank. Offcut credit, setup, machining and tax are excluded. Open `bar-stock.html` for the same calculation offline.
 
 ## Both totals are 40. What went wrong?
 
@@ -65,13 +65,13 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 **[包裹交接](https://lz020316.github.io/order-check/pickup.html#zh)**　每个包裹一行，表头用 `order,parcel,contents`。同一订单分箱时分别填写包裹号，实际交接后再选择已取件。筛选后仍会保存整张清单，交班时用新导出的 CSV 继续。只在本地操作，不同步店铺。
 
-[CNC 棒料采购试算](https://lz020316.github.io/order-check/bar-stock.html#zh)可比较两种下单数量。示例中每根棒料能切 12 件，订单从 24 件改到 25 件要多买一根，最后一根还剩 2,697 毫米可用。可修改尺寸、锯缝、预留、美元采购价和数量，再打印结果。每件计一次切割，两种方案各自使用新料，不抵扣余料，不含加工、调机或税费。此独立页面不在压缩包内。
+[CNC 棒料采购试算](https://lz020316.github.io/order-check/bar-stock.html#zh)可比较两种下单数量。示例中每根棒料能切 12 件，订单从 24 件改到 25 件要多买一根，最后一根还剩 2,697 毫米可用。可修改尺寸、锯缝、预留、美元采购价和数量，再打印结果。每件计一次切割，两种方案各自使用新料，不抵扣余料，不含加工、调机或税费。离线版可打开 `bar-stock.html`。
 
-[直接试算一组虚构订单](https://lz020316.github.io/order-check/#sample)，可在右上角切换为中文。订购和发货合计都是 40 件，逐项核对仍有 4 处差异。[从空表开始](https://lz020316.github.io/order-check/)时，表格在当前浏览器中处理，无需上传。涉及内部数据时，建议[下载离线包](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)，解压后断网打开 `index.html`。
+[直接试算一组虚构订单](https://lz020316.github.io/order-check/#sample)，可在右上角切换为中文。订购和发货合计都是 40 件，逐项核对仍有 4 处差异。[从空表开始](https://lz020316.github.io/order-check/)时，表格在当前浏览器中处理，无需上传。涉及内部数据时，建议[下载离线包](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)，将六个文件解压到同一文件夹，断网打开 `index.html`。首页顶部可进入装箱询价、发货运单核对、包裹交接、棒料采购和日文部件照合。
 
 **使用 Shopify 时**，把 `Name`、`Lineitem sku` 和 `Lineitem quantity` 三列连表头粘贴到订单表。两表订单号的 `#` 等前缀要一致。[试算一张分批发货的订单](https://github.com/Lz020316/order-check/releases/tag/v1.1.0)。
 
-**向 WooCommerce 导入发货单前**，可[试查五行虚构数据](https://lz020316.github.io/order-check/fulfillments.html#sample)。第 2、3 行是不同商品，订单与运单号却相同。[按导入规则](https://developer.woocommerce.com/docs/features/fulfillments/csv-import/)，后一行可能被跳过，请对照装箱单核实两行。这个独立网页只在浏览器中检查文件，最多 5,000 行、5 MB，无需连接店铺，未包含在离线压缩包中。
+**向 WooCommerce 导入发货单前**，可[试查五行虚构数据](https://lz020316.github.io/order-check/fulfillments.html#sample)。第 2、3 行是不同商品，订单与运单号却相同。[按导入规则](https://developer.woocommerce.com/docs/features/fulfillments/csv-import/)，后一行可能被跳过，请对照装箱单核实两行。这个独立网页只在浏览器中检查文件，最多 5,000 行、5 MB，无需连接店铺。离线版可打开 `fulfillments.html`。
 
 **外仓只回传发货单号时**，勾选“用对照表将仓库发货单号关联到订单号”，再导入发货单号和订单号两列。[试算一张订单分两次发货](https://github.com/Lz020316/order-check/releases/tag/v1.2.0)。使用 Bagisto 时，订单表和对照表应采用相同的订单编号，例如店铺订单号 `increment_id`。
 
