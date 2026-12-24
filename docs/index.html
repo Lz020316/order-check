@@ -101,6 +101,10 @@ tr.entry:hover,tr.entry:focus-within{background:#f6faf7}
 .trace td{background:#eff7f4;padding:13px 24px;white-space:normal;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
 .pager{border-top:1px solid var(--line)}
 details{margin:20px 0 36px;max-width:850px}
+footer{margin:0 0 32px;border-top:1px solid var(--line);padding-top:15px;font-size:14px}
+footer p{font-size:13px;margin:4px 0 8px;max-width:76ch}
+footer .row{justify-content:flex-start;flex-wrap:wrap;gap:4px 24px}
+footer a{display:inline-flex;align-items:center;min-height:36px;text-decoration:underline;text-underline-offset:3px}
 summary{font-weight:600;color:var(--accent);font-size:14px}
 li{margin:7px 0}
 @media(max-width:800px){
@@ -218,6 +222,14 @@ li{margin:7px 0}
       <li data-i="Select a result to see its source lines. Export includes all filtered rows across pages. In Excel, import CSV identifiers as text to keep leading zeros. Formula-like identifiers start with an extra apostrophe in CSV for safety.|点击结果可查看原表行号。导出包括所有页中符合筛选条件的行。用 Excel 导入 CSV 时请将编号列设为文本以保留前导零。导出时以公式符号开头的编号前会加英文单引号。"></li>
     </ul>
   </details>
+  <footer>
+    <strong data-i="Need a different matching rule?|还想按其他规则核对？"></strong>
+    <p data-i="Use made-up rows to show the result you expect. GitHub posts are public and require sign-in. Leave out files, real orders and contact details.|请用虚构的几行数据说明预期结果。GitHub 反馈需登录，内容会公开。请勿上传文件或填写真实订单及联系方式。"></p>
+    <div class="row">
+      <a href="https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%C2%B7%20&amp;body=Public%20request%20%C2%B7%20%E5%85%AC%E5%BC%80%E5%8F%8D%E9%A6%88%0AUse%20fictional%20rows%20only.%20No%20files%2C%20real%20data%20or%20contact%20details.%0A%E8%AF%B7%E5%8F%AA%E7%94%A8%E8%99%9A%E6%9E%84%E6%95%B0%E6%8D%AE%EF%BC%8C%E4%B8%8D%E8%A6%81%E4%B8%8A%E4%BC%A0%E6%96%87%E4%BB%B6%E6%88%96%E5%A1%AB%E5%86%99%E7%9C%9F%E5%AE%9E%E8%AE%A2%E5%8D%95%E5%8F%8A%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E3%80%82%0A%0AWhat%20should%20the%20check%20catch%3F%20%2F%20%E6%83%B3%E6%A0%B8%E5%AF%B9%E4%BB%80%E4%B9%88%EF%BC%9F%0A%0AExample%20rows%20%2F%20%E8%99%9A%E6%9E%84%E7%A4%BA%E4%BE%8B%0A%0AExpected%20result%20%2F%20%E9%A2%84%E6%9C%9F%E7%BB%93%E6%9E%9C%0A" target="_blank" rel="noopener noreferrer" data-i="Suggest a rule on GitHub ↗|在 GitHub 提建议 ↗"></a>
+      <a href="https://github.com/Lz020316/order-check#readme" target="_blank" rel="noopener noreferrer" data-i="Offline version and guide ↗|离线版与使用说明 ↗"></a>
+    </div>
+  </footer>
 </main>
 <script>/* One source row represents one quantity movement, including split shipments. */
 const OrderData = (() => {
