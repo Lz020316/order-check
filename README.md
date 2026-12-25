@@ -8,6 +8,8 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 **[CSV Key Diff](https://lz020316.github.io/order-check/csv-diff.html)** compares two tables by one or more key columns. For example, match translation files by ID and locale even if the rows move. The report shows edited cells, missing rows and original line numbers. Choose **Order + SKU** to sum split deliveries. [View the standalone source](docs/csv-diff.html).
 
+**[Check a colour swap](https://lz020316.github.io/order-check/csv-diff.html#stock)**. Product 001 still has 20 units, but its most stocked colour changed from Plum to Teal. Choose **Same total, new colour** to isolate cases like this. For your own files, use just `Code`, `Colour` and `Qty`. Include size and style in the code. List colours in display order to break ties. Sold-out products get no suggestion. This is a read-only comparison. It does not change your shop.
+
 **[Download the offline tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest) · [Paid customization](#paid-customization)
 
 For private records, extract all six files to one folder and open `index.html` offline. From the top of the order comparison, open the carton worksheet, tracking number check, parcel pickup list, CNC bar stock calculator or Japanese parts checker. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
@@ -80,6 +82,8 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 [预付工时核对](https://lz020316.github.io/order-check/hours.html#zh) 可在开票前试算单张工单更正前后的一到两个工时包余额。按服务日判断资格，按购买顺序扣减。超过余额的工时默认待确认。网页可另存后离线使用。
 
 [CSV 关键列比对](https://lz020316.github.io/order-check/csv-diff.html) 可按一列或多列匹配两张表。比如按编号和语言比对翻译表，行序变化也可以找出改动。选“订单号和商品编码”会先合计分批发货的数量。
+
+[按颜色核对库存](https://lz020316.github.io/order-check/csv-diff.html#stock) 示例中，商品 001 总库存仍是 20，库存最多的颜色却从 Plum 变成了 Teal。切换中文后，选“总数相同，建议色改变”即可单独导出这类商品。自有数据只需商品编码、颜色、数量三列，款式和尺码纳入编码。库存并列时取文件中最先出现的颜色，请按店铺展示顺序排列。售罄时无建议。工具不会更改店铺。
 
 **[包裹交接](https://lz020316.github.io/order-check/pickup.html#zh)**　每个包裹一行，表头用 `order,parcel,contents`。同一订单分箱时分别填写包裹号，实际交接后再选择已取件。筛选后仍会保存整张清单，交班时用新导出的 CSV 继续。只在本地操作，不同步店铺。
 

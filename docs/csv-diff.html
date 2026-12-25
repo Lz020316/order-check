@@ -163,6 +163,7 @@ textarea{height:137px;white-space:pre;overflow:auto;min-height:110px}
 #pairs span{text-align:center;color:var(--accent)}
 #pairs>div:only-child{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}
 #pairs button{padding:4px;width:38px}
+#stockSummary:not(:empty){font-weight:600;font-size:14px;padding:12px 0 0;color:var(--lime)}
 #keynote{font-size:14px;margin-top:5px;overflow-wrap:anywhere}
 #notice{margin:0}
 #notice.error{display:block;padding:0 4px 14px}
@@ -227,7 +228,7 @@ details{margin:0}
   </section>
   <div class="mode">
     <label for="preset" data-i="Compare by|比对方式"></label>
-    <select id="preset"><option value="key" data-i="Custom keys|自选关键列"></option><option value="orders" data-i="Order + SKU|订单号和商品编码"></option></select>
+    <select id="preset"><option value="key" data-i="Custom keys|自选关键列"></option><option value="orders" data-i="Order + SKU|订单号和商品编码"></option><option value="stock" data-i="Stock by colour|按颜色核对库存"></option></select>
     <span id="description"></span>
   </div>
   <div id="sources" class="sources"></div>
@@ -248,6 +249,7 @@ details{margin:0}
       <div class="row report-title"><h2 data-i="Comparison|比对结果"></h2><span id="sampleBadge" hidden data-i="Example data|示例数据"></span>
       <button id="export" disabled data-i="Export view as CSV|导出筛选结果"></button></div>
       <div id="counts" class="totals" aria-live="polite"></div>
+      <div id="stockSummary" role="status"></div>
     </div>
     <div class="row filters" hidden>
       <select id="filter"></select><input id="query" type="search" autocomplete="off"><span id="shown"></span>
@@ -436,6 +438,36 @@ const KeyDiff = (() => {
     };
   }
 
+  function stock(text) {
+    const data = table(text);
+    if (!data) return null;
+    const aliases = [['code','sku','商品编码'],['colour','color','颜色'],['qty','quantity','库存','数量']];
+    const columns = aliases.map(names => data.header.findIndex(h => names.includes(h.toLowerCase())));
+    if (data.header.length !== 3 || columns.includes(-1)) throw new Error('stockHeaders');
+    const products = new Map();
+    for (const {fields,line} of data.rows) {
+      const [code,colour,raw] = columns.map(i => fields[i]);
+      if (!code || !colour || /[\r\n\t]/.test(code+colour)) throw Object.assign(new Error('stockKey'),{row:line});
+      if (!/^\d+$/.test(raw) || Number(raw)>999999999) throw Object.assign(new Error('badQty'),{row:line});
+      if (!products.has(code)) products.set(code,{colours:new Map(),total:0,choice:'',max:0,lines:[]});
+      const p = products.get(code);
+      const first = p.colours.get(colour);
+      if (first) throw Object.assign(new Error('stockDuplicate'),{row:line,first:first.line});
+      const qty = Number(raw);
+      p.colours.set(colour,{qty,line});
+      p.total += qty;
+      p.lines.push(line);
+      // The file's display order breaks positive ties. Zero stock has no winner.
+      if (qty > p.max) { p.choice = colour; p.max = qty; }
+    }
+    const rows = Array.from(products, ([code,p]) => {
+      const breakdown = [...p.colours.keys()].sort().map(c => p.colours.get(c).qty+' × '+c).join('\n');
+      if (breakdown.length > 8192) throw Object.assign(new Error('stockWide'),{row:p.lines[0]});
+      return {fields:[code,p.choice,String(p.total),breakdown],line:p.lines.join(', ')};
+    });
+    return {header:['Code','Suggested colour','Total units','Stock by colour'],rows};
+  }
+
   function index(data, columns, side) {
     const map = new Map();
     for (const row of data.rows) {
@@ -499,20 +531,23 @@ const KeyDiff = (() => {
     }
     return chunks.join('');
   }
-  return {table,compare,exportCSV};
+  return {table,stock,compare,exportCSV};
 })();
 if (typeof module !== 'undefined') module.exports=KeyDiff;
 
 const $ = selector => document.querySelector(selector);
 let columns = '';
-let zh = false, orders = false, example = false, pairs = [], report = null, filtered = [], page = 0;
+let zh = false, mode = 'key', example = false, pairs = [], report = null, filtered = [], page = 0;
 const t = value => value.split('|')[Number(zh)];
 const pageSize = 25;
 const labels = {all:'All rows|所有记录', changed:'Changed|变更', added:'Added|新增', removed:'Removed|移除', same:'Unchanged|未变'};
-const samples = [
-  ['id,locale,label\n001,en,Save\n002,fr,Retour\n003,es,Editar', 'locale,id,label\nfr,002,Retour\nen,001,Save draft\nde,004,Öffnen'],
-  ['Order,SKU,Ordered\n#1052,CUP,1\n#1057,CUP,2', 'Order,SKU,Shipped\n#1057,CUP,1\n#1057,CUP,1\n#1052,CUP,2']
-];
+const samples = {
+  key:['id,locale,label\n001,en,Save\n002,fr,Retour\n003,es,Editar', 'locale,id,label\nfr,002,Retour\nen,001,Save draft\nde,004,Öffnen'],
+  orders:['Order,SKU,Ordered\n#1052,CUP,1\n#1057,CUP,2', 'Order,SKU,Shipped\n#1057,CUP,1\n#1057,CUP,1\n#1052,CUP,2'],
+  stock:['Code,Colour,Qty\n001,Plum,14\n001,Teal,6\n002,Plum,0\n002,Teal,0',
+         'Code,Colour,Qty\n002,Teal,0\n002,Plum,0\n001,Plum,6\n001,Teal,14']
+};
+const stockNames = {Code:'商品编码','Suggested colour':'建议颜色','Total units':'总库存','Stock by colour':'分色库存'};
 const errors = {
   tooBig:'File exceeds 5 MB.|文件超过 5 MB。', tooWide:'Limit each file to 150 columns.|每份文件最多 150 列。',
   tooLong:'A field exceeds 8,192 characters.|单元格超过 8,192 字符。', tooMany:'Limit each file to 25,000 rows.|数据行不能超过 25,000 行。',
@@ -525,6 +560,10 @@ const errors = {
   empty:'Add data below the header.|请在表头下方添加记录。',
   missingId:'Fill in order and SKU without tabs or line breaks.|请填全订单号和商品编码，不能含换行或制表符。',
   longId:'Keep IDs within 160 characters.|编号长度不能超过 160 个字符。',
+  stockHeaders:'Use just Code, Colour and Qty. Include size or style in the code.|请只保留商品编码、颜色、数量三列，尺码或款式请纳入编码。',
+  stockDuplicate:'Repeated code and colour. Check for duplicate stock.|商品编码和颜色重复，请核对是否重复记录库存。',
+  stockKey:'Fill in the code and colour without tabs or line breaks.|请填全编码和颜色，不能含制表符或换行。',
+  stockWide:'The colour breakdown exceeds 8,192 characters. Shorten colour names.|分色明细超过 8,192 个字符，请缩短颜色名称。',
   badQty:'Use whole quantities from 0 to 999999999.|数量须为 0 至 999999999 的整数。',
   mapping:'Use Order, SKU and Qty headers, or switch to custom keys.|请用订单号、商品编码、数量作为表头，或切换到自选关键列。'
 };
@@ -574,7 +613,7 @@ function resetSource(item) {
 async function openFiles(item,files) {
   const file = files[0];
   if (!file) return;
-  example = false;
+  if (example) fill(false);
   resetSource(item);
   const revision = item.revision;
   item.loading = true;
@@ -601,14 +640,15 @@ function parse(item,i) {
   if (item.loading) { item.status.textContent = t('Reading file…|正在读取…'); return; }
   try {
     if (item.fileError) throw item.fileError;
-    item.data = KeyDiff.table(item.area.value,orders,i);
+    item.data = mode==='stock' ? KeyDiff.stock(item.area.value) : KeyDiff.table(item.area.value,mode==='orders',i);
     const d = item.data;
     if (!d) {
       item.status.textContent = t('Drop a CSV or TSV here, or paste cells above.|可拖入 CSV、TSV 或在上方粘贴。');
       return;
     }
     const n = d.rows.length, width = d.header.length;
-    const count = orders ? n+t(n===1 ? ' order/SKU pair| 个订单商品组合' : ' order/SKU pairs| 个订单商品组合')
+    const count = mode==='stock' ? n+t(n===1 ? ' product| 个商品' : ' products| 个商品')
+      : mode==='orders' ? n+t(n===1 ? ' order/SKU pair| 个订单商品组合' : ' order/SKU pairs| 个订单商品组合')
       : n+t(n===1 ? ' row · | 行 · ' : ' rows · | 行 · ')+width+t(width===1 ? ' column| 列' : ' columns| 列');
     item.status.textContent = (item.name ? item.name+' · ' : '')+count;
   } catch (e) {
@@ -618,14 +658,15 @@ function parse(item,i) {
 }
 function renderPairs() {
   const ready = sides.every(item => item.data);
-  $('#keytitle').textContent = orders ? t('Order + SKU|订单号和商品编码') : t('Key columns|关键列');
-  $('#keynote').textContent = orders ? t('Use Order, SKU and Qty headers. Split quantities are added before comparison.|表头可用订单号、商品编码、数量。分批发货先合计再比较。')
+  $('#keytitle').textContent = mode==='key' ? t('Key columns|关键列') : $('#preset').selectedOptions[0].text;
+  $('#keynote').textContent = mode==='stock' ? t('List colours in display order. The highest stock wins, with the first colour breaking ties. No colour is suggested when sold out.|按店铺展示顺序列出颜色。建议选择库存最多的颜色，并列时取排在最前的颜色。全部售罄时不推荐颜色。')
+    : mode==='orders' ? t('Use Order, SKU and Qty headers. Split quantities are added before comparison.|表头可用订单号、商品编码、数量。分批发货先合计再比较。')
     : ready ? t('Keys identify a row. Other columns match by exact header.|关键列组合须唯一，其余列按表头名称精确比较。')
     : t('Add both tables to select the columns that identify each row.|填入两张表后，选择可唯一标识每行的列。');
   const box = $('#pairs');
   box.replaceChildren();
-  $('#add').hidden = !ready || orders;
-  if (!ready || orders) return;
+  $('#add').hidden = !ready || mode!=='key';
+  if ($('#add').hidden) return;
   $('#add').disabled = sides.some(x => pairs.length >= x.data.header.length);
   pairs.forEach((pair,n) => {
     const row = element('div');
@@ -667,8 +708,8 @@ function refresh() {
     const names = JSON.stringify(sides.map(item => item.data.header));
     if (!pairs.length || names !== columns) {
       columns = names;
-      pairs = orders ? [[0,0],[1,1]] : [];
-      if (!orders) pairs.push(nextPair());
+      pairs = mode==='orders' ? [[0,0],[1,1]] : mode==='stock' ? [[0,0]] : [];
+      if (mode==='key') pairs.push(nextPair());
     }
   }
   $('#sampleBadge').hidden = !example;
@@ -695,19 +736,28 @@ function compare() {
     item.append(element('span',t(labels[name])), amount);
     counts.append(item);
   }
+  if (mode==='stock') {
+    const swaps = report ? report.rows.filter(colourSwap).length : 0;
+    $('#filter option[value=swap]').textContent = t('Same total, new colour|总数相同，建议色改变')+' ('+swaps+')';
+    $('#stockSummary').textContent = report ? t('Same total, different suggested colour · |总库存不变但建议颜色改变的商品数 · ')+swaps : '';
+  } else $('#stockSummary').textContent = '';
   filter();
 }
 
+function colourSwap({before,after}) {
+  return before && after && before.fields[1]!==after.fields[1] && before.fields[2]===after.fields[2];
+}
 function filter() {
   const name = $('#filter').value, query = $('#query').value.trim().toLowerCase();
-  filtered = report ? report.rows.filter(row => (name==='all' || name===row.status) &&
+  filtered = report ? report.rows.filter(row => (name==='all' || name===row.status || (name==='swap' && colourSwap(row))) &&
     (!query || report.values(row).some(value=>value.toLowerCase().includes(query)))) : [];
   page = 0;
   draw();
 }
 function field(cell,name,value) {
   const div = element('div',undefined,'field');
-  div.append(element('b',name));
+  if (mode==='stock' && name==='Suggested colour' && !value) value = t('Sold out|售罄');
+  div.append(element('b',mode==='stock' && zh ? stockNames[name] : name));
   if (value === undefined || value === '') div.append(element('span',value === undefined ?
     t('No column|缺少此列') : t('Empty cell|空单元格'),'no-value'));
   else div.append(element('code',value));
@@ -717,7 +767,7 @@ function renderRow(row) {
   const tr = element('tr');
   const id = tr.insertCell();
   report.values(row).forEach((v,i) => field(id,report.names[i],v));
-  const shown = row.status === 'changed' ? report.columns.filter(c =>
+  const shown = row.status === 'changed' && mode!=='stock' ? report.columns.filter(c =>
     row.before.fields[c.l] !== row.after.fields[c.r]) : report.columns;
   for (const [i,entry] of [row.before,row.after].entries()) {
     const cell = tr.insertCell();
@@ -761,7 +811,7 @@ $('#export').onclick = () => {
 function fill(useSample) {
   sides.forEach((item,i) => {
     resetSource(item);
-    item.area.value = useSample ? samples[Number(orders)][i] : '';
+    item.area.value = useSample ? samples[mode][i] : '';
   });
   pairs = [];
   example = useSample;
@@ -781,35 +831,39 @@ function language(chinese) {
   $('#en').setAttribute('aria-pressed',String(!zh));
   $('#zh').setAttribute('aria-pressed',String(zh));
   document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));
-  const names = orders ? ['Orders|订单','Shipments|发货'] : ['Before|原表','After|新表'];
+  const names = mode==='orders' ? ['Orders|订单','Shipments|发货'] : ['Before|原表','After|新表'];
   sides.forEach((item,i) => {
     item.label.textContent = t(names[i]);
     item.area.placeholder = t('Paste a table including its header row|粘贴表格，包含首行表头');
     item.node.querySelector('button').setAttribute('aria-label',t('Open file · |选择文件 · ')+t(names[i]));
   });
-  $('#description').textContent = orders ? t('Compare total quantities per order and SKU.|按订单和商品编码比较总数量。') :
+  $('#description').textContent = mode==='stock' ? t('Use just Code, Colour and Qty. One row per colour per product.|仅用商品编码、颜色、数量三列。每件商品每种颜色一行。') :
+    mode==='orders' ? t('Compare total quantities per order and SKU.|按订单和商品编码比较总数量。') :
     t('Show added, removed and edited rows.|找出新增、移除及变更的记录。');
   $('#query').placeholder = t('Search key values|搜索关键列的值');
   $('#query').setAttribute('aria-label',$('#query').placeholder);
   $('#filter').setAttribute('aria-label',t('Filter by status|按状态筛选'));
   const status = $('#filter').value || 'all';
   $('#filter').replaceChildren(...Object.entries(labels).map(([k,v])=>new Option(t(v),k)));
+  if (mode==='stock') $('#filter').add(new Option('','swap'));
   $('#filter').value = status;
   $('thead tr').replaceChildren(...['Key|关键列',...names,'Status|状态'].map(name=>element('th',t(name))));
   refresh();
 }
 $('#preset').onchange = () => {
-  orders = $('#preset').value === 'orders';
+  mode = $('#preset').value;
   pairs = [];
   $('#filter').value = 'all';
   $('#query').value = '';
-  if (example) fill(true);
   language(zh);
+  if (example) fill(true);
 };
 $('#en').onclick = () => language(false);
 $('#zh').onclick = () => language(true);
-$('#preset').value = 'key';
+if (location.hash==='#stock') mode = 'stock';
+$('#preset').value = mode;
 language(false);
+if (mode==='stock' && sides.every(item => !item.area.value)) fill(true);
 
 </script>
 </body>
