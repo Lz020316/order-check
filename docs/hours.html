@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Prepaid support hours · Order Check</title>
+<style>:root{--ink:#102f35;--muted:#50696a;--line:#cfddda;--base:#f2f6f4;--accent:#08685f;--deep:#0c373b;--lime:#dcfb79}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--base);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif;color:var(--ink)}
+.shell{width:min(1120px,92%);margin:auto}
+.row,button,.brand,.languages,.actions,h2,nav,.privacy{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between}
+header .row{border-bottom:1px solid var(--line);padding:16px 0;gap:24px}
+.brand{font-size:21px;letter-spacing:-.6px;font-weight:750}
+nav{margin-left:auto;gap:22px}
+a,.text{color:var(--accent);font-size:14px;text-decoration:none;font-weight:600}
+a:hover,.text:hover{text-decoration:underline}
+small{font-size:10px;border:1px solid var(--line);padding:2px 4px;border-radius:4px}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,input{font-size:14px;border:1px solid #bfd0cb;background:white;border-radius:8px;padding:8px 13px;min-height:38px}
+button,select,summary{cursor:pointer}
+button{font-weight:600;justify-content:center;line-height:1.35;white-space:nowrap}
+button:disabled{opacity:.56;cursor:default}
+button:enabled:hover{border-color:var(--accent);background:#e1efeb}
+:focus-visible{outline:3px solid #cc7a08;outline-offset:2px}
+.languages{gap:2px;background:#e0ebe7;border-radius:9px;padding:3px}
+.languages button{border:0;font-size:13px;background:none;min-height:30px;padding:5px 11px}
+.languages [aria-pressed=true]{color:white;background:var(--deep);pointer-events:none}
+.languages button[aria-pressed=true]:enabled:hover{color:white;background:var(--deep)}
+.intro{margin:28px 0 22px;gap:16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.04em;line-height:1.16}
+p{color:var(--muted);margin-top:8px}
+#sample{background:var(--accent);border-color:var(--accent);color:white}
+#sample:hover{background:var(--deep)}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.source,.report{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 5px #042c3304}
+.source{padding:14px 18px;display:flex;flex-direction:column;gap:11px;container-type:inline-size}
+.source.drag{background:#eaf7dd;outline:2px dashed var(--accent)}
+h2{font-size:18px;letter-spacing:-.02em}
+.number{font-size:12px;background:#e1f2eb;color:var(--accent);padding:4px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.upload{color:var(--accent);gap:6px;min-height:34px;padding:6px 11px;font-size:13px}
+textarea{display:block;width:100%;resize:vertical;min-height:93px;height:119px;padding:10px 12px;tab-size:12;border:1px dashed #a6bcb8;border-radius:9px;background:#f7faf9;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+textarea::placeholder,input::placeholder{color:#677e7d;opacity:1}
+textarea:focus{border-style:solid}
+.status,.under,.filters,.pager,details{font-size:13px;color:var(--muted)}
+.status{min-height:19px;overflow-wrap:anywhere}
+.error{color:#9f3619;font-weight:600}
+.mapping{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mapping label{font-size:12px;color:var(--muted);font-weight:600}
+.mapping select{display:block;width:100%;font-size:13px;color:var(--ink);padding:4px;margin-top:3px;min-height:32px}
+.link-toggle{display:flex;align-items:center;gap:8px;width:fit-content;cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;margin:12px 2px 0}
+#link-mode{accent-color:var(--accent);min-height:0;width:17px;height:17px;flex:none;margin:0;cursor:pointer}
+#lookup p{font-size:14px;margin:6px 2px 12px}
+#lookup .mapping{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lookup textarea{height:95px}
+.under{margin:8px 2px 14px}
+.privacy{gap:6px}
+svg{flex-shrink:0}
+.text{padding:3px 0;border:none;background:none;font-size:13px}
+.text:enabled:hover{background:none}
+.report{overflow:hidden}
+.banner{background:var(--deep);padding:19px 24px 23px;color:white}
+.report-title{justify-content:flex-start}
+.report-title h2{font-size:20px}
+#sampleBadge{font-size:12px;color:#d5e6e5;border:1px solid #69908e;padding:3px 8px;border-radius:6px}
+#export{margin-left:auto;background:var(--lime);border-color:var(--lime);color:var(--deep)}
+#export:enabled:hover{background:#ecffae}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;gap:16px}
+.totals div{min-width:0}
+.totals div+div{border-left:1px solid #426569;padding-left:24px}
+.totals span{display:block;font-size:14px;color:#cae2de}
+.totals strong{display:block;font-size:clamp(22px,2.5vw,34px);font-variant-numeric:tabular-nums;line-height:1.23;letter-spacing:-.02em;overflow-wrap:anywhere}
+.totals strong.long{font-size:18px}
+#review{color:var(--lime)}
+.filters,.pager{padding:14px 22px}
+.filters{justify-content:flex-start}
+#filter,#query{color:var(--ink)}
+#query{min-width:0;width:min(290px,40vw)}
+#shown{margin-left:auto}
+.empty{text-align:center;padding:30px 13px;color:var(--muted)}
+.table{overflow:auto}
+.table:focus-visible{outline-offset:-3px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:11px 14px;text-align:left;border-top:1px solid #e0e9e6}
+th{background:#f6f9f8;color:var(--muted);font-size:12px;font-weight:600}
+th:first-child,td:first-child{padding-left:24px}
+th:last-child,td:last-child{padding-right:24px}
+td:first-child,td:nth-child(2){white-space:normal;overflow-wrap:anywhere;min-width:113px;max-width:240px}
+td:nth-child(n+3):nth-child(-n+5),th:nth-child(n+3):nth-child(-n+5){text-align:right;font-variant-numeric:tabular-nums}
+td:last-child,th:last-child{text-align:right}
+tr.entry{cursor:pointer}
+tr.entry:hover,tr.entry:focus-within{background:#f6faf7}
+.tag{display:inline-block;font-weight:600;padding:3px 8px;border-radius:6px;background:#ffe8dc;color:#963818;font-size:12px}
+.ok{background:#def3e9;color:#19644f}
+.over,.extra{background:#fff0c8;color:#805108}
+.inspect{margin-left:auto;color:var(--accent);padding:4px 8px;min-height:30px;font-size:13px}
+.trace td{background:#eff7f4;padding:13px 24px;white-space:normal;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+.pager{border-top:1px solid var(--line)}
+details{margin:20px 0 36px;max-width:850px}
+summary{font-weight:600;color:var(--accent);font-size:14px}
+li{margin:7px 0}
+@media(max-width:800px){
+ .intro{align-items:flex-start;flex-direction:column;margin:22px 0 16px}
+ .sources{grid-template-columns:minmax(0,1fr);gap:12px}
+ .source{padding:14px;gap:9px}
+ textarea{height:99px}
+ .totals div+div{padding-left:14px}
+}
+@media(max-width:620px){
+ header .row{gap:10px;flex-wrap:wrap;padding:12px 0}
+ nav{order:3;flex-basis:100%;margin:0}
+ .under{align-items:flex-start;flex-direction:column;gap:0;margin-bottom:5px}
+ .banner{padding:16px}
+ .report-title{gap:7px;flex-wrap:wrap}
+ .report-title h2{font-size:17px}
+ #export{font-size:13px;padding:7px;gap:5px}
+ #sampleBadge{order:3;flex-basis:100%;padding:0;border:0}
+ .totals{grid-template-columns:1fr 1fr;gap:12px}
+ .totals div:nth-child(3){border:0;padding:0}
+ .totals span{font-size:13px}
+ .filters{flex-wrap:wrap;padding:12px}
+ #filter,#query{font-size:13px;padding:5px 7px}
+ #query{flex:1;width:100%;min-width:110px}
+ #shown{width:100%}
+ .table{overflow:visible}
+ table,tbody{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tr.entry{display:grid;grid-template-columns:1fr 1fr 1fr;padding:12px 14px;gap:11px;border-top:1px solid var(--line)}
+ .entry td{display:block;padding:0;border:0;min-width:0;max-width:none;white-space:normal;text-align:left!important;overflow-wrap:anywhere}
+ .entry td:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}
+ .entry td:first-child{grid-column:1/3}
+ .entry td:nth-child(2){grid-column:3}
+ .entry td:nth-child(6){grid-column:1/3;align-self:center}
+ .entry td:nth-child(n+6):before{content:none}
+ .trace,.trace td{display:block;max-width:none!important}
+ .pager{padding:12px}
+ .pager button{padding:6px 9px;font-size:13px}
+}
+@container (max-width:440px){
+ #lookup .mapping,.mapping{grid-template-columns:1fr;gap:6px}
+ .mapping label{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}
+ .mapping select{margin:0}
+}
+
+.brand{color:var(--deep)}
+main{font-variant-numeric:tabular-nums}
+.intro,.actions{flex-wrap:wrap}
+#print{background:var(--accent);color:white}
+#print:enabled:hover{background:var(--deep)}
+.sources{align-items:start;grid-template-columns:46% minmax(0,1fr)}
+.source{gap:14px;padding:20px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pack{display:grid;grid-template-columns:1fr 1fr .74fr;gap:10px}
+label{display:block;font-size:14px;font-weight:600;min-width:0}
+input{width:100%;min-width:0;display:block;margin-top:4px;font-size:16px;padding:8px;line-height:1.4}
+input[aria-invalid=true]{border-color:#a3381b;background:#fff4ef}
+label.row{justify-content:start;font-weight:500}
+input[type=checkbox]{width:18px;height:18px;margin:0;min-height:0;accent-color:var(--accent);flex-shrink:0}
+.source h2:not(:first-child){padding-top:13px;border-top:1px solid var(--line)}
+.note{font-size:13px;margin:0}
+.banner span{font-size:14px;color:#d6eeeb}
+.banner strong{display:block;margin:4px 0;font-size:clamp(26px,3vw,39px);letter-spacing:-.035em;color:var(--lime);line-height:1.15}
+.banner p{color:white}
+.breakdown{padding:20px 24px}
+.line{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;font-size:15px;align-items:center}
+.line span:not(:first-child){text-align:right}
+#lines .line{padding:11px 0;border-bottom:1px solid var(--line)}
+.line span:last-child{font-weight:700}
+.heading{font-size:13px;color:var(--muted);padding-bottom:6px}
+.draw{padding:16px 0 0}
+.draw .row{flex-wrap:wrap;gap:2px 10px}
+.draw .row strong{font-size:16px}
+.track{margin:8px 0;height:12px;overflow:hidden;border-radius:4px;background:#daeae5}
+.track i{display:block;height:100%;background:var(--accent)}
+.expired{background:repeating-linear-gradient(120deg,#f9e0c9 0 5px,#ce8d5b 5px 7px)}
+#error{background:#fff5ee;border:1px solid #d69475;border-radius:15px;padding:20px}
+.notes{font-size:14px;padding:13px 0 24px}
+@media(max-width:1030px){
+ .sources{grid-template-columns:1fr}
+ .intro{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:570px){
+ .pack{grid-template-columns:1fr 1fr}
+ .pack label:last-child{grid-column:1/-1}
+ label{font-size:13px}
+ input{padding:7px 4px}
+ .source,.breakdown{padding:14px}
+ .line{font-size:13px;grid-template-columns:1.1fr 1fr 1fr}
+ .heading{font-size:12px}
+ .line span{overflow-wrap:anywhere}
+}
+@media(max-width:350px){
+ .fields label:nth-child(-n+2),.pack label{grid-column:1/-1}
+}
+@page{margin:9mm}
+@media print{
+ body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ header,.actions,.notes .contact{display:none}
+ .intro{margin:0 0 12px}
+ .sources{display:block}
+ .source{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+ .source h2,.source .note,.source .row{grid-column:1/-1}
+ .source .pack{grid-column:1/-1;grid-template-columns:1fr 1fr 1fr}
+ .source .fields{display:contents}
+ .shell{width:100%}
+ .report,.source{break-inside:avoid}
+ .line,#lines .line,.draw{padding-block:4px}
+ .track{margin:4px 0}
+ .notes{padding:0;font-size:12px}
+ .banner,.source,.breakdown{padding:10px 16px}
+ input{padding:2px;min-height:23px}
+}
+</style>
+<header><div class="shell row">
+  <a href="https://lz020316.github.io/order-check/" class="brand" target="_blank" rel="noreferrer"><svg width="32" height="34" viewBox="0 0 34 36" aria-hidden="true"><path d="M2 9 17 1l15 8v18l-15 8L2 27Z" fill="#0c373b"/><path d="m9 18 5 5 11-12" stroke="#dcfb79" stroke-width="3" fill="none"/></svg>Order Check</a>
+  <div class="languages" role="group" aria-label="Language / 语言"><button id="en" lang="en">EN</button><button id="zh" lang="zh-CN">中文</button></div>
+</div></header>
+<main class="shell">
+<div class="intro row">
+ <div><h1 data-i="Prepaid support hours|预付工时核对"></h1>
+ <p data-i="Compare one ticket before and after an edit, before invoicing.|开票前，核对同一张工单更正前后的扣减明细。"></p></div>
+ <div class="actions"><button id="reset" data-i="Reset example|还原示例"></button><button id="print" data-i="Print report|打印报告"></button></div>
+</div>
+<div class="sources">
+<form id="inputs" class="source" autocomplete="off">
+ <h2><span class="number">01</span><span data-i="Ticket|工单"></span></h2>
+ <div class="fields">
+  <label><span data-i="Work date|服务日期"></span><input id="work" type="date" value="2026-12-21" required></label>
+  <label><span data-i="Review date|核对日期"></span><input id="asOf" type="date" value="2026-12-23" required></label>
+  <label><span data-i="Original minutes|原工时（分钟）"></span><input id="before" inputmode="numeric" value="180" required></label>
+  <label><span data-i="Revised minutes|更正后（分钟）"></span><input id="after" inputmode="numeric" value="90" required></label>
+ </div>
+ <h2><span class="number">02</span><span data-i="Pack balances before this ticket|处理本单前的工时包余额"></span></h2>
+ <p class="note" data-i="Use purchase order, oldest first. Leave the end date blank for no expiry. Set B to 0 for a single pack.|按购买顺序填写，先买的在前。结束日留空表示长期有效。只有一包时，将 B 的分钟数填为 0。"></p>
+ <div class="pack">
+  <label><span data-i="A · Start|A · 生效日"></span><input id="startA" type="date" value="2026-12-01" required></label>
+  <label><span data-i="A · End|A · 结束日"></span><input id="endA" type="date" value="2026-12-21"></label>
+  <label><span data-i="A · Minutes|A · 分钟"></span><input id="balanceA" inputmode="numeric" value="120" required></label>
+ </div>
+<div class="pack">
+  <label><span data-i="B · Start|B · 生效日"></span><input id="startB" type="date" value="2026-12-22" required></label>
+  <label><span data-i="B · End|B · 结束日"></span><input id="endB" type="date" value=""></label>
+  <label><span data-i="B · Minutes|B · 分钟"></span><input id="balanceB" inputmode="numeric" value="300" required></label>
+ </div>
+ <label class="row"><input type="checkbox" id="rate"><span data-i="The customer agreed to pay the normal rate for extra time.|客户已同意超额工时按常规费率另计。"></span></label>
+</form>
+<section aria-live="polite">
+ <div id="error" role="alert" hidden></div>
+ <div class="report" id="report">
+  <div class="banner"><span data-i="Revised ticket|更正后工单"></span><strong id="outcome"></strong><p id="delta"></p></div>
+  <div class="breakdown">
+   <div class="line heading"><span data-i="Allocation|扣减明细"></span><span data-i="Original|更正前"></span><span data-i="Revised|更正后"></span></div>
+   <div id="lines"></div>
+   <div id="remaining"></div>
+  </div>
+ </div>
+</section>
+</div>
+<div class="notes">
+ <p data-i="The work date determines eligibility, including the end date. Balances reflect the review date. Enter both dates in the same time zone. Each version starts from the same balances and excludes other tickets.|按服务日期判断能否抵扣，结束日当天仍有效。剩余工时状态按核对日期计算。所有日期请用同一时区。两版均从同一组初始余额计算，不联动其他工单。"></p>
+ <p data-i="The example uses fictional data. This worksheet runs locally without saving entries, uploading data or issuing invoices.|初始示例为虚构数据。全部在本机试算，不保存输入、不上传数据、不开票。"></p>
+ <p class="contact"><a rel="noreferrer" target="_blank" href="https://github.com/Lz020316/order-check/issues/new?title=Support%20hours%20%7C%20Customization&amp;body=Please%20use%20fictional%20examples%20only.%20This%20request%20is%20public.%0A%0AHow%20should%20hours%20be%20allocated%3F" data-i="Ask about paid customization|咨询付费定制"></a> · <span data-i="Public GitHub request. Use fictional data only.|GitHub 公开留言，仅限虚构示例。"></span></p>
+</div>
+</main>
+<script>// Compare two versions of one unsent ticket against the same opening balances.
+function allocateHours(minutes, packs, workDay, asOf, billOverage) {
+  let remaining = minutes;
+  const usage = packs.map(({start, end, balance}) => {
+    const eligible = start <= workDay && (!end || end >= workDay);
+    const used = eligible ? Math.min(balance, remaining) : 0;
+    remaining -= used;
+    const state = start > asOf ? 'future' : end && end < asOf ? 'expired' : 'active';
+    return {used, left: balance - used, state, eligible};
+  });
+  return {usage, review: billOverage ? 0 : remaining, bill: billOverage ? remaining : 0};
+}
+if (typeof module !== 'undefined') module.exports = allocateHours;
+</script>
+<script>'use strict';
+const el = id => document.getElementById(id);
+let zh = location.hash === '#zh';
+const t = pair => pair.split('|')[zh ? 1 : 0];
+const mins = n => n.toLocaleString(zh ? 'zh-CN' : 'en-US') + t(' min| 分钟');
+
+function readTicket() {
+  const fields = {};
+  for (const node of el('inputs').querySelectorAll('input:not([type=checkbox])')) {
+    if (node.type === 'date') {
+      if (!node.validity.valid || (node.value && node.value.length !== 10)) {
+        return {bad:node, reason:'Enter a valid date with a four-digit year.|请输入有效日期，年份用四位数字。'};
+      }
+      fields[node.id] = node.value;
+    } else {
+      const raw = node.value.trim();
+      if (!/^\d{1,7}$/.test(raw)) {
+        return {bad:node, reason:'Use whole minutes from 0 to 9,999,999.|分钟请填写 0 到 9,999,999 之间的整数。'};
+      }
+      fields[node.id] = Number(raw);
+    }
+  }
+  if (fields.work > fields.asOf) {
+    return {bad:el('asOf'), reason:'Review date must be on or after the work date.|核对日期不能早于服务日期。'};
+  }
+  const packs = [];
+  for (const key of ['A','B']) {
+    const start = fields['start'+key], end = fields['end'+key];
+    if (end && end < start) {
+      return {bad:el('end'+key), reason:'The end date cannot precede the start date.|结束日不能早于生效日。'};
+    }
+    packs.push({start, end, balance:fields['balance'+key]});
+  }
+  return {...fields, packs, rate:el('rate').checked};
+}
+
+function packLine(pack, i, balance) {
+  const card = document.createElement('div');
+  card.className = 'draw';
+  const key = i === 0 ? 'A' : 'B';
+  const state = t({expired:'Expired|已过期',future:'Starts later|未生效',active:'Available|可用'}[pack.state]);
+  const eligibility = pack.eligible ? 'Eligible on work date|服务当日有效' : 'Ineligible on work date|服务当日不适用';
+  card.innerHTML = '<div class="row"><strong></strong><span></span></div><div aria-hidden="true" class="track"><i></i></div><p class="note"></p>';
+  card.querySelector('strong').textContent = key + ' · ' + state;
+  card.querySelector('span').textContent = zh ? '剩余 '+mins(pack.left) : mins(pack.left)+' left';
+  card.querySelector('p').textContent = t(eligibility) + ' · ' + (zh ? '已扣 '+mins(pack.used) : mins(pack.used)+' used');
+  card.querySelector('i').style.width = (balance ? 100*pack.used/balance : 0)+'%';
+  if (pack.state === 'expired') card.querySelector('.track').classList.add('expired');
+  return card;
+}
+
+function update() {
+  const ticket = readTicket();
+  document.querySelectorAll('[aria-invalid]').forEach(node => node.removeAttribute('aria-invalid'));
+  el('error').hidden = !ticket.bad;
+  el('report').hidden = el('print').disabled = !!ticket.bad;
+  if (ticket.bad) {
+    ticket.bad.setAttribute('aria-invalid','true');
+    el('error').textContent = ticket.bad.labels[0].textContent + ' — ' + t(ticket.reason);
+    return;
+  }
+  const calc = n => allocateHours(n,ticket.packs,ticket.work,ticket.asOf,ticket.rate);
+  const old = calc(ticket.before), now = calc(ticket.after);
+  const extra = now.bill + now.review;
+  el('outcome').textContent = extra
+    ? mins(extra) + t(now.bill ? ' to bill separately|另计费' : ' to review|待确认')
+    : t(ticket.after === 0 ? 'No time recorded|本单工时已清零' : 'Fully covered|工时已全额抵扣');
+  const removed = old.review - now.review;
+  const summary = now.usage.map((pack,i) => {
+    const change = old.usage[i].used - pack.used;
+    if (!change) return '';
+    const name = i ? 'B' : 'A';
+    if (change < 0) return zh ? name+' 多扣 '+mins(-change) : mins(-change)+' more from '+name;
+    return zh ? mins(change)+' 退回'+(pack.state==='expired'?'已过期的 ':' ')+name :
+      mins(change)+' returned to '+(pack.state==='expired'?'expired pack ':'pack ')+name;
+  }).filter(Boolean);
+  if (removed > 0) summary.push(zh ? '待确认减少 '+mins(removed) : mins(removed)+' cleared from review');
+  el('delta').textContent = summary.join(' · ') || t('Pack deductions are unchanged.|两个工时包的扣减量不变。');
+  const entries = [
+    ['Pack A|工时包 A', old.usage[0].used, now.usage[0].used],
+    ['Pack B|工时包 B', old.usage[1].used, now.usage[1].used],
+    ['Needs review|待确认',old.review,now.review],
+    ['Bill separately|另计费',old.bill,now.bill]
+  ];
+  el('lines').replaceChildren(...entries.map(([label,before,after]) => {
+    const row = document.createElement('div');
+    row.className = 'line';
+    for (const value of [t(label),mins(before),mins(after)]) {
+      const cell = document.createElement('span');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    return row;
+  }));
+  el('remaining').replaceChildren(...now.usage.map((pack,i) => packLine(pack,i,ticket.packs[i].balance)));
+}
+
+function language(chinese) {
+  zh = chinese;
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+  document.title = t('Prepaid support hours|预付工时核对')+' · Order Check';
+  for (const node of document.querySelectorAll('[data-i]')) node.textContent = t(node.dataset.i);
+  el('en').setAttribute('aria-pressed',String(!zh));
+  el('zh').setAttribute('aria-pressed',String(zh));
+  update();
+}
+el('en').onclick = () => language(false);
+el('zh').onclick = () => language(true);
+el('inputs').oninput = update;
+el('reset').onclick = () => { el('inputs').reset(); update(); };
+el('print').onclick = () => window.print();
+language(zh);
+</script>
+</html>

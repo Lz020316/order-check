@@ -30,6 +30,12 @@ For private records, extract all six files to one folder and open `index.html` o
 
 [Start a list](https://lz020316.github.io/order-check/pickup.html) with one row per parcel and the headers `order,parcel,contents`. Use distinct parcel IDs within an order. Up to 500 rows. **Save all as CSV** includes hidden rows. Pass the latest file to the next shift and reopen it directly in the tool to keep leading zeros. There is no automatic sync, payment update or email. The worksheet runs in one tab. Save before closing it.
 
+## Prepaid support hours
+
+[Check a support ticket before invoicing](https://lz020316.github.io/order-check/hours.html). On Monday a pack has two hours left and expires that evening. The next pack starts Tuesday. If Monday’s three-hour entry is corrected to 90 minutes, what happens to the 30 minutes returned to the first pack?
+
+Compare the original and revised ticket against the same opening balances, oldest purchase first. The work date controls which pack can cover time. The review date shows which balances have expired. Extra minutes stay under review unless the customer agreed to separate billing. Use one or two packs for a single ticket. Save the page locally to work offline.
+
 ## CNC bar stock calculator
 
 [Compare 24 and 25 blanks](https://lz020316.github.io/order-check/bar-stock.html). A shop buys 3,000 mm bars at $96 each and loses 60 mm per bar to trimming and unusable ends. A 240 mm blank plus a 3 mm saw cut takes 243 mm. That leaves room for 12 blanks per bar. The 25th blank requires buying a third bar, with 2,697 mm still usable on that bar.
@@ -70,6 +76,8 @@ Do you combine overlapping shipment exports? Order Check counts every row. A cus
 GitHub requires sign-in. Your request will be public. Leave out real files, order details and contact information.
 
 ## 中文说明
+
+[预付工时核对](https://lz020316.github.io/order-check/hours.html#zh) 可在开票前试算单张工单更正前后的一到两个工时包余额。按服务日判断资格，按购买顺序扣减。超过余额的工时默认待确认。网页可另存后离线使用。
 
 [CSV 关键列比对](https://lz020316.github.io/order-check/csv-diff.html) 可按一列或多列匹配两张表。比如按编号和语言比对翻译表，行序变化也可以找出改动。选“订单号和商品编码”会先合计分批发货的数量。
 
