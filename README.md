@@ -8,6 +8,8 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 **[CSV Key Diff](https://lz020316.github.io/order-check/csv-diff.html)** compares two tables by one or more key columns. For example, match translation files by ID and locale even if the rows move. The report shows edited cells, missing rows and original line numbers. Choose **Order + SKU** to sum split deliveries. [View the standalone source](docs/csv-diff.html).
 
+**[Were the 12 cups packed in the right boxes?](https://lz020316.github.io/order-check/csv-diff.html#parcels)** Order 001 needs seven in A and five in B. The packing list shows five in A and seven in B. Choose **Same total, different parcels** to isolate this order and export the lines to check. Reordering rows makes no difference. Use just `Order`, `SKU`, `Parcel` and `Qty` with matching parcel IDs and one positive whole quantity per combination. A repeated combination flags both lines for review.
+
 **[Check a colour swap](https://lz020316.github.io/order-check/csv-diff.html#stock)**. Product 001 still has 20 units, but its most stocked colour changed from Plum to Teal. Choose **Same total, new colour** to isolate cases like this. For your own files, use just `Code`, `Colour` and `Qty`. Include size and style in the code. List colours in display order to break ties. Sold-out products get no suggestion. This is a read-only comparison. It does not change your shop.
 
 **[Download the offline tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest) · [Paid customization](#paid-customization)
@@ -78,6 +80,8 @@ Do you combine overlapping shipment exports? Order Check counts every row. A cus
 GitHub requires sign-in. Your request will be public. Leave out real files, order details and contact information.
 
 ## 中文说明
+
+[12 只杯子装对箱了吗？](https://lz020316.github.io/order-check/csv-diff.html#parcels) 订单 001 的 A 箱应装 7 只，B 箱应装 5 只，实际两箱装反了。切换中文，筛选“总数相同，分装不同”即可单独导出这笔订单。两表只保留订单号、商品编码、包裹号和数量，包裹编号须一致。同一订单、商品和包裹只填一行正整数数量。调换行序不影响结果，重复记录会提示两处原始行号。
 
 [预付工时核对](https://lz020316.github.io/order-check/hours.html#zh) 可在开票前试算单张工单更正前后的一到两个工时包余额。按服务日判断资格，按购买顺序扣减。超过余额的工时默认待确认。网页可另存后离线使用。
 
