@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Trace a shipment discrepancy when two orders share a parcel. Watch a 45-second walkthrough or try the sample in Order Check.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.svg">
+<title>Two orders in one parcel · Order Check</title>
+<style>
+*{box-sizing:border-box}
+html[lang=en] [lang=zh],html[lang=zh] [lang=en]{display:none}
+body{margin:auto;padding:0 0 32px;width:min(1160px,92%);background:#f2f6f4;color:#102f35;font:16px/1.5 system-ui,sans-serif}
+a{color:#08685f;text-underline-offset:.2em}
+header,nav,.brand,.actions{display:flex;align-items:center;gap:10px}
+header{padding:16px 0;border-bottom:1px solid #cfddda;justify-content:space-between}
+.brand{font-size:21px;letter-spacing:-.6px;font-weight:750;color:inherit;text-decoration:none}
+nav{gap:0;padding:3px;background:#e0eae6;border-radius:10px}
+nav a{padding:6px 14px;text-decoration:none;font-weight:650;font-size:14px;border-radius:7px}
+html[lang=en] [href="#en"],html[lang=zh] [href="#zh"]{background:white;color:#102f35;box-shadow:0 1px 3px #15393626}
+h1{font-size:clamp(30px,4.5vw,56px);line-height:1.1;letter-spacing:-.04em;margin:clamp(24px,4vw,48px) 0 12px;text-wrap:balance}
+p{margin:0 0 24px;color:#456364;text-wrap:pretty}
+.guide{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(310px,1fr);gap:clamp(20px,3vw,40px)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#0c373b;border-radius:14px}
+.actions{margin:18px 0;gap:20px;flex-wrap:wrap;font-size:15px}
+.try{padding:12px 18px;color:#102f35;font-weight:720;background:#dcfb79;border-radius:9px;text-decoration:none}
+.caption{display:none}
+.steps{display:grid;gap:8px;align-content:start}
+button{display:grid;grid-template-columns:auto 1fr;text-align:left;align-items:baseline;gap:12px;padding:14px;background:transparent;color:inherit;border:1px solid transparent;border-radius:12px;font:inherit;cursor:pointer}
+button:hover{border-color:#7f9e98}
+button[aria-current]{color:white;background:#0c373b}
+b{font:650 14px ui-monospace,monospace;color:#08685f}
+[aria-current] b{color:#dcfb79}
+small{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:#456364}
+[aria-current] small{color:#e5f2f1}
+:focus-visible{outline:3px solid #087dbe;outline-offset:2px}
+@media(max-width:840px){
+body{max-width:680px}
+video{border-radius:12px 12px 0 0}
+.caption{display:grid;place-items:center;min-height:5em;text-align:center;padding:6px 12px;color:white;font-weight:550;font-size:15px;line-height:1.4;background:#0c373b;border-radius:0 0 12px 12px}
+.caption:has(+ [role=alert]:not([hidden])){display:none}
+.guide{grid-template-columns:1fr;gap:0}
+button{padding:11px}
+.actions{font-size:14px;gap:12px}
+nav a{padding:7px 10px}
+.brand{font-size:18px;gap:5px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img alt="" width="30" height="32" src="icon.svg">Order Check</a>
+  <nav><a href="#en" hreflang="en">EN</a><a href="#zh" hreflang="zh">中文</a></nav>
+</header>
+<main>
+  <h1 id="title"><span lang="en">Three cups. Two orders to check.</span><span lang="zh">总数没错，<span style="display:inline-block">两笔订单都对不上</span></span></h1>
+  <p><span lang="en">One extra cup on one order hides a shortage on the other. Follow this fictional shipment in 45 seconds.</span><span lang="zh">一单多记一只，另一单少记一只。用 45 秒看懂这组虚构订单，英文界面配中文字幕。</span></p>
+  <div class="guide">
+    <div>
+      <video controls muted playsinline preload="metadata" aria-labelledby="title" aria-describedby="clip"></video>
+      <div class="caption"></div>
+      <p hidden role="alert"><span lang="en">Video unavailable. Follow the four steps or download the MP4.</span><span lang="zh">视频未能加载。可阅读四步说明或下载 MP4。</span></p>
+      <div class="actions">
+        <a class="try" href="./#combined"><span lang="en">Try these orders →</span><span lang="zh">打开这组订单 →</span></a>
+        <a download href="order-check.mp4"><span lang="en">Download MP4</span><span lang="zh">下载 MP4</span></a>
+      </div>
+    </div>
+    <div class="steps" id="clip">
+      <button data-time="0"><b>0:00</b>
+        <span lang="en">Spot the mismatch<small>Parcel P1 contains three cups. Both totals show three, yet two rows need review.</small></span>
+        <span lang="zh">找出差异<small>两单合装在包裹 P1，订购和发货都是 3 只，仍有两行待核对。</small></span>
+      </button>
+      <button data-time="9"><b>0:09</b>
+        <span lang="en">Trace the rows<small>#1052 shows one extra cup and #1057 is one short. Select Lines on #1052 to see line 2 in each file.</small></span>
+        <span lang="zh">追溯原始记录<small>#1052 多记 1 只，#1057 少记 1 只。点 #1052 的 Lines，查看两份文件的第 2 行。</small></span>
+      </button>
+      <button data-time="22"><b>0:22</b>
+        <span lang="en">Correct the log<small>Once the packer confirms a recording error, set #1052 to 1 and #1057 to 2 in Shipments.</small></span>
+        <span lang="zh">更正发货记录<small>打包员确认只是数量记反后，在 Shipments 把 #1052 改为 1，#1057 改为 2。</small></span>
+      </button>
+      <button data-time="34"><b>0:34</b>
+        <span lang="en">Verify and export<small>Both totals still show three. Check that no rows need review, then choose Export CSV.</small></span>
+        <span lang="zh">复核并导出<small>两边仍是 3 只。确认待核对项变为 0，再点 Export CSV 导出结果。</small></span>
+      </button>
+    </div>
+  </div>
+</main>
+<script>
+const video = document.querySelector('video')
+const error = document.querySelector('[role=alert]')
+const steps = [...document.querySelectorAll('button')]
+const caption = document.querySelector('.caption')
+const cues = [
+  [0,"Three cups ordered. Three shipped.","订了 3 只杯子，也发了 3 只。"],
+  [3,"So why are two orders flagged?","为什么还有两笔订单要核对？"],
+  [6,"Both orders share the same parcel, P1.","两笔订单装在同一个包裹 P1 里。"],
+  [9,"Order #1052 was for one cup. The shipping log shows two.","订单 #1052 订了 1 只，发货表却记了 2 只。"],
+  [13,"Order #1057 is short by one.","订单 #1057 的发货记录少了 1 只。"],
+  [16,"Select Lines to trace the first mismatch.","点击 Lines，查看第一处差异的来源。"],
+  [19,"Both source records are on line 2.","查看两份文件的第 2 行。"],
+  [22,"Suppose the packer confirms a logging error.","假设打包员确认发货数量记反了。"],
+  [26,"Change #1052 to one cup.","将 #1052 的发货数量改为 1。"],
+  [30,"Then change #1057 to two.","将 #1057 的发货数量改为 2。"],
+  [34,"Still three cups. Now both orders match.","总数仍是 3 只。现在两笔订单都匹配了。"],
+  [38,"Export the checked rows as a CSV.","将核对结果导出为 CSV 文件。"],
+  [41,"Compare by order number and SKU. The total alone can hide a mix-up.","按订单号和商品编码逐行核对。 只看总数，可能发现不了错记。"]
+]
+function highlight(time) {
+  const cue = cues.filter(([start]) => start <= time).pop()
+  const text = cue[document.documentElement.lang === 'zh' ? 2 : 1]
+  if (caption.textContent !== text) caption.textContent = text
+  const current = steps.filter(step => step.dataset.time <= time).pop()
+  if (current.hasAttribute("aria-current")) return
+  for (const step of steps) {
+    if (step === current) step.setAttribute('aria-current', 'step')
+    else step.removeAttribute('aria-current')
+  }
+}
+function play() {
+  video.play().catch(() => { if (video.error) error.hidden = false })
+}
+function language() {
+  const zh = location.hash === '#zh'
+  document.documentElement.lang = zh ? 'zh' : 'en'
+  document.title = (zh ? '两单合箱' : 'Two orders in one parcel') + ' · Order Check'
+  const file = zh ? 'order-check-zh.mp4' : 'order-check.mp4'
+  document.querySelector('[download]').href = file
+  if (video.getAttribute('src') === file) return
+  const resume = !video.paused && !video.ended
+  const time = video.ended ? 0 : video.currentTime
+  error.hidden = true
+  video.src = file
+  video.currentTime = time
+  highlight(time)
+  if (resume) play()
+}
+video.onerror = () => { error.hidden = !video.error }
+video.ontimeupdate = () => highlight(video.currentTime)
+for (const step of steps) step.onclick = () => {
+  video.currentTime = Number(step.dataset.time)
+  play()
+}
+window.onhashchange = language
+language()
+</script>
+</body>
+</html>

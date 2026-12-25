@@ -20,7 +20,7 @@ For private records, extract all six files to one folder and open `index.html` o
 
 **Using Shopify?** Copy the `Name`, `Lineitem sku` and `Lineitem quantity` columns into Orders. Keep the `#` in order numbers on both sides. [Try a split shipment with fictional data](https://github.com/Lz020316/order-check/releases/tag/v1.1.0).
 
-**Two orders in one parcel?** [Check a three-cup shipment](https://lz020316.github.io/order-check/#combined). The packer recorded two cups for #1052 and one for #1057. Swap the two quantities in Shipments to match the orders. Both totals stay at three while **To review** falls from two to zero. Use the original order number and packed quantity on each SKU line. A shared parcel ID alone cannot tell you how to split the contents.
+**Two orders in one parcel?** [Watch the 45-second walkthrough](https://lz020316.github.io/order-check/walkthrough.html) or [try the same shipment](https://lz020316.github.io/order-check/#combined). The log shows two cups for #1052 and one for #1057. Once the packer confirms the quantities were recorded against the wrong orders, correct them in Shipments. Both totals stay at three while **To review** falls from two to zero. A shared parcel ID alone cannot tell you how to split the contents.
 
 **Four orders in, four orders out.** [Find the two substitutions](https://lz020316.github.io/order-check/#swapped). Both lists have four distinct IDs ranging from 100 to 110. Even the ID sums are equal. Filter by **To review** to see which two orders lack shipment records and which two shipments lack orders. All examples use fictional data.
 
@@ -77,6 +77,8 @@ Do you combine overlapping shipment exports? Order Check counts every row. A cus
 
 [Ask about a paid change](https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%7C%20Paid%20customization&body=This%20request%20will%20be%20public.%20Use%20made-up%20examples%20only.%20Leave%20out%20real%20files%20and%20contact%20details.%0A%0AWhich%20step%20takes%20the%20most%20time%3F%0A%0AExample%20input%20%28fictional%20rows%29%3A%0A%0AExpected%20result%3A). Include a few made-up rows and the result you need. The offline tools remain free. You can ask without committing to a purchase.
 
+Need a short video for your own software? [Describe the step you want to show](https://github.com/Lz020316/order-check/issues/new?title=Captioned%20product%20walkthrough&body=Public%20enquiry.%20Please%20omit%20private%20links%2C%20real%20files%2C%20contact%20details%20and%20customer%20data.%0A%0AWhich%20task%20should%20viewers%20be%20able%20to%20finish%3F%0A%0AWho%20is%20watching%3F%0A%0ACaption%20language%20and%20target%20length%0A%0ABudget%20range%20(optional)). Include the audience, language and target length so we can discuss a paid edit in writing.
+
 GitHub requires sign-in. Your request will be public. Leave out real files, order details and contact information.
 
 ## 中文说明
@@ -95,7 +97,7 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 [直接试算一组虚构订单](https://lz020316.github.io/order-check/#sample)，可在右上角切换为中文。订购和发货合计都是 40 件，逐项核对仍有 4 处差异。[从空表开始](https://lz020316.github.io/order-check/)时，表格在当前浏览器中处理，无需上传。涉及内部数据时，建议[下载离线包](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)，将六个文件解压到同一文件夹，断网打开 `index.html`。首页顶部可进入装箱询价、发货运单核对、包裹交接、棒料采购和日文部件照合。
 
-[两单合箱](https://lz020316.github.io/order-check/#combined)里一共 3 个杯子，发货表把两单数量写反了。把 #1052 的数量改为 1、#1057 改为 2，待核对项就会从 2 条变成 0 条。合箱时保留每行的原订单号和实装数量，仅凭一个包裹号无法拆出各单件数。
+[看 45 秒中文字幕实操](https://lz020316.github.io/order-check/walkthrough.html#zh)或[打开两单合箱示例](https://lz020316.github.io/order-check/#combined)。合计 3 只杯子，发货表把两单数量记反了。经打包员确认后，把 #1052 改为 1、#1057 改为 2，待核对项就从 2 条变成 0 条。合箱时保留每行的原订单号和实装数量，仅凭包裹号无法拆出各单件数。
 
 [四单进、四单出](https://lz020316.github.io/order-check/#swapped)里订单号的去重数、最大值、最小值和总和都相同。筛选「待核对」，能看到两个缺发货记录的订单和两个找不到订单的发货记录。两组示例均为虚构数据。
 
@@ -110,6 +112,8 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 核对自己的订单时，先清空原表，再分别粘贴带表头的 Excel 单元格，或打开 UTF-8 编码的 CSV、TSV。确认订单号、商品编码和数量三列。同一订单的同款商品分批发货会累加，重复导入的记录也会计入。点击“行号”查原表，筛选后导出 CSV。刷新前请先保存结果。
 
 如果两份发货表有重叠，现有工具会把每行都计入合计。可以[咨询付费定制](https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%7C%20%E4%BB%98%E8%B4%B9%E5%AE%9A%E5%88%B6%E5%92%A8%E8%AF%A2&body=%E5%86%85%E5%AE%B9%E5%B0%86%E5%85%AC%E5%BC%80%E3%80%82%E8%AF%B7%E5%8F%AA%E7%94%A8%E8%99%9A%E6%9E%84%E6%95%B0%E6%8D%AE%EF%BC%8C%E4%B8%8D%E4%B8%8A%E4%BC%A0%E7%9C%9F%E5%AE%9E%E6%96%87%E4%BB%B6%EF%BC%8C%E4%B8%8D%E7%95%99%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E3%80%82%0A%0A%E5%93%AA%E4%B8%80%E6%AD%A5%E6%9C%80%E8%B4%B9%E6%97%B6%E9%97%B4%EF%BC%9F%0A%0A%E7%A4%BA%E4%BE%8B%E8%BE%93%E5%85%A5%EF%BC%88%E8%99%9A%E6%9E%84%E5%87%A0%E8%A1%8C%E5%8D%B3%E5%8F%AF%EF%BC%89%0A%0A%E5%B8%8C%E6%9C%9B%E5%BE%97%E5%88%B0%E7%9A%84%E7%BB%93%E6%9E%9C)，例如把发货明细编号相同的两行标出来，保留编号不同的两次发货。离线工具仍免费，咨询不会下单。
+
+需要给自己的软件做带字幕的操作短片？[说明要演示的操作](https://github.com/Lz020316/order-check/issues/new?title=%E8%BD%AF%E4%BB%B6%E6%93%8D%E4%BD%9C%E7%9F%AD%E7%89%87%E5%92%A8%E8%AF%A2&body=%E5%85%AC%E5%BC%80%E5%92%A8%E8%AF%A2%E3%80%82%E8%AF%B7%E4%B8%8D%E8%A6%81%E4%B8%8A%E4%BC%A0%E6%96%87%E4%BB%B6%E3%80%81%E5%86%85%E9%83%A8%E7%BD%91%E5%9D%80%E3%80%81%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E6%88%96%E7%9C%9F%E5%AE%9E%E5%AE%A2%E6%88%B7%E8%B5%84%E6%96%99%E3%80%82%0A%0A%E8%A7%82%E4%BC%97%E7%9C%8B%E5%AE%8C%E5%90%8E%E8%A6%81%E5%AD%A6%E4%BC%9A%E4%BB%80%E4%B9%88%EF%BC%9F%0A%0A%E7%9B%AE%E6%A0%87%E8%A7%82%E4%BC%97%0A%0A%E5%AD%97%E5%B9%95%E8%AF%AD%E8%A8%80%E5%92%8C%E7%89%87%E9%95%BF%0A%0A%E9%A2%84%E7%AE%97%E8%8C%83%E5%9B%B4%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89)，可以全程用文字沟通剪辑需求和费用。
 
 需要登录 GitHub。内容将公开，请只用虚构的几行数据说明预期结果，不上传真实文件，不留订单信息或联系方式。
 
