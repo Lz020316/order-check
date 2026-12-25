@@ -124,7 +124,7 @@ function language() {
   const zh = location.hash === '#zh'
   document.documentElement.lang = zh ? 'zh' : 'en'
   document.title = (zh ? '两单合箱' : 'Two orders in one parcel') + ' · Order Check'
-  const file = zh ? 'order-check-zh.mp4' : 'order-check.mp4'
+  const file = (zh ? 'order-check-zh.mp4' : 'order-check.mp4') + '?v=2'
   document.querySelector('[download]').href = file
   if (video.getAttribute('src') === file) return
   const resume = !video.paused && !video.ended
