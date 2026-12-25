@@ -22,7 +22,12 @@ html[lang=en] [href="#en"],html[lang=zh] [href="#zh"]{background:white;color:#10
 h1{font-size:clamp(30px,4.5vw,56px);line-height:1.1;letter-spacing:-.04em;margin:clamp(24px,4vw,48px) 0 12px;text-wrap:balance}
 p{margin:0 0 24px;color:#456364;text-wrap:pretty}
 .guide{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(310px,1fr);gap:clamp(20px,3vw,40px)}
-video{display:block;width:100%;aspect-ratio:16/9;background:#0c373b;border-radius:14px}
+video,.poster{display:block;width:100%;aspect-ratio:16/9;background:#0c373b;border-radius:14px}
+.poster{position:relative;overflow:hidden;border:0;padding:0}
+.poster img{display:block;width:100%;height:auto}
+.poster strong{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#0c373b;color:white;padding:10px 18px;border-radius:30px;box-shadow:0 2px 12px #092e3266}
+.poster:hover strong,.poster:focus-visible strong{background:#08685f}
+video[hidden],button[hidden]{display:none}
 .actions{margin:18px 0;gap:20px;flex-wrap:wrap;font-size:15px}
 .try{padding:12px 18px;color:#102f35;font-weight:720;background:#dcfb79;border-radius:9px;text-decoration:none}
 .caption{display:none}
@@ -37,7 +42,7 @@ small{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:#456364
 :focus-visible{outline:3px solid #087dbe;outline-offset:2px}
 @media(max-width:840px){
 body{max-width:680px}
-video{border-radius:12px 12px 0 0}
+video,.poster{border-radius:12px 12px 0 0}
 .caption{display:grid;place-items:center;min-height:5em;text-align:center;padding:6px 12px;color:white;font-weight:550;font-size:15px;line-height:1.4;background:#0c373b;border-radius:0 0 12px 12px}
 .caption:has(+ [role=alert]:not([hidden])){display:none}
 .guide{grid-template-columns:1fr;gap:0}
@@ -58,7 +63,11 @@ nav a{padding:7px 10px}
   <p><span lang="en">One extra cup on one order hides a shortage on the other. Follow this fictional shipment in 45 seconds.</span><span lang="zh">一单多记一只，另一单少记一只。用 45 秒看懂这组虚构订单，英文界面配中文字幕。</span></p>
   <div class="guide">
     <div>
-      <video controls muted playsinline preload="metadata" aria-labelledby="title" aria-describedby="clip"></video>
+      <button class="poster">
+        <img alt="" width="1280" height="720">
+        <strong><span aria-hidden="true">▶</span> <span lang="en">Play</span><span lang="zh">播放</span> · 0:45</strong>
+      </button>
+      <video hidden controls muted playsinline preload="metadata" aria-labelledby="title" aria-describedby="clip"></video>
       <div class="caption"></div>
       <p hidden role="alert"><span lang="en">Video unavailable. Follow the four steps or download the MP4.</span><span lang="zh">视频未能加载。可阅读四步说明或下载 MP4。</span></p>
       <div class="actions">
@@ -89,7 +98,9 @@ nav a{padding:7px 10px}
 <script>
 const video = document.querySelector('video')
 const error = document.querySelector('[role=alert]')
-const steps = [...document.querySelectorAll('button')]
+const poster = document.querySelector('.poster')
+const download = document.querySelector('[download]')
+const steps = [...document.querySelectorAll('button[data-time]')]
 const caption = document.querySelector('.caption')
 const cues = [
   [0,"Three cups ordered. Three shipped.","订了 3 只杯子，也发了 3 只。"],
@@ -117,30 +128,42 @@ function highlight(time) {
     else step.removeAttribute('aria-current')
   }
 }
-function play() {
+function play(time) {
+  if (video.hidden) {
+    video.src = download.href
+    video.hidden = false
+    poster.hidden = true
+  }
+  video.currentTime = time
   video.play().catch(() => { if (video.error) error.hidden = false })
 }
 function language() {
   const zh = location.hash === '#zh'
   document.documentElement.lang = zh ? 'zh' : 'en'
   document.title = (zh ? '两单合箱' : 'Two orders in one parcel') + ' · Order Check'
-  const file = (zh ? 'order-check-zh.mp4' : 'order-check.mp4') + '?v=2'
-  document.querySelector('[download]').href = file
-  if (video.getAttribute('src') === file) return
+  const stem = zh ? 'order-check-zh' : 'order-check'
+  download.href = stem + '.mp4?v=2'
+  if (video.hidden) {
+    poster.querySelector('img').src = stem + '-poster.jpg'
+    highlight(0)
+    return
+  }
+  if (video.src === download.href) return
   const resume = !video.paused && !video.ended
   const time = video.ended ? 0 : video.currentTime
   error.hidden = true
-  video.src = file
-  video.currentTime = time
+  video.src = download.href
   highlight(time)
-  if (resume) play()
+  if (resume) play(time)
+  else video.currentTime = time
 }
 video.onerror = () => { error.hidden = !video.error }
 video.ontimeupdate = () => highlight(video.currentTime)
-for (const step of steps) step.onclick = () => {
-  video.currentTime = Number(step.dataset.time)
-  play()
+poster.onclick = () => {
+  play(0)
+  video.focus({preventScroll:true})
 }
+for (const step of steps) step.onclick = () => play(Number(step.dataset.time))
 window.onhashchange = language
 language()
 </script>
