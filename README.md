@@ -22,6 +22,8 @@ For private records, extract all six files to one folder and open `index.html` o
 
 **Two orders in one parcel?** [Watch the 45-second walkthrough](https://lz020316.github.io/order-check/walkthrough.html) or [try the same shipment](https://lz020316.github.io/order-check/#combined). The log shows two cups for #1052 and one for #1057. Once the packer confirms the quantities were recorded against the wrong orders, correct them in Shipments. Both totals stay at three while **To review** falls from two to zero. A shared parcel ID alone cannot tell you how to split the contents.
 
+**Is `001` the same SKU as `1`?** [Check order A-27](https://lz020316.github.io/order-check/#sku). Eight ordered, eight shipped. Two rows list two units of `001` each. That makes four against an order for five. SKU `1` has one extra. Select **Lines** to see why both rows count. Keep the SKU column as text when importing a CSV into a spreadsheet.
+
 **Four orders in, four orders out.** [Find the two substitutions](https://lz020316.github.io/order-check/#swapped). Both lists have four distinct IDs ranging from 100 to 110. Even the ID sums are equal. Filter by **To review** to see which two orders lack shipment records and which two shipments lack orders. All examples use fictional data.
 
 **Importing WooCommerce shipments?** [Check five fictional rows](https://lz020316.github.io/order-check/fulfillments.html#sample). Lines 2 and 3 list different parts under the same order and tracking number. [WooCommerce may skip the later row](https://developer.woocommerce.com/docs/features/fulfillments/csv-import/). Review both lines against the packing slip. The **Tracking numbers** tool checks up to 5,000 rows (5 MB) without connecting to your store.
@@ -98,6 +100,8 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 [直接试算一组虚构订单](https://lz020316.github.io/order-check/#sample)，可在右上角切换为中文。订购和发货合计都是 40 件，逐项核对仍有 4 处差异。[从空表开始](https://lz020316.github.io/order-check/)时，表格在当前浏览器中处理，无需上传。涉及内部数据时，建议[下载离线包](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)，将六个文件解压到同一文件夹，断网打开 `index.html`。首页顶部可进入装箱询价、发货运单核对、包裹交接、棒料采购和日文部件照合。
 
 [看 45 秒中文字幕实操](https://lz020316.github.io/order-check/walkthrough.html#zh)或[打开两单合箱示例](https://lz020316.github.io/order-check/#combined)。合计 3 只杯子，发货表把两单数量记反了。经打包员确认后，把 #1052 改为 1、#1057 改为 2，待核对项就从 2 条变成 0 条。合箱时保留每行的原订单号和实装数量，仅凭包裹号无法拆出各单件数。
+
+[`001` 和 `1` 是同一件商品吗？](https://lz020316.github.io/order-check/#sku) 虚构订单 A-27 订购和发货都是 8 件。编码 `001` 分两次各发 2 件，少发 1 件，编码 `1` 多发 1 件。点「行号」能找到两次发货的原始记录。把 CSV 导入电子表格时，商品编码列要选文本格式，保留开头的零。
 
 [四单进、四单出](https://lz020316.github.io/order-check/#swapped)里订单号的去重数、最大值、最小值和总和都相同。筛选「待核对」，能看到两个缺发货记录的订单和两个找不到订单的发货记录。两组示例均为虚构数据。
 
