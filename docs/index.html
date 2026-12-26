@@ -6,6 +6,15 @@
 <meta name="description" content="Compare order and shipment CSV files by order number and SKU. Combine split shipments and find missing, short or extra items in your browser without uploading files.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lz020316.github.io/order-check/">
+<meta property="og:title" content="Order Check · The totals match. Do the orders?">
+<meta property="og:description" content="Compare orders and shipments by SKU to catch missing items and wrong quantities. Your CSV files stay in your browser.">
+<meta property="og:image" content="https://lz020316.github.io/order-check/order-check-poster.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Example report showing three cups ordered and three shipped. One order is a cup short and the other has one extra.">
+<meta name="twitter:card" content="summary_large_image">
 <title>Order Check · Orders and shipments</title>
 <style>:root{--ink:#102f35;--muted:#50696a;--line:#cfddda;--base:#f2f6f4;--accent:#08685f;--deep:#0c373b;--lime:#dcfb79}
 *{box-sizing:border-box}
@@ -228,7 +237,7 @@ li{margin:7px 0}
     <strong data-i="Need a different matching rule?|还想按其他规则核对？"></strong>
     <p data-i="Use made-up rows to show the result you expect. GitHub posts are public and require sign-in. Leave out files, real orders and contact details.|请用虚构的几行数据说明预期结果。GitHub 反馈需登录，内容会公开。请勿上传文件或填写真实订单及联系方式。"></p>
     <div class="row">
-      <a href="https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%C2%B7%20&amp;body=Public%20request%20%C2%B7%20%E5%85%AC%E5%BC%80%E5%8F%8D%E9%A6%88%0AUse%20fictional%20rows%20only.%20No%20files%2C%20real%20data%20or%20contact%20details.%0A%E8%AF%B7%E5%8F%AA%E7%94%A8%E8%99%9A%E6%9E%84%E6%95%B0%E6%8D%AE%EF%BC%8C%E4%B8%8D%E8%A6%81%E4%B8%8A%E4%BC%A0%E6%96%87%E4%BB%B6%E6%88%96%E5%A1%AB%E5%86%99%E7%9C%9F%E5%AE%9E%E8%AE%A2%E5%8D%95%E5%8F%8A%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E3%80%82%0A%0AWhat%20should%20the%20check%20catch%3F%20%2F%20%E6%83%B3%E6%A0%B8%E5%AF%B9%E4%BB%80%E4%B9%88%EF%BC%9F%0A%0AExample%20rows%20%2F%20%E8%99%9A%E6%9E%84%E7%A4%BA%E4%BE%8B%0A%0AExpected%20result%20%2F%20%E9%A2%84%E6%9C%9F%E7%BB%93%E6%9E%9C%0A" target="_blank" rel="noopener noreferrer" data-i="Suggest a rule on GitHub ↗|在 GitHub 提建议 ↗"></a>
+      <a href="https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%C2%B7%20&amp;body=Public%20request%20%C2%B7%20%E5%85%AC%E5%BC%80%E5%8F%8D%E9%A6%88%0AUse%20fictional%20rows%20only.%20No%20files%2C%20real%20data%20or%20contact%20details.%0A%E8%AF%B7%E5%8F%AA%E7%94%A8%E8%99%9A%E6%9E%84%E6%95%B0%E6%8D%AE%EF%BC%8C%E4%B8%8D%E8%A6%81%E4%B8%8A%E4%BC%A0%E6%96%87%E4%BB%B6%E6%88%96%E5%A1%AB%E5%86%99%E7%9C%9F%E5%AE%9E%E8%AE%A2%E5%8D%95%E5%8F%8A%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E3%80%82%0A%0AWhat%20should%20the%20check%20catch%3F%20%2F%20%E6%83%B3%E6%A0%B8%E5%AF%B9%E4%BB%80%E4%B9%88%EF%BC%9F%0A%0AExample%20rows%20%2F%20%E8%99%9A%E6%9E%84%E7%A4%BA%E4%BE%8B%0A%0AExpected%20result%20%2F%20%E9%A2%84%E6%9C%9F%E7%BB%93%E6%9E%9C%0A%0AFeedback%20only%2C%20or%20interested%20in%20a%20custom%20check%3F%20%28Optional%29%20%2F%20%E5%8F%AA%E6%8F%90%E5%BB%BA%E8%AE%AE%EF%BC%8C%E8%BF%98%E6%98%AF%E6%83%B3%E8%81%8A%E8%81%8A%E5%AE%9A%E5%88%B6%E8%A7%84%E5%88%99%EF%BC%9F%EF%BC%88%E9%80%89%E5%A1%AB%EF%BC%89%0A" target="_blank" rel="noopener noreferrer" data-i="Suggest a rule or discuss a custom check ↗|提建议或讨论定制规则 ↗"></a>
       <a href="fulfillments.html" target="_blank" rel="noopener noreferrer" data-i="WooCommerce shipment CSV ↗|WooCommerce 运单检查 ↗"></a>
       <a href="bar-stock.html" target="_blank" rel="noopener noreferrer" data-i="CNC bar stock calculator ↗|CNC 棒料采购试算 ↗"></a>
       <a href="https://github.com/Lz020316/order-check#readme" target="_blank" rel="noopener noreferrer" data-i="Offline version and guide ↗|离线版与使用说明 ↗"></a>
