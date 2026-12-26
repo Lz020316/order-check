@@ -270,7 +270,8 @@ details{margin:0}
       <p data-i="Keys can have different names. Other columns match by exact header, so a renamed field appears as a removed column and a new one. An empty cell differs from a missing column. Source lines count from 1, including the header.|左右关键列可以不同名。其余各列按表头精确匹配，改名视为删列和新增列。空单元格与缺列不同。原始行号从 1 开始，含表头。"></p>
       <p data-i="Export includes every filtered row across all pages. IDs keep their zeros in the CSV. Import as text in spreadsheets. A leading apostrophe protects text that could run as a formula. No files or settings are sent to a server.|导出包含筛选后的所有页。CSV 文件保留编号前导零，请在表格软件中按文本导入。可能被当作公式的文本会加单引号。文件和设置不会发送至服务器。"></p>
     </details>
-    <a href="https://github.com/Lz020316/order-check#paid-customization" target="_blank" rel="noopener" data-i="Request a custom format ↗|咨询格式定制 ↗"></a>
+    <a id="offline" hidden href="https://github.com/Lz020316/order-check/releases/download/csv-v1.1.0/csv-key-diff.zip" data-i="Download offline tool + sample CSVs|下载离线工具和 CSV 样表"></a>
+    <a id="custom" href="https://github.com/Lz020316/order-check#custom-csv-checks" target="_blank" rel="noopener" data-i="Request a custom CSV check ↗|咨询 CSV 核对定制 ↗"></a>
   </div>
 </main>
 <noscript>JavaScript is required to compare files in this browser.</noscript>
@@ -943,6 +944,7 @@ $('#preset').onchange = () => {
 };
 $('#en').onclick = () => language(false);
 $('#zh').onclick = () => language(true);
+$('#offline').hidden = location.protocol === 'file:';
 if (location.hash==='#stock') mode = 'stock';
 if (location.hash==='#parcels') mode = 'parcels';
 if (location.hash==='#medusa') mode = 'medusa';

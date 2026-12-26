@@ -14,7 +14,9 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 **[Medusa inventory · seven cups or fourteen?](https://lz020316.github.io/order-check/csv-diff.html#medusa)** Linking a second variant repeats the same seven cups on [two export rows](https://github.com/medusajs/medusa/blob/v2.25.5/integration-tests/http/__tests__/inventory/admin/inventory-export.spec.ts#L362-L384). Choose **Only variant links changed** to isolate the cup. The box count really fell from 12 to 10. Match on `Item Id` and compare only the linked `Variant Id` values and each `Location [name] Stocked Quantity`. Quantities are compared as trimmed text. Conflicting balances flag both source lines and block export.
 
-**[Download the offline tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest)
+**[Download CSV Key Diff and four sample CSVs](https://github.com/Lz020316/order-check/releases/download/csv-v1.1.0/csv-key-diff.zip)** · Open `START.txt` for two offline exercises. Check the Medusa example, then match stock across two warehouses. Two linked variants share 50 cups. The West warehouse shows two fewer boxes. Try changing a single 50 to 51 to see which rows disagree.
+
+**[Download the six Order Check tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest)
 
 For private records, extract all six files to one folder and open `index.html` offline. From the top of the order comparison, open the carton worksheet, tracking number check, parcel pickup list, CNC bar stock calculator or Japanese parts checker. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
 
@@ -110,6 +112,8 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 ## 中文说明
 
 [Medusa 库存里，杯子是 7 只还是 14 只？](https://lz020316.github.io/order-check/csv-diff.html#medusa) 多关联一个商品规格，导出表里就多了一行相同的 7 只。切换中文，筛选“仅规格关联变化”即可单独看到杯子。箱子库存则确实从 12 个降至 10 个。工具按 `Item Id` 匹配，只核对关联的 `Variant Id` 和各仓的 `Location [name] Stocked Quantity`。数量去除首尾空格后按文本比对。同一库存项在同一仓库的记录冲突时，会提示原始行号并暂停导出。
+
+[下载 CSV 比对工具和四张样表](https://github.com/Lz020316/order-check/releases/download/csv-v1.1.0/csv-key-diff.zip)，解压后看 `START.txt`。先试 Medusa 样表，再按两列匹配仓库库存。两个规格共用 50 只杯子，西仓的箱子少了两个。把其中一个 50 改成 51，就能看到哪两行冲突。
 
 [12 只杯子装对箱了吗？](https://lz020316.github.io/order-check/csv-diff.html#parcels) 订单 001 的 A 箱应装 7 只，B 箱应装 5 只，实际两箱装反了。切换中文，筛选“总数相同，分装不同”即可单独导出这笔订单。两表只保留订单号、商品编码、包裹号和数量，包裹编号须一致。同一订单、商品和包裹只填一行正整数数量。调换行序不影响结果，重复记录会提示两处原始行号。
 
