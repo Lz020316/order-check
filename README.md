@@ -50,6 +50,16 @@ Compare the original and revised ticket against the same opening balances, oldes
 
 Edit either quantity, the lengths in millimetres or the price in USD. The sheet recalculates how many whole bars to buy and shows the last bar for each order size. Use **Print sheet** for a paper copy. Each order starts with new bars and uses one saw cut per blank. Offcut credit, setup, machining and tax are excluded. Open `bar-stock.html` for the same calculation offline.
 
+### Blanks in stock
+
+**Can one blank save a $96 purchase?** In the [example](https://lz020316.github.io/order-check/bar-stock.html), you need 25 blanks. If one matching blank is already on the shelf and available for this job, read A for the 24 still to cut. You buy two bars for $192. With none on hand, read B for all 25 and buy three bars for $288. The $96 difference is new spending only. The blank on the shelf still has a cost.
+
+Need your quote sheet to show both the full order and the bars to buy after using stock? [Ask about a paid customization](https://github.com/Lz020316/order-check/issues/new?title=Bar%20stock%20quote%20sheet&body=Public%20request.%20Use%20made-up%20numbers%20only.%20No%20files%2C%20real%20orders%20or%20contact%20details.%0A%0ABlanks%20ordered%20and%20matching%20blanks%20in%20stock%0A%0AWhat%20should%20the%20quote%20sheet%20show%3F%0A%0ABudget%20range%20(optional)) with one fictional example. We can agree on the calculation and price in writing before work starts.
+
+**要交 25 件，库里已有 1 件同规格毛坯可用？** 看示例 A，另切 24 件，买两根花 192 美元。没有库存就看 B，切 25 件，买三根花 288 美元。少花的 96 美元只算本次采购差额，库存毛坯本身也有成本。想让报价表同时列出订单总量和扣除库存后要买的根数，可[用一组虚构数字咨询付费定制](https://github.com/Lz020316/order-check/issues/new?title=%E6%A3%92%E6%96%99%E6%8A%A5%E4%BB%B7%E8%A1%A8%E5%AE%9A%E5%88%B6&body=%E8%BF%99%E9%87%8C%E7%9A%84%E5%86%85%E5%AE%B9%E4%BC%9A%E5%85%AC%E5%BC%80%E3%80%82%E5%8F%AA%E7%94%A8%E8%99%9A%E6%9E%84%E6%95%B0%E6%8D%AE%EF%BC%8C%E8%AF%B7%E5%8B%BF%E4%B8%8A%E4%BC%A0%E6%96%87%E4%BB%B6%E3%80%81%E7%9C%9F%E5%AE%9E%E8%AE%A2%E5%8D%95%E6%88%96%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E3%80%82%0A%0A%E8%AE%A2%E8%B4%AD%E4%BB%B6%E6%95%B0%E5%92%8C%E5%8F%AF%E7%94%A8%E5%BA%93%E5%AD%98%E4%BB%B6%E6%95%B0%0A%0A%E5%B8%8C%E6%9C%9B%E6%8A%A5%E4%BB%B7%E8%A1%A8%E6%98%BE%E7%A4%BA%E4%BB%80%E4%B9%88%E7%BB%93%E6%9E%9C%EF%BC%9F%0A%0A%E9%A2%84%E7%AE%97%E8%8C%83%E5%9B%B4%EF%BC%88%E9%80%89%E5%A1%AB%EF%BC%89)，开工前书面确认算法和费用。
+
+GitHub requires sign-in. Requests are public. Leave out files, real orders and contact details. 需登录 GitHub，留言公开。请勿上传文件、真实订单或联系方式。
+
 ## Both totals are 40. What went wrong?
 
 Select **Try an example** or open the [orders](orders.csv) and [shipments](shipments.csv) files. In this fictional shipment, four lines need a second look.

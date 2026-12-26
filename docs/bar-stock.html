@@ -185,6 +185,7 @@ input[aria-invalid=true]{border-color:#a23517;background:#fff4ef}
 @media print{
   body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   header,.actions,.notes a{display:none}
+  .notes p:has(a){display:none}
   .shell{width:100%}.sources{display:block}.intro{margin:0 0 12px}
   .source{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;margin-bottom:12px}
   .source h2{display:none}
@@ -245,7 +246,7 @@ input[aria-invalid=true]{border-color:#a23517;background:#fff4ef}
   <div class="notes">
     <p data-i="Each blank uses one saw cut. End loss covers the total trim and unusable length on each bar. The diagram shows the last bar only.|每件毛坯计一次锯缝。每根预留含两端修整和不能使用的长度。图示仅为最后一根。"></p>
     <p data-i="Material only. Each order starts with fresh bars. No credit for offcuts. The per-blank amount is rounded to cents. Excludes machining, setup and tax.|只算材料采购。两种方案各自从整根新料开始，不抵扣余料。单件分摊四舍五入到美分，不含加工、调机和税费。"></p>
-    <p><a href="https://github.com/Lz020316/order-check#feedback" target="_blank" rel="noreferrer" data-i="Share feedback using fictional numbers ↗|用虚构数字反馈问题 ↗"></a></p>
+    <p><a href="https://github.com/Lz020316/order-check#blanks-in-stock" target="_blank" rel="noreferrer" data-i="Blanks in stock? ↗|已有库存毛坯，怎么算？↗"></a> · <a href="https://github.com/Lz020316/order-check#feedback" target="_blank" rel="noreferrer" data-i="Give feedback ↗|反馈问题 ↗"></a></p>
   </div>
 </main>
 <script>'use strict';
