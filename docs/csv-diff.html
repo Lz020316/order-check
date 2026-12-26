@@ -228,7 +228,13 @@ details{margin:0}
   </section>
   <div class="mode">
     <label for="preset" data-i="Compare by|比对方式"></label>
-    <select id="preset"><option value="key" data-i="Custom keys|自选关键列"></option><option value="orders" data-i="Order + SKU|订单号和商品编码"></option><option value="parcels" data-i="Order + SKU + Parcel|按包裹核对"></option><option value="stock" data-i="Stock by colour|按颜色核对库存"></option></select>
+    <select id="preset">
+      <option value="key" data-i="Custom keys|自选关键列"></option>
+      <option value="orders" data-i="Order + SKU|订单号和商品编码"></option>
+      <option value="parcels" data-i="Order + SKU + Parcel|按包裹核对"></option>
+      <option value="stock" data-i="Stock by colour|按颜色核对库存"></option>
+      <option value="medusa" data-i="Medusa inventory|Medusa 库存"></option>
+    </select>
     <span id="description"></span>
   </div>
   <div id="sources" class="sources"></div>
@@ -478,6 +484,39 @@ const KeyDiff = (() => {
     return {header,rows};
   }
 
+  // Medusa exports one row per linked variant. The location balances belong to the item.
+  function medusa(text) {
+    const data = table(text);
+    if (!data) return null;
+    const item = data.header.indexOf('Item Id'), variant = data.header.indexOf('Variant Id');
+    const locations = data.header.filter(h => /^Location \[.+\] Stocked Quantity$/.test(h));
+    if (item < 0 || variant < 0 || !locations.length) throw new Error('medusaHeaders');
+    if (!data.rows.length) throw new Error('empty');
+    const columns = locations.map(h => data.header.indexOf(h));
+    const items = new Map();
+    for (const {fields,line} of data.rows) {
+      const id = fields[item], link = fields[variant];
+      if (!id || /[\r\n\t]/.test(id+link)) throw Object.assign(new Error('medusaKey'),{row:line});
+      const stock = columns.map(i => fields[i]);
+      if (stock.some(v => v && !/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(v)))
+        throw Object.assign(new Error('medusaQty'),{row:line});
+      if (!items.has(id)) items.set(id,{stock,links:new Map()});
+      const prev = items.get(id);
+      const first = prev.links.values().next().value;
+      if (stock.some((v,i) => v!==prev.stock[i]))
+        throw Object.assign(new Error('medusaConflict'),{row:line,first});
+      if (prev.links.size && (!link || prev.links.has('') || prev.links.has(link)))
+        throw Object.assign(new Error('medusaVariant'),{row:line,first:prev.links.get(link) ?? first});
+      prev.links.set(link,line);
+    }
+    const rows = Array.from(items, ([id,{stock,links}]) => {
+      const variants = [...links.keys()].sort().join('\n');
+      if (variants.length>8192) throw Object.assign(new Error('tooLong'),{row:links.values().next().value});
+      return {fields:[id,variants,...stock], line:[...links.values()].join(', ')};
+    });
+    return {header:['Item Id','Linked variants',...locations],rows};
+  }
+
   function index(data, columns, side) {
     const map = new Map();
     for (const row of data.rows) {
@@ -541,7 +580,7 @@ const KeyDiff = (() => {
     }
     return chunks.join('');
   }
-  return {table,stock:text=>grouped(text,false),parcels:text=>grouped(text,true),compare,exportCSV};
+  return {table,stock:text=>grouped(text,false),parcels:text=>grouped(text,true),medusa,compare,exportCSV};
 })();
 if (typeof module !== 'undefined') module.exports=KeyDiff;
 
@@ -551,7 +590,9 @@ let zh = false, mode = 'key', example = false, pairs = [], report = null, filter
 const t = value => value.split('|')[Number(zh)];
 const pageSize = 25;
 const labels = {all:'All rows|所有记录', changed:'Changed|变更', added:'Added|新增', removed:'Removed|移除', same:'Unchanged|未变'};
+const locationHeader = 'Item Id,Variant Id,Location [East] Stocked Quantity\n';
 const samples = {
+  medusa:[locationHeader+'i_cup,v_blue,7\ni_box,,12', locationHeader+'i_cup,v_red,7\ni_box,,10\ni_cup,v_blue,7'],
   key:['id,locale,label\n001,en,Save\n002,fr,Retour\n003,es,Editar', 'locale,id,label\nfr,002,Retour\nen,001,Save draft\nde,004,Öffnen'],
   orders:['Order,SKU,Ordered\n#1052,CUP,1\n#1057,CUP,2', 'Order,SKU,Shipped\n#1057,CUP,1\n#1057,CUP,1\n#1052,CUP,2'],
   parcels:['Order,SKU,Parcel,Qty\n001,CUP,A,7\n001,CUP,B,5\n002,CUP,A,4\n002,CUP,B,2\n003,BAG,A,3',
@@ -561,8 +602,13 @@ const samples = {
 };
 const stockNames = {Code:'商品编码','Suggested colour':'建议颜色','Total units':'总库存','Stock by colour':'分色库存'};
 const parcelNames = {Order:'订单号',SKU:'商品编码','Total units':'总数量','Units by parcel':'每包件数'};
-const grouped = () => mode==='stock' || mode==='parcels';
+const grouped = () => mode==='stock' || mode==='parcels' || mode==='medusa';
 const errors = {
+  medusaHeaders:'Use Item Id, Variant Id and at least one Location [name] Stocked Quantity column.|请保留 Item Id、Variant Id 和至少一列 Location [仓名] Stocked Quantity。',
+  medusaKey:'Fill in Item Id. Keep both IDs on one line without tabs.|请填写 Item Id。两个编号均不能含制表符或换行。',
+  medusaQty:'Use a number for stocked quantity. Leave missing levels blank.|库存数请填写数字，没有库存记录时留空。',
+  medusaConflict:'The same item has conflicting stock at a location. Check both lines.|同一库存项在同一仓库的数量不一致，请核对两行。',
+  medusaVariant:'An item repeats with a missing or duplicate Variant Id. Check both lines.|同一库存项出现多行，规格编号为空或重复，请核对两行。',
   tooBig:'File exceeds 5 MB.|文件超过 5 MB。', tooWide:'Limit each file to 150 columns.|每份文件最多 150 列。',
   tooLong:'A field exceeds 8,192 characters.|单元格超过 8,192 字符。', tooMany:'Limit each file to 25,000 rows.|数据行不能超过 25,000 行。',
   invalidFile:'Use one UTF-8 CSV or TSV file.|请选择一个 UTF-8 CSV 或 TSV 文件。',
@@ -666,7 +712,8 @@ function parse(item,i) {
       return;
     }
     const n = d.rows.length, width = d.header.length;
-    const count = mode==='stock' ? n+t(n===1 ? ' product| 个商品' : ' products| 个商品')
+    const count = mode==='medusa' ? n+t(n===1 ? ' inventory item| 个库存项' : ' inventory items| 个库存项')
+      : mode==='stock' ? n+t(n===1 ? ' product| 个商品' : ' products| 个商品')
       : mode!=='key' ? n+t(n===1 ? ' order/SKU pair| 个订单商品组合' : ' order/SKU pairs| 个订单商品组合')
       : n+t(n===1 ? ' row · | 行 · ' : ' rows · | 行 · ')+width+t(width===1 ? ' column| 列' : ' columns| 列');
     item.status.textContent = (item.name ? item.name+' · ' : '')+count;
@@ -678,7 +725,8 @@ function parse(item,i) {
 function renderPairs() {
   const ready = sides.every(item => item.data);
   $('#keytitle').textContent = mode==='key' ? t('Key columns|关键列') : $('#preset').selectedOptions[0].text;
-  $('#keynote').textContent = mode==='stock' ? t('List colours in display order. The highest stock wins, with the first colour breaking ties. No colour is suggested when sold out.|按店铺展示顺序列出颜色。建议选择库存最多的颜色，并列时取排在最前的颜色。全部售罄时不推荐颜色。')
+  $('#keynote').textContent = mode==='medusa' ? t('Match Item Id across exports. Compare Variant Id links and Location [name] Stocked Quantity only. Repeated balances count once. Blank differs from zero.|按 Item Id 匹配。只比较 Variant Id 关联和各仓 Location [仓名] Stocked Quantity。同一库存项的重复数量只计一次。空白与零分开处理。')
+    : mode==='stock' ? t('List colours in display order. The highest stock wins, with the first colour breaking ties. No colour is suggested when sold out.|按店铺展示顺序列出颜色。建议选择库存最多的颜色，并列时取排在最前的颜色。全部售罄时不推荐颜色。')
     : mode==='parcels' ? t('Use the same parcel IDs in both files. Enter one positive quantity per order, SKU and parcel. Row order does not matter.|两表请用相同的包裹编号规则。每个订单下，同一商品在同一包裹只填一行正整数数量，行序不限。')
     : mode==='orders' ? t('Use Order, SKU and Qty headers. Split quantities are added before comparison.|表头可用订单号、商品编码、数量。分批发货先合计再比较。')
     : ready ? t('Keys identify a row. Other columns match by exact header.|关键列组合须唯一，其余列按表头名称精确比较。')
@@ -728,7 +776,7 @@ function refresh() {
     const names = JSON.stringify(sides.map(item => item.data.header));
     if (!pairs.length || names !== columns) {
       columns = names;
-      pairs = mode==='key' ? [] : mode==='stock' ? [[0,0]] : [[0,0],[1,1]];
+      pairs = mode==='key' ? [] : (mode==='stock' || mode==='medusa') ? [[0,0]] : [[0,0],[1,1]];
       if (mode==='key') pairs.push(nextPair());
     }
   }
@@ -757,21 +805,25 @@ function compare() {
     counts.append(item);
   }
   if (grouped()) {
-    const swaps = report ? report.rows.filter(sameTotalChange).length : 0;
-    const label = mode==='parcels' ? t('Same total, different parcels|总数相同，分装不同') : t('Same total, new colour|总数相同，建议色改变');
+    const swaps = report ? report.rows.filter(matchesPresetFilter).length : 0;
+    const label = mode==='medusa' ? t('Only variant links changed|仅规格关联变化')
+      : mode==='parcels' ? t('Same total, different parcels|总数相同，分装不同') : t('Same total, new colour|总数相同，建议色改变');
     $('#filter option[value=swap]').textContent = label+' ('+swaps+')';
     $('#stockSummary').textContent = report ? label+' · '+swaps : '';
   } else $('#stockSummary').textContent = '';
   filter();
 }
 
-function sameTotalChange({before,after}) {
+function matchesPresetFilter({before,after}) {
+  if (!before || !after) return false;
+  if (mode==='medusa') return before.fields[1]!==after.fields[1] &&
+    report.columns.every(c => c.l===1 || before.fields[c.l]===after.fields[c.r]);
   const column = mode==='parcels' ? 3 : 1;
-  return before && after && before.fields[column]!==after.fields[column] && before.fields[2]===after.fields[2];
+  return before.fields[column]!==after.fields[column] && before.fields[2]===after.fields[2];
 }
 function filter() {
   const name = $('#filter').value, query = $('#query').value.trim().toLowerCase();
-  filtered = report ? report.rows.filter(row => (name==='all' || name===row.status || (name==='swap' && sameTotalChange(row))) &&
+  filtered = report ? report.rows.filter(row => (name==='all' || name===row.status || (name==='swap' && matchesPresetFilter(row))) &&
     (!query || report.values(row).some(value=>value.toLowerCase().includes(query)))) : [];
   page = 0;
   draw();
@@ -779,7 +831,13 @@ function filter() {
 function field(cell,name,value) {
   const div = element('div',undefined,'field');
   if (mode==='stock' && name==='Suggested colour' && !value) value = t('Sold out|售罄');
-  div.append(element('b',grouped() && zh ? (mode==='stock' ? stockNames : parcelNames)[name] : name));
+  if (mode==='medusa' && name==='Linked variants' && value==='') value=t('No variant linked|未关联规格');
+  let title = name;
+  if (zh && mode==='medusa') {
+    title = name==='Item Id' ? '库存项编号' : name==='Linked variants' ? '关联规格' :
+      name.replace(/^Location \[(.+)\] Stocked Quantity$/, '$1 · 库存数');
+  } else if (zh && grouped()) title = (mode==='stock' ? stockNames : parcelNames)[name];
+  div.append(element('b',title));
   if (value === undefined || value === '') div.append(element('span',value === undefined ?
     t('No column|缺少此列') : t('Empty cell|空单元格'),'no-value'));
   else div.append(element('code',value));
@@ -860,7 +918,8 @@ function language(chinese) {
     item.area.placeholder = t('Paste a table including its header row|粘贴表格，包含首行表头');
     item.node.querySelector('button').setAttribute('aria-label',t('Open file · |选择文件 · ')+t(names[i]));
   });
-  $('#description').textContent = mode==='stock' ? t('Use just Code, Colour and Qty. One row per colour per product.|仅用商品编码、颜色、数量三列。每件商品每种颜色一行。') :
+  $('#description').textContent = mode==='medusa' ? t('Compare two inventory exports without adding shared stock twice.|比较两份库存导出，避免重复累加多规格共用的库存。') :
+    mode==='stock' ? t('Use just Code, Colour and Qty. One row per colour per product.|仅用商品编码、颜色、数量三列。每件商品每种颜色一行。') :
     mode==='parcels' ? t('Check the split across parcels. Use only Order, SKU, Parcel and Qty.|逐包核对分装数量。只需订单号、商品编码、包裹号、数量四列。') :
     mode==='orders' ? t('Compare total quantities per order and SKU.|按订单和商品编码比较总数量。') :
     t('Show added, removed and edited rows.|找出新增、移除及变更的记录。');
@@ -886,6 +945,7 @@ $('#en').onclick = () => language(false);
 $('#zh').onclick = () => language(true);
 if (location.hash==='#stock') mode = 'stock';
 if (location.hash==='#parcels') mode = 'parcels';
+if (location.hash==='#medusa') mode = 'medusa';
 $('#preset').value = mode;
 language(false);
 if (grouped() && sides.every(item => !item.area.value)) fill(true);
