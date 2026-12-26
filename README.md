@@ -2,7 +2,7 @@
 
 Compare orders with shipments by order number and SKU. See which items were short, which were over, and which appear in only one file.
 
-**[Try the 40-item example](https://lz020316.github.io/order-check/#sample)** · [Start with empty tables](https://lz020316.github.io/order-check/) · [Check for repeated shipment lines](#paid-customization) · [中文说明](#中文说明)
+**[Try the 40-item example](https://lz020316.github.io/order-check/#sample)** · [Start with empty tables](https://lz020316.github.io/order-check/) · [Custom CSV checks](#custom-csv-checks) · [Repeated shipment lines](#paid-customization) · [中文说明](#中文说明)
 
 Both files total 40 items. Select **To review** to see the four discrepancies. The comparison runs in your browser without uploading your files.
 
@@ -73,6 +73,16 @@ Every order and shipment row counts, even an identical row. Remove duplicated ex
 
 The **Carton worksheet** prepares a freight inquiry in English and Chinese. **部品照合** checks a Japanese parts list for inconsistent names under one part number.
 
+## Custom CSV checks
+
+A shipment can balance even when the wrong goods go out. Here are two examples from our open-source work.
+
+**Eight units shipped, one short and one extra.** In [our test order A-27](https://lz020316.github.io/order-check/#sku), the warehouse sent four of each product. The order called for five of `001` and three of `1`. Treat both codes as numbers and the shortage disappears. LION OS merged [our test cases](https://github.com/xiaoruo008/LION-OS/pull/11) and [our fix](https://github.com/xiaoruo008/LION-OS/pull/12) to keep seller codes as text when confirming product details.
+
+**Two spare copies, one in the total.** Two print designs shared the label `Front`. Each had one spare, but the summary counted only the second. We [reported the exact command](https://github.com/Rishabh55122/pkgprint/discussions/1#discussioncomment-20772223). The maintainer [released a fix in pkgprint 0.4.2](https://github.com/Rishabh55122/pkgprint/releases/tag/v0.4.2) that asks for distinct labels.
+
+**Which rows do you still check by hand?** [Request a custom check](https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%7C%20Custom%20CSV%20check&body=This%20is%20a%20public%20enquiry.%20Use%20invented%20values%20only.%20Leave%20out%20files%2C%20private%20links%2C%20customer%20details%20and%20contact%20information.%0A%0AWhich%20step%20do%20you%20still%20check%20by%20hand%3F%0A%0ATwo%20fictional%20rows%20that%20show%20the%20problem%0A%0AWhat%20should%20pass%20or%20be%20flagged%3F%0A%0ATarget%20date%20or%20approved%20budget%2C%20if%20known%20%28optional%29) with two invented rows and the result you expect. We can discuss scope and pricing in writing. GitHub issues are public. Keep real files and contact details private.
+
 ## Paid customization
 
 **Did you ship five mugs twice, or export the same line twice?** Order Check adds both rows either way. For a free check, paste the combined shipment table on both sides of [CSV Key Diff](https://lz020316.github.io/order-check/csv-diff.html). Under **Custom keys**, match order number, SKU and shipment line ID. The tool stops at the first repeated key and shows both line numbers. Use a stable line ID, not a tracking number shared by several items.
@@ -116,6 +126,10 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 **外仓只回传发货单号时**，勾选“用对照表将仓库发货单号关联到订单号”，再导入发货单号和订单号两列。[试算一张订单分两次发货](https://github.com/Lz020316/order-check/releases/tag/v1.2.0)。使用 Bagisto 时，订单表和对照表应采用相同的订单编号，例如店铺订单号 `increment_id`。
 
 核对自己的订单时，先清空原表，再分别粘贴带表头的 Excel 单元格，或打开 UTF-8 编码的 CSV、TSV。确认订单号、商品编码和数量三列。同一订单的同款商品分批发货会累加，重复导入的记录也会计入。点击“行号”查原表，筛选后导出 CSV。刷新前请先保存结果。
+
+**两次开源协作**　[测试订单 A-27](https://lz020316.github.io/order-check/#sku) 应发五件 `001` 和三件 `1`，实际各发四件。把两个编码当作数字就会漏掉差异。LION OS 已合并我们提交的[测试](https://github.com/xiaoruo008/LION-OS/pull/11)和[修复](https://github.com/xiaoruo008/LION-OS/pull/12)，确认商品资料时将编码保留为文本。另一次，两款印刷品同名，各多印一份，汇总却只有一份。我们[提交了复现命令](https://github.com/Rishabh55122/pkgprint/discussions/1#discussioncomment-20772223)，维护者在 [pkgprint 0.4.2](https://github.com/Rishabh55122/pkgprint/releases/tag/v0.4.2) 加入重名检查。
+
+**你还在手工核对哪些行？** [用两行虚构数据说明核对规则](https://github.com/Lz020316/order-check/issues/new?title=%E8%AE%A2%E5%8D%95%E6%A0%B8%E5%AF%B9%20%7C%20CSV%20%E8%A7%84%E5%88%99%E5%AE%9A%E5%88%B6&body=%E5%86%85%E5%AE%B9%E5%B0%86%E5%85%AC%E5%BC%80%E3%80%82%E8%AF%B7%E5%8F%AA%E5%86%99%E8%99%9A%E6%9E%84%E7%A4%BA%E4%BE%8B%EF%BC%8C%E4%B8%8D%E8%A6%81%E4%B8%8A%E4%BC%A0%E6%96%87%E4%BB%B6%E6%88%96%E5%A1%AB%E5%86%99%E5%86%85%E9%83%A8%E9%93%BE%E6%8E%A5%E3%80%81%E5%AE%A2%E6%88%B7%E8%B5%84%E6%96%99%E5%92%8C%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E3%80%82%0A%0A%E5%93%AA%E4%B8%80%E6%AD%A5%E8%BF%98%E8%A6%81%E4%BA%BA%E5%B7%A5%E6%A0%B8%E5%AF%B9%EF%BC%9F%0A%0A%E8%83%BD%E8%AF%B4%E6%98%8E%E9%97%AE%E9%A2%98%E7%9A%84%E4%B8%A4%E8%A1%8C%E8%99%9A%E6%9E%84%E6%95%B0%E6%8D%AE%0A%0A%E5%93%AA%E4%BA%9B%E8%AE%B0%E5%BD%95%E5%BA%94%E8%AF%A5%E9%80%9A%E8%BF%87%EF%BC%8C%E5%93%AA%E4%BA%9B%E9%9C%80%E8%A6%81%E6%A0%87%E5%87%BA%EF%BC%9F%0A%0A%E6%9C%9F%E6%9C%9B%E6%97%A5%E6%9C%9F%E6%88%96%E5%B7%B2%E6%89%B9%E9%A2%84%E7%AE%97%EF%BC%88%E9%80%89%E5%A1%AB%EF%BC%89)，写出希望看到的结果，就能用文字沟通定制范围和费用。内容公开，请勿提交真实文件或联系方式。
 
 **五只杯子发了两次，还是同一行导出了两次？** 订单核对工具都会合计为十只。可先把合并后的发货表粘贴到 [CSV 关键列比对](https://lz020316.github.io/order-check/csv-diff.html) 两侧，选择「自选关键列」，按订单号、商品编码和发货明细编号匹配。遇到第一组重复记录，工具会停下并提示两处行号。明细编号要能稳定标识同一次发货中的每一行，不能用多件商品共用的运单号代替。
 
