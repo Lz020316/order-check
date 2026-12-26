@@ -22,7 +22,7 @@ For private records, extract all six files to one folder and open `index.html` o
 
 **Two orders in one parcel?** [Watch the 45-second walkthrough](https://lz020316.github.io/order-check/walkthrough.html) or [try the same shipment](https://lz020316.github.io/order-check/#combined). The log shows two cups for #1052 and one for #1057. Once the packer confirms the quantities were recorded against the wrong orders, correct them in Shipments. Both totals stay at three while **To review** falls from two to zero. A shared parcel ID alone cannot tell you how to split the contents.
 
-**Is `001` the same SKU as `1`?** [Check order A-27](https://lz020316.github.io/order-check/#sku). Eight ordered, eight shipped. Two rows list two units of `001` each. That makes four against an order for five. SKU `1` has one extra. Select **Lines** to see why both rows count. Keep the SKU column as text when importing a CSV into a spreadsheet.
+**Is `001` the same SKU as `1`?** [Check order A-27](https://lz020316.github.io/order-check/#sku) or [watch the 24-second clip](https://lz020316.github.io/order-check/eight.mp4). Eight ordered, eight shipped. Two rows list two units of `001` each. That makes four against an order for five. SKU `1` has one extra. Select **Lines** to see why both rows count. Keep the SKU column as text when importing a CSV into a spreadsheet.
 
 **Four orders in, four orders out.** [Find the two substitutions](https://lz020316.github.io/order-check/#swapped). Both lists have four distinct IDs ranging from 100 to 110. Even the ID sums are equal. Filter by **To review** to see which two orders lack shipment records and which two shipments lack orders. All examples use fictional data.
 
@@ -103,7 +103,7 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 [看 45 秒中文字幕实操](https://lz020316.github.io/order-check/walkthrough.html#zh)或[打开两单合箱示例](https://lz020316.github.io/order-check/#combined)。合计 3 只杯子，发货表把两单数量记反了。经打包员确认后，把 #1052 改为 1、#1057 改为 2，待核对项就从 2 条变成 0 条。合箱时保留每行的原订单号和实装数量，仅凭包裹号无法拆出各单件数。
 
-[`001` 和 `1` 是同一件商品吗？](https://lz020316.github.io/order-check/#sku) 虚构订单 A-27 订购和发货都是 8 件。编码 `001` 分两次各发 2 件，少发 1 件，编码 `1` 多发 1 件。点「行号」能找到两次发货的原始记录。把 CSV 导入电子表格时，商品编码列要选文本格式，保留开头的零。
+[`001` 和 `1` 是同一件商品吗？](https://lz020316.github.io/order-check/#sku) [看 24 秒英文字幕演示](https://lz020316.github.io/order-check/eight.mp4)。虚构订单 A-27 订购和发货都是 8 件。编码 `001` 分两次各发 2 件，少发 1 件，编码 `1` 多发 1 件。点「行号」能找到两次发货的原始记录。把 CSV 导入电子表格时，商品编码列要选文本格式，保留开头的零。
 
 [四单进、四单出](https://lz020316.github.io/order-check/#swapped)里订单号的去重数、最大值、最小值和总和都相同。筛选「待核对」，能看到两个缺发货记录的订单和两个找不到订单的发货记录。两组示例均为虚构数据。
 
