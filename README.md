@@ -2,7 +2,7 @@
 
 Compare orders with shipments by order number and SKU. See which items were short, which were over, and which appear in only one file.
 
-**[Try the 40-item example](https://lz020316.github.io/order-check/#sample)** · [Start with empty tables](https://lz020316.github.io/order-check/) · [中文说明](#中文说明)
+**[Try the 40-item example](https://lz020316.github.io/order-check/#sample)** · [Start with empty tables](https://lz020316.github.io/order-check/) · [Check for repeated shipment lines](#paid-customization) · [中文说明](#中文说明)
 
 Both files total 40 items. Select **To review** to see the four discrepancies. The comparison runs in your browser without uploading your files.
 
@@ -12,7 +12,7 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 **[Check a colour swap](https://lz020316.github.io/order-check/csv-diff.html#stock)**. Product 001 still has 20 units, but its most stocked colour changed from Plum to Teal. Choose **Same total, new colour** to isolate cases like this. For your own files, use just `Code`, `Colour` and `Qty`. Include size and style in the code. List colours in display order to break ties. Sold-out products get no suggestion. This is a read-only comparison. It does not change your shop.
 
-**[Download the offline tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest) · [Paid customization](#paid-customization)
+**[Download the offline tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest)
 
 For private records, extract all six files to one folder and open `index.html` offline. From the top of the order comparison, open the carton worksheet, tracking number check, parcel pickup list, CNC bar stock calculator or Japanese parts checker. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
 
@@ -75,9 +75,11 @@ The **Carton worksheet** prepares a freight inquiry in English and Chinese. **�
 
 ## Paid customization
 
-Do you combine overlapping shipment exports? Order Check counts every row. A custom rule could flag two rows with the same shipment line ID for review, while keeping two separate deliveries of five units each.
+**Did you ship five mugs twice, or export the same line twice?** Order Check adds both rows either way. For a free check, paste the combined shipment table on both sides of [CSV Key Diff](https://lz020316.github.io/order-check/csv-diff.html). Under **Custom keys**, match order number, SKU and shipment line ID. The tool stops at the first repeated key and shows both line numbers. Use a stable line ID, not a tracking number shared by several items.
 
-[Ask about a paid change](https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%7C%20Paid%20customization&body=This%20request%20will%20be%20public.%20Use%20made-up%20examples%20only.%20Leave%20out%20real%20files%20and%20contact%20details.%0A%0AWhich%20step%20takes%20the%20most%20time%3F%0A%0AExample%20input%20%28fictional%20rows%29%3A%0A%0AExpected%20result%3A). Include a few made-up rows and the result you need. The offline tools remain free. You can ask without committing to a purchase.
+**US$49 estimate for one CSV layout.** If you need to review every repeat at once, the proposed offline version would list all suspect rows in one CSV and hold back totals for the affected order and SKU. Two five-unit lines with IDs `L7` and `L8` count as ten. With `L7` on both lines, both go to review. No row gets deleted.
+
+[Ask about this check](https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%7C%20Shipment%20line%20review&body=This%20request%20will%20be%20public.%20Use%20made-up%20examples%20only.%20Leave%20out%20real%20files%20and%20contact%20details.%0A%0AWhich%20step%20takes%20the%20most%20time%3F%0A%0AExample%20input%20%28fictional%20rows%29%3A%0A%0AExpected%20result%3A) with two fictional rows and the result you expect. The estimate includes one retest with agreed examples. Scope and price need written confirmation before work starts. The existing tools stay free.
 
 Need a short video for your own software? [Describe the step you want to show](https://github.com/Lz020316/order-check/issues/new?title=Captioned%20product%20walkthrough&body=Public%20enquiry.%20Please%20omit%20private%20links%2C%20real%20files%2C%20contact%20details%20and%20customer%20data.%0A%0AWhich%20task%20should%20viewers%20be%20able%20to%20finish%3F%0A%0AWho%20is%20watching%3F%0A%0ACaption%20language%20and%20target%20length%0A%0ABudget%20range%20(optional)). Include the audience, language and target length so we can discuss a paid edit in writing.
 
@@ -115,7 +117,9 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 核对自己的订单时，先清空原表，再分别粘贴带表头的 Excel 单元格，或打开 UTF-8 编码的 CSV、TSV。确认订单号、商品编码和数量三列。同一订单的同款商品分批发货会累加，重复导入的记录也会计入。点击“行号”查原表，筛选后导出 CSV。刷新前请先保存结果。
 
-如果两份发货表有重叠，现有工具会把每行都计入合计。可以[咨询付费定制](https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%7C%20%E4%BB%98%E8%B4%B9%E5%AE%9A%E5%88%B6%E5%92%A8%E8%AF%A2&body=%E5%86%85%E5%AE%B9%E5%B0%86%E5%85%AC%E5%BC%80%E3%80%82%E8%AF%B7%E5%8F%AA%E7%94%A8%E8%99%9A%E6%9E%84%E6%95%B0%E6%8D%AE%EF%BC%8C%E4%B8%8D%E4%B8%8A%E4%BC%A0%E7%9C%9F%E5%AE%9E%E6%96%87%E4%BB%B6%EF%BC%8C%E4%B8%8D%E7%95%99%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E3%80%82%0A%0A%E5%93%AA%E4%B8%80%E6%AD%A5%E6%9C%80%E8%B4%B9%E6%97%B6%E9%97%B4%EF%BC%9F%0A%0A%E7%A4%BA%E4%BE%8B%E8%BE%93%E5%85%A5%EF%BC%88%E8%99%9A%E6%9E%84%E5%87%A0%E8%A1%8C%E5%8D%B3%E5%8F%AF%EF%BC%89%0A%0A%E5%B8%8C%E6%9C%9B%E5%BE%97%E5%88%B0%E7%9A%84%E7%BB%93%E6%9E%9C)，例如把发货明细编号相同的两行标出来，保留编号不同的两次发货。离线工具仍免费，咨询不会下单。
+**五只杯子发了两次，还是同一行导出了两次？** 订单核对工具都会合计为十只。可先把合并后的发货表粘贴到 [CSV 关键列比对](https://lz020316.github.io/order-check/csv-diff.html) 两侧，选择「自选关键列」，按订单号、商品编码和发货明细编号匹配。遇到第一组重复记录，工具会停下并提示两处行号。明细编号要能稳定标识同一次发货中的每一行，不能用多件商品共用的运单号代替。
+
+**一种 CSV 格式的定制参考价为 49 美元。** 拟提供离线版本，一次导出全部疑似重复行，相关订单下的该商品暂不合计。两行各五只，编号为 `L7` 和 `L8` 时合计十只，两行都是 `L7` 时一起列为待复核，保留原始记录。包含一次按约定样例复测。[用两行虚构数据询价](https://github.com/Lz020316/order-check/issues/new?title=Order%20Check%20%7C%20%E5%8F%91%E8%B4%A7%E6%98%8E%E7%BB%86%E5%A4%8D%E6%A0%B8%E8%AF%A2%E4%BB%B7&body=%E5%86%85%E5%AE%B9%E5%B0%86%E5%85%AC%E5%BC%80%E3%80%82%E8%AF%B7%E5%8F%AA%E7%94%A8%E8%99%9A%E6%9E%84%E6%95%B0%E6%8D%AE%EF%BC%8C%E4%B8%8D%E4%B8%8A%E4%BC%A0%E7%9C%9F%E5%AE%9E%E6%96%87%E4%BB%B6%EF%BC%8C%E4%B8%8D%E7%95%99%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E3%80%82%0A%0A%E5%93%AA%E4%B8%80%E6%AD%A5%E6%9C%80%E8%B4%B9%E6%97%B6%E9%97%B4%EF%BC%9F%0A%0A%E7%A4%BA%E4%BE%8B%E8%BE%93%E5%85%A5%EF%BC%88%E8%99%9A%E6%9E%84%E5%87%A0%E8%A1%8C%E5%8D%B3%E5%8F%AF%EF%BC%89%0A%0A%E5%B8%8C%E6%9C%9B%E5%BE%97%E5%88%B0%E7%9A%84%E7%BB%93%E6%9E%9C)，请写明预期结果。开工前另行书面确认范围和费用。现有工具继续免费。
 
 需要给自己的软件做带字幕的操作短片？[说明要演示的操作](https://github.com/Lz020316/order-check/issues/new?title=%E8%BD%AF%E4%BB%B6%E6%93%8D%E4%BD%9C%E7%9F%AD%E7%89%87%E5%92%A8%E8%AF%A2&body=%E5%85%AC%E5%BC%80%E5%92%A8%E8%AF%A2%E3%80%82%E8%AF%B7%E4%B8%8D%E8%A6%81%E4%B8%8A%E4%BC%A0%E6%96%87%E4%BB%B6%E3%80%81%E5%86%85%E9%83%A8%E7%BD%91%E5%9D%80%E3%80%81%E8%81%94%E7%B3%BB%E6%96%B9%E5%BC%8F%E6%88%96%E7%9C%9F%E5%AE%9E%E5%AE%A2%E6%88%B7%E8%B5%84%E6%96%99%E3%80%82%0A%0A%E8%A7%82%E4%BC%97%E7%9C%8B%E5%AE%8C%E5%90%8E%E8%A6%81%E5%AD%A6%E4%BC%9A%E4%BB%80%E4%B9%88%EF%BC%9F%0A%0A%E7%9B%AE%E6%A0%87%E8%A7%82%E4%BC%97%0A%0A%E5%AD%97%E5%B9%95%E8%AF%AD%E8%A8%80%E5%92%8C%E7%89%87%E9%95%BF%0A%0A%E9%A2%84%E7%AE%97%E8%8C%83%E5%9B%B4%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89)，可以全程用文字沟通剪辑需求和费用。
 
