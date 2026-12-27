@@ -20,7 +20,9 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 For private records, extract all six files to one folder and open `index.html` offline. From the top of the order comparison, open the carton worksheet, tracking number check, parcel pickup list, CNC bar stock calculator or Japanese parts checker. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
 
-**Checking Amazon seller-fulfilled orders?** Copy just `order-id`, `sku` and `quantity-purchased` from your [Order Report](https://sellercentral.amazon.com/gp/help/external/G201648780?locale=en-US), including the headers. Compare with `order-id`, `sku` and `quantity-shipped` from your shipping log for the same orders. Leave out customer details, cancellations and returns. [Try a split shipment with eight units on each side](https://github.com/Lz020316/order-check/releases/tag/v1.4.0).
+**Checking Amazon seller-fulfilled orders?** [Open a fictional split shipment](https://lz020316.github.io/order-check/#amazon). Eight ordered, eight shipped. SKU 001 is one short and SKU 002 is one over. Click **Lines** on 001 to see both shipments.
+
+Copy just `order-id`, `sku` and `quantity-purchased` from your [Order Report](https://sellercentral.amazon.com/gp/help/external/G201648780?locale=en-US), including the headers. Compare with `order-id`, `sku` and `quantity-shipped` from your shipping log for the same orders. Leave out customer details, cancellations and returns. [See the sample tables](https://github.com/Lz020316/order-check/releases/tag/v1.4.0).
 
 **Using Shopify?** Copy the `Name`, `Lineitem sku` and `Lineitem quantity` columns into Orders. Keep the `#` in order numbers on both sides. [Try a split shipment with fictional data](https://github.com/Lz020316/order-check/releases/tag/v1.1.0).
 
@@ -137,7 +139,9 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 [四单进、四单出](https://lz020316.github.io/order-check/#swapped)里订单号的去重数、最大值、最小值和总和都相同。筛选「待核对」，能看到两个缺发货记录的订单和两个找不到订单的发货记录。两组示例均为虚构数据。
 
-**核对 Amazon 自配送订单时**，从[订单报告](https://sellercentral.amazon.com/gp/help/external/G201648780?locale=en-US)中只复制 `order-id`、`sku`、`quantity-purchased` 三列，保留表头。发货表使用同批订单的 `order-id`、`sku`、`quantity-shipped`。请剔除买家资料、取消订单及退货。[试算两边合计都是 8 件的拆单](https://github.com/Lz020316/order-check/releases/tag/v1.4.0)。
+**核对 Amazon 自配送订单**　[打开虚构拆单示例](https://lz020316.github.io/order-check/#amazon)。订购和发货各 8 件，001 少发 1 件，002 多发 1 件。点 001 的行号可查看两批发货记录。
+
+从[订单报告](https://sellercentral.amazon.com/gp/help/external/G201648780?locale=en-US)中只复制 `order-id`、`sku`、`quantity-purchased` 三列，保留表头。发货表使用同批订单的 `order-id`、`sku`、`quantity-shipped`。请剔除买家资料、取消订单及退货。[查看示例原表](https://github.com/Lz020316/order-check/releases/tag/v1.4.0)。
 
 **使用 Shopify 时**，把 `Name`、`Lineitem sku` 和 `Lineitem quantity` 三列连表头粘贴到订单表。两表订单号的 `#` 等前缀要一致。[试算一张分批发货的订单](https://github.com/Lz020316/order-check/releases/tag/v1.1.0)。
 
