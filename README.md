@@ -14,7 +14,7 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 **[Medusa inventory · seven cups or fourteen?](https://lz020316.github.io/order-check/csv-diff.html#medusa)** Linking a second variant repeats the same seven cups on [two export rows](https://github.com/medusajs/medusa/blob/v2.25.5/integration-tests/http/__tests__/inventory/admin/inventory-export.spec.ts#L362-L384). Choose **Only variant links changed** to isolate the cup. The box count really fell from 12 to 10. Match on `Item Id` and compare only the linked `Variant Id` values and each `Location [name] Stocked Quantity`. Quantities are compared as trimmed text. Conflicting balances flag both source lines and block export.
 
-**[Download CSV Key Diff and four sample CSVs](https://github.com/Lz020316/order-check/releases/download/csv-v1.1.0/csv-key-diff.zip)** · Open `START.txt` for two offline exercises. Check the Medusa example, then match stock across two warehouses. Two linked variants share 50 cups. The West warehouse shows two fewer boxes. Try changing a single 50 to 51 to see which rows disagree.
+**[Download CSV Key Diff and four sample CSVs](https://github.com/Lz020316/order-check/releases/download/v1.4.3/csv-key-diff.zip)** · Open `START.txt` for two offline exercises. Check the Medusa example, then match stock across two warehouses. Two linked variants share 50 cups. The West warehouse shows two fewer boxes. Try changing a single 50 to 51 to see which rows disagree.
 
 **[Download the six Order Check tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest)
 
@@ -28,7 +28,7 @@ Copy just `order-id`, `sku` and `quantity-purchased` from your [Order Report](ht
 
 **Two orders in one parcel?** [Watch the 45-second walkthrough](https://lz020316.github.io/order-check/walkthrough.html) or [try the same shipment](https://lz020316.github.io/order-check/#combined). The log shows two cups for #1052 and one for #1057. Once the packer confirms the quantities were recorded against the wrong orders, correct them in Shipments. Both totals stay at three while **To review** falls from two to zero. A shared parcel ID alone cannot tell you how to split the contents.
 
-**Is `001` the same SKU as `1`?** [Check order A-27](https://lz020316.github.io/order-check/#sku) or [watch the 24-second clip](https://lz020316.github.io/order-check/eight.mp4). Eight ordered, eight shipped. Two rows list two units of `001` each. That makes four against an order for five. SKU `1` has one extra. Select **Lines** to see why both rows count. Keep the SKU column as text when importing a CSV into a spreadsheet.
+**Is `001` the same SKU as `1`?** [Check order A-27](https://lz020316.github.io/order-check/#sku) or [watch the 24-second clip](https://lz020316.github.io/order-check/eight.mp4). Eight ordered, eight shipped. Two rows list two units of `001` each. That makes four against an order for five. SKU `1` has one extra. Select **Lines** to see why both rows count. Keep the SKU column as text when importing a CSV into a spreadsheet. When a file has both `sku` and `seller_sku`, select the column that your warehouse uses.
 
 **Four orders in, four orders out.** [Find the two substitutions](https://lz020316.github.io/order-check/#swapped). Both lists have four distinct IDs ranging from 100 to 110. Even the ID sums are equal. Filter by **To review** to see which two orders lack shipment records and which two shipments lack orders. All examples use fictional data.
 
@@ -117,7 +117,7 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 [Medusa 库存里，杯子是 7 只还是 14 只？](https://lz020316.github.io/order-check/csv-diff.html#medusa) 多关联一个商品规格，导出表里就多了一行相同的 7 只。切换中文，筛选“仅规格关联变化”即可单独看到杯子。箱子库存则确实从 12 个降至 10 个。工具按 `Item Id` 匹配，只核对关联的 `Variant Id` 和各仓的 `Location [name] Stocked Quantity`。数量去除首尾空格后按文本比对。同一库存项在同一仓库的记录冲突时，会提示原始行号并暂停导出。
 
-[下载 CSV 比对工具和四张样表](https://github.com/Lz020316/order-check/releases/download/csv-v1.1.0/csv-key-diff.zip)，解压后看 `START.txt`。先试 Medusa 样表，再按两列匹配仓库库存。两个规格共用 50 只杯子，西仓的箱子少了两个。把其中一个 50 改成 51，就能看到哪两行冲突。
+[下载 CSV 比对工具和四张样表](https://github.com/Lz020316/order-check/releases/download/v1.4.3/csv-key-diff.zip)，解压后看 `START.txt`。先试 Medusa 样表，再按两列匹配仓库库存。两个规格共用 50 只杯子，西仓的箱子少了两个。把其中一个 50 改成 51，就能看到哪两行冲突。
 
 [12 只杯子装对箱了吗？](https://lz020316.github.io/order-check/csv-diff.html#parcels) 订单 001 的 A 箱应装 7 只，B 箱应装 5 只，实际两箱装反了。切换中文，筛选“总数相同，分装不同”即可单独导出这笔订单。两表只保留订单号、商品编码、包裹号和数量，包裹编号须一致。同一订单、商品和包裹只填一行正整数数量。调换行序不影响结果，重复记录会提示两处原始行号。
 
@@ -135,7 +135,7 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 [看 45 秒中文字幕实操](https://lz020316.github.io/order-check/walkthrough.html#zh)或[打开两单合箱示例](https://lz020316.github.io/order-check/#combined)。合计 3 只杯子，发货表把两单数量记反了。经打包员确认后，把 #1052 改为 1、#1057 改为 2，待核对项就从 2 条变成 0 条。合箱时保留每行的原订单号和实装数量，仅凭包裹号无法拆出各单件数。
 
-[`001` 和 `1` 是同一件商品吗？](https://lz020316.github.io/order-check/#sku) [看 24 秒英文字幕演示](https://lz020316.github.io/order-check/eight.mp4)。虚构订单 A-27 订购和发货都是 8 件。编码 `001` 分两次各发 2 件，少发 1 件，编码 `1` 多发 1 件。点「行号」能找到两次发货的原始记录。把 CSV 导入电子表格时，商品编码列要选文本格式，保留开头的零。
+[`001` 和 `1` 是同一件商品吗？](https://lz020316.github.io/order-check/#sku) [看 24 秒英文字幕演示](https://lz020316.github.io/order-check/eight.mp4)。虚构订单 A-27 订购和发货都是 8 件。编码 `001` 分两次各发 2 件，少发 1 件，编码 `1` 多发 1 件。点「行号」能找到两次发货的原始记录。把 CSV 导入电子表格时，商品编码列要选文本格式，保留开头的零。如果文件同时含有 `sku` 和 `seller_sku`，请选择仓库实际使用的编码列。
 
 [四单进、四单出](https://lz020316.github.io/order-check/#swapped)里订单号的去重数、最大值、最小值和总和都相同。筛选「待核对」，能看到两个缺发货记录的订单和两个找不到订单的发货记录。两组示例均为虚构数据。
 
