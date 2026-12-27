@@ -8,6 +8,8 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 **[CSV Key Diff](https://lz020316.github.io/order-check/csv-diff.html)** compares two tables by one or more key columns. For example, match translation files by ID and locale even if the rows move. The report shows edited cells, missing rows and original line numbers. Choose **Order + SKU** to sum split deliveries. [View the standalone source](docs/csv-diff.html).
 
+**[Two $150 totals. Which orders need review?](https://lz020316.github.io/order-check/csv-diff.html#payments)** In this fictional example, order 002 has no payment record and payment 005 has no order. Filter by **Changed** to export the two amounts that differ by $5 in opposite directions. Use one row per order per file, with the same currency and decimal format. Split payments and refunds require separate checks.
+
 **[Were the 12 cups packed in the right boxes?](https://lz020316.github.io/order-check/csv-diff.html#parcels)** Order 001 needs seven in A and five in B. The packing list shows five in A and seven in B. Choose **Same total, different parcels** to isolate this order and export the lines to check. Reordering rows makes no difference. Use just `Order`, `SKU`, `Parcel` and `Qty` with matching parcel IDs and one positive whole quantity per combination. A repeated combination flags both lines for review.
 
 **[Check a colour swap](https://lz020316.github.io/order-check/csv-diff.html#stock)**. Product 001 still has 20 units, but its most stocked colour changed from Plum to Teal. Choose **Same total, new colour** to isolate cases like this. For your own files, use just `Code`, `Colour` and `Qty`. Include size and style in the code. List colours in display order to break ties. Sold-out products get no suggestion. This is a read-only comparison. It does not change your shop.
@@ -118,6 +120,8 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 [Medusa 库存里，杯子是 7 只还是 14 只？](https://lz020316.github.io/order-check/csv-diff.html#medusa) 多关联一个商品规格，导出表里就多了一行相同的 7 只。切换中文，筛选“仅规格关联变化”即可单独看到杯子。箱子库存则确实从 12 个降至 10 个。工具按 `Item Id` 匹配，只核对关联的 `Variant Id` 和各仓的 `Location [name] Stocked Quantity`。数量去除首尾空格后按文本比对。同一库存项在同一仓库的记录冲突时，会提示原始行号并暂停导出。
 
 [下载 CSV 比对工具和四张样表](https://github.com/Lz020316/order-check/releases/download/v1.4.3/csv-key-diff.zip)，解压后看 `START.txt`。先试 Medusa 样表，再按两列匹配仓库库存。两个规格共用 50 只杯子，西仓的箱子少了两个。把其中一个 50 改成 51，就能看到哪两行冲突。
+
+[两张表都是 150 美元，哪几单有问题？](https://lz020316.github.io/order-check/csv-diff.html#payments) 这组虚构订单中，002 缺付款记录，005 只有付款。选择“变更”可导出一笔少 5 美元、一笔多 5 美元的金额差异。每张表每个订单一行，币种和小数格式一致。分笔付款和退款须另行核对。
 
 [12 只杯子装对箱了吗？](https://lz020316.github.io/order-check/csv-diff.html#parcels) 订单 001 的 A 箱应装 7 只，B 箱应装 5 只，实际两箱装反了。切换中文，筛选“总数相同，分装不同”即可单独导出这笔订单。两表只保留订单号、商品编码、包裹号和数量，包裹编号须一致。同一订单、商品和包裹只填一行正整数数量。调换行序不影响结果，重复记录会提示两处原始行号。
 

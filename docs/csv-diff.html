@@ -237,6 +237,7 @@ details{margin:0}
     </select>
     <span id="description"></span>
   </div>
+  <p id="paymentNote" hidden data-i="Example · Orders on the left, payments on the right. Both total $150. Match by Order to spot two wrong amounts, one missing payment and one unmatched payment. Use one row per order in each file, with the same currency and decimal format.|示例 · 左侧订单、右侧付款，合计均为 150 美元。按 Order 核对，可找出两笔金额不符、一笔缺付款记录和一笔无对应订单的付款。每表每单一行，币种和小数格式须一致。"></p>
   <div id="sources" class="sources"></div>
   <template id="panel"><section class="source">
     <div class="row"><h2><span class="number"></span><label></label></h2>
@@ -593,6 +594,8 @@ const pageSize = 25;
 const labels = {all:'All rows|所有记录', changed:'Changed|变更', added:'Added|新增', removed:'Removed|移除', same:'Unchanged|未变'};
 const locationHeader = 'Item Id,Variant Id,Location [East] Stocked Quantity\n';
 const samples = {
+  payments:['Order,USD\n001,45.00\n002,20.00\n003,35.00\n004,50.00',
+            'Order,USD\n004,50.00\n001,40.00\n005,20.00\n003,40.00'],
   medusa:[locationHeader+'i_cup,v_blue,7\ni_box,,12', locationHeader+'i_cup,v_red,7\ni_box,,10\ni_cup,v_blue,7'],
   key:['id,locale,label\n001,en,Save\n002,fr,Retour\n003,es,Editar', 'locale,id,label\nfr,002,Retour\nen,001,Save draft\nde,004,Öffnen'],
   orders:['Order,SKU,Ordered\n#1052,CUP,1\n#1057,CUP,2', 'Order,SKU,Shipped\n#1057,CUP,1\n#1057,CUP,1\n#1052,CUP,2'],
@@ -782,6 +785,7 @@ function refresh() {
     }
   }
   $('#sampleBadge').hidden = !example;
+  $('#paymentNote').hidden = !example || mode!=='key' || location.hash!=='#payments';
   renderPairs();
   compare();
 }
@@ -890,9 +894,10 @@ $('#export').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href),30000);
 };
 function fill(useSample) {
+  const sample = mode==='key' && location.hash==='#payments' ? samples.payments : samples[mode];
   sides.forEach((item,i) => {
     resetSource(item);
-    item.area.value = useSample ? samples[mode][i] : '';
+    item.area.value = useSample ? sample[i] : '';
   });
   pairs = [];
   example = useSample;
@@ -950,7 +955,7 @@ if (location.hash==='#parcels') mode = 'parcels';
 if (location.hash==='#medusa') mode = 'medusa';
 $('#preset').value = mode;
 language(false);
-if (grouped() && sides.every(item => !item.area.value)) fill(true);
+if ((grouped() || location.hash==='#payments') && sides.every(item => !item.area.value)) fill(true);
 
 </script>
 </body>
