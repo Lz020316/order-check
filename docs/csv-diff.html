@@ -188,6 +188,9 @@ tbody td, tbody td:first-child,tbody td:nth-child(2){min-width:0;max-width:none;
 .tag.same{background:#e8eeee;color:#3d565a}
 .tag.added{background:#def3e9;color:#19644f}
 .no-value{font-style:italic;color:var(--muted)}
+#splitInquiry{margin-top:18px;padding:16px 20px;border-left:4px solid var(--accent);background:white}
+#splitInquiry p{margin:5px 0 10px}
+#splitInquiry small{display:block;margin-top:6px;color:var(--muted);font-size:13px;border:0;padding:0}
 .footer{margin:18px auto 45px;align-items:baseline;flex-wrap:wrap}
 details{margin:0}
 #help p{font-size:14px}
@@ -265,6 +268,12 @@ details{margin:0}
     <div class="table" hidden><table><thead><tr></tr></thead><tbody></tbody></table></div>
     <div class="row pager" hidden><button id="prev" data-i="Previous|上一页"></button><span id="page"></span><button id="next" data-i="Next|下一页"></button></div>
   </section>
+  <aside id="splitInquiry" hidden>
+    <strong data-i="One order, two payments?|一笔订单，分两次付款？"></strong>
+    <p data-i="For a $45 order paid in two parts ($20 and $25), add the payments by order before comparing. Check for duplicate payment IDs first. This tool compares rows without adding payment amounts.|一笔 45 美元的订单分两次付了 20 和 25 美元。先排查重复付款流水号，再按订单汇总付款金额后比对。本页逐行核对，不会自动加总付款。"></p>
+    <a id="splitRequest" target="_blank" rel="noopener noreferrer" data-i="Ask about a paid split-payment check ↗|咨询分笔付款核对定制（付费）↗"></a>
+    <small data-i="Review the draft on GitHub before posting. Sign-in required. Public post, fictional examples only. No data from either table is included.|登录 GitHub 后可先看草稿，确认后才会公开。仅用虚构示例，链接不含表格内容。"></small>
+  </aside>
   <div class="row footer">
     <details id="help"><summary data-i="File limits, matching and export|文件限制、比对规则与导出说明"></summary>
       <p data-i="Each UTF-8 file can contain 25,000 data rows, 150 columns and 5 MB. Use unique, nonempty headers. Commas, tabs and semicolons are detected. Empty lines are skipped. Values are trimmed and case-sensitive. Quotes can enclose line breaks.|每份 UTF-8 文件最多 25,000 行数据、150 列和 5 MB。表头不能留空或重名。支持逗号、制表符和分号。忽略空行，去除单元格首尾空白，区分大小写，双引号内可换行。"></p>
@@ -785,7 +794,8 @@ function refresh() {
     }
   }
   $('#sampleBadge').hidden = !example;
-  $('#paymentNote').hidden = !example || mode!=='key' || location.hash!=='#payments';
+  $('#splitInquiry').hidden = mode!=='key' || location.hash!=='#payments';
+  $('#paymentNote').hidden = !example || $('#splitInquiry').hidden;
   renderPairs();
   compare();
 }
@@ -917,6 +927,13 @@ function language(chinese) {
   $('#en').setAttribute('aria-pressed',String(!zh));
   $('#zh').setAttribute('aria-pressed',String(zh));
   document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));
+  // Only synthetic values go in the public draft, even after files have been loaded.
+  const requestTitle = t('Order Check · Split payments|订单核对 · 分笔付款');
+  const requestBody = t('Public enquiry. Use only fictional values. No files or contact details.|公开咨询，仅用虚构值，不附文件或联系方式。') +
+    '\n\n' + t('Example: order A totals $45. Two payments of $20 and $25 should match. A repeated payment ID should be flagged for review.|示例：订单 A 共 45 美元。两次付款 20 和 25 美元应匹配。相同付款流水号重复出现时应标记待核。') +
+    '\n\n' + t('My rule for split payments or refunds: |我希望如何处理分笔付款或退款：');
+  $('#splitRequest').href = 'https://github.com/Lz020316/order-check/issues/new?title=' +
+    encodeURIComponent(requestTitle) + '&body=' + encodeURIComponent(requestBody);
   const names = mode==='orders' ? ['Orders|订单','Shipments|发货'] :
     mode==='parcels' ? ['Planned|计划装箱','Packed|实际装箱'] : ['Before|原表','After|新表'];
   sides.forEach((item,i) => {
