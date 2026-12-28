@@ -126,6 +126,8 @@ footer .draft{background:white;border:1px solid var(--line);border-radius:12px;p
 .draft button{background:var(--accent);color:white}
 .draft button:enabled:hover{background:var(--deep)}
 .draft p{margin:8px 0 0}
+.draft .actions{margin-top:12px;gap:8px 18px}
+#request-preview{min-height:44px;font-weight:650}
 .draft [role=status]{color:var(--accent);font-weight:600}
 summary{font-weight:600;color:var(--accent);font-size:14px}
 li{margin:7px 0}
@@ -261,7 +263,7 @@ li{margin:7px 0}
       <a href="https://github.com/Lz020316/order-check#readme" target="_blank" rel="noopener noreferrer" data-i="Offline version and guide ↗|离线版与使用说明 ↗"></a>
     </div>
     <details id="request">
-      <summary data-i="Copy a request · Check for repeats (est. US$49)|复制需求说明 · 明细查重预估 49 美元"></summary>
+      <summary data-i="Custom CSV checks · Duplicate check est. US$49|咨询 CSV 定制 · 发货明细查重预估 49 美元"></summary>
       <div class="draft">
         <div class="row">
           <label for="scenario" data-i="What should the check catch?|想查出什么问题？"></label>
@@ -279,11 +281,13 @@ li{margin:7px 0}
           <blockquote data-i="Could you check our packing export against the plan, box by box? For example, order 001 calls for seven cups in box A and five in B. If we pack five in A and seven in B, flag both boxes even though the total is still twelve.|能按箱核对装箱计划和仓库导出的装箱明细吗？举个例子，订单 001 计划在 A 箱装 7 个杯子，B 箱装 5 个。如果实际 A 箱装了 5 个、B 箱装了 7 个，虽然总数仍是 12 个，也请标出这两箱。"></blockquote>
           <a href="csv-diff.html#parcels" target="_blank" rel="noopener noreferrer" data-i="Try the box comparison ↗|试算分箱示例 ↗"></a>
         </div>
-        <div class="row">
-          <button type="button" id="copy-request" data-i="Copy message|复制文案"></button>
+        <p id="request-privacy" data-i="Sign in to review this example on GitHub. Submitting makes it public. Omit real data, files and contact details.|草稿只含虚构示例。登录 GitHub 后可预览，提交后公开。请勿填写真实数据、附文件或留下联系方式。"></p>
+        <div class="row actions">
+          <a id="request-preview" target="_blank" rel="noopener noreferrer" aria-describedby="request-privacy" data-i="GitHub draft ↗|GitHub 草稿 ↗"></a>
+          <button type="button" id="copy-request" data-i="Copy text|复制示例"></button>
           <span id="copy-status" role="status"></span>
         </div>
-        <p data-i="Paste it into an existing conversation and edit before sending. These examples never use your data.|复制后可粘贴到已有对话，修改后自行发送。示例只用虚构数据。"></p>
+        <p data-i="For private enquiries, copy the text into your existing conversation.|私下咨询请复制到已有对话中，自行修改后发送。"></p>
       </div>
     </details>
     <p data-i="How do you keep 001 distinct from 1? LION OS merged my tests and a fix that keeps seller codes marked as text when confirming product details.|怎样把 001 和 1 区分开？LION OS 已合并我提交的测试和修复，确认商品信息时会把商家编码保留为文本。"></p>
@@ -685,13 +689,22 @@ function download(name,data){
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 function showRequest(){
-  $('#repeat').hidden=$('#scenario').value!=='repeat';
-  $('#boxes').hidden=$('#scenario').value!=='boxes';
+  const boxes=$('#scenario').value==='boxes';
+  $('#repeat').hidden=boxes;
+  $('#boxes').hidden=!boxes;
+  const draft=new URL('https://github.com/Lz020316/order-check/issues/new');
+  const title=boxes ? 'Check quantities per box|按箱核对数量' : 'Check repeated shipment line IDs|按明细编号检查重复发货行';
+  const prompt=t('Public draft. Fictional rows only. Please omit files and contact details.|公开草稿。请仅使用虚构数据，勿附文件或填写联系方式。');
+  // Never build a public URL from the buyer's input, even after a failed import.
+  const example=t($(boxes ? '#boxes blockquote' : '#repeat blockquote').dataset.i);
+  draft.searchParams.set('title','Order Check · '+t(title));
+  draft.searchParams.set('body',prompt+'\n\n'+example);
+  $('#request-preview').href=draft.href;
   $('#copy-status').textContent='';
 }
 $('#scenario').onchange=showRequest;
 $('#copy-request').onclick=async()=>{
-  const group=document.getElementById($('#scenario').value);
+  const group=$('#boxes').hidden ? $('#repeat') : $('#boxes');
   const message=group.querySelector('blockquote').textContent, chinese=zh;
   let result;
   try {
