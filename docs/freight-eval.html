@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Carton rounding test · Order Check</title>
+<style>
+body{margin:auto;padding:20px 0 40px;width:min(720px,92%);font:16px/1.6 system-ui,sans-serif;background:#f1f5f3;color:#102f35}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a,summary{color:#08685f;font-weight:650;cursor:pointer}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:32px 0 16px}
+section{background:white;margin:18px 0;padding:clamp(14px,4vw,28px);border:1px solid #c8d7d3;border-radius:14px}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;font-size:clamp(14px,3vw,16px)}
+th,td{padding:10px 4px;border-bottom:1px solid #d4dfdd}
+td:last-child,th:last-child{text-align:right}
+details{padding:12px 0}
+details+details{border-top:1px solid #d4dfdd}
+output,footer a{display:block;background:#0c373b;color:#dcfb79;border-radius:8px;padding:12px;font-weight:650}
+footer a{color:white}
+p{margin:12px 0}
+small{color:#506569}
+</style>
+<header><a href="./">Order Check</a><a href="cartons.html">Carton worksheet · 装箱计算器</a></header>
+<main>
+<h1>How much space do these cartons take?</h1>
+<section>
+<table>
+<caption>Fictional shipment · <span lang="zh">虚构货物</span></caption>
+<thead><tr><th>Qty / 箱数</th><th>Size / 单箱尺寸</th><th>Gross / 单箱毛重</th></tr></thead>
+<tbody>
+<tr><td>12</td><td>48 × 32 × 20 cm</td><td>3.25 kg</td></tr>
+<tr><td>5</td><td>12 × 10 × 8 in</td><td>8.5 lb</td></tr>
+</tbody></table>
+<p>Report the carton count, total volume in m³ (3 decimals) and total gross weight in kg (2 decimals). Round only the final totals.</p>
+<p lang="zh">求总箱数、总体积（立方米，保留三位小数）和总毛重（千克，保留两位小数）。只在合计后四舍五入。</p>
+<small>1 in = 2.54 cm · 1 lb = 0.45359237 kg</small>
+<details><summary>Check the answer and the rounding error</summary>
+<output>17 cartons · 0.447 m³ · 58.28 kg</output>
+<p>Volume per carton is 0.03072 m³ and 0.01573158144 m³ respectively. Multiply by 12 and 5, then add to get 0.4472979072 m³. Gross weight is 39 + 19.277675725 = 58.277675725 kg.</p>
+<p>Rounding each carton first gives 12 × 0.031 + 5 × 0.016 = 0.452 m³. That adds five litres to the reported volume.</p>
+</details>
+<details lang="zh"><summary>核对答案和舍入误差</summary>
+<output>17 箱 · 0.447 立方米 · 58.28 千克</output>
+<p>两种箱型的单箱体积分别是 0.03072 和 0.01573158144 立方米。分别乘以 12 和 5 后相加，得到 0.4472979072 立方米。总毛重为 39 + 19.277675725 = 58.277675725 千克。</p>
+<p>如果先对单箱体积舍入，12 × 0.031 + 5 × 0.016 = 0.452 立方米，报表上就会多出 5 升。</p>
+</details>
+</section>
+<footer><strong>Need a paid batch of bilingual test cases?</strong><a href="https://github.com/Lz020316/order-check/issues/new?title=Custom+freight+evaluation+batch&amp;body=This+request+is+public.+Use+fictional+examples+only.+Omit+files%2C+private+data+and+contact+details.%0A%0ANumber+of+cases%3A%0ALanguages%3A%0AUnits+and+rounding+rules%3A%0AExpected+output+format%3A%0AIntended+use+%28internal+testing+or+redistribution%29%3A">Request a batch · 批量定制</a></footer>
+<p>Specify the case count, languages, output format and usage rights you need. The GitHub request is public. Use fictional data only.</p>
+<p lang="zh">请注明题量、语言、输出格式及用途。GitHub 需求公开，请只使用虚构数据，勿留联系方式。</p>
+</main>
+</html>

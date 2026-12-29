@@ -22,6 +22,8 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 For private records, extract all six files to one folder and open `index.html` offline. From the top of the order comparison, open the carton worksheet, tracking number check, parcel pickup list, CNC bar stock calculator or Japanese parts checker. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
 
+**[Test a mixed-unit shipment in English and Chinese](https://lz020316.github.io/order-check/freight-eval.html)** · Calculate volume and weight, then open the answer to check for rounding errors. You can request a custom batch of fictional test cases on the page.
+
 **Checking Amazon seller-fulfilled orders?** [Open a fictional split shipment](https://lz020316.github.io/order-check/#amazon). Eight ordered, eight shipped. SKU 001 is one short and SKU 002 is one over. Click **Lines** on 001 to see both shipments.
 
 Copy just `order-id`, `sku` and `quantity-purchased` from your [Order Report](https://sellercentral.amazon.com/gp/help/external/G201648780?locale=en-US), including the headers. Compare with `order-id`, `sku` and `quantity-shipped` from your shipping log for the same orders. Leave out customer details, cancellations and returns. [See the sample tables](https://github.com/Lz020316/order-check/releases/tag/v1.4.0).
