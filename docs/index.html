@@ -273,9 +273,9 @@ li{margin:7px 0}
           </select>
         </div>
         <div id="repeat">
-          <blockquote data-i="Could you adapt a check to our CSV columns? For example, one order has two rows of five mugs. If both rows have line ID L7, flag both for review. If the IDs are L7 and L8, count ten mugs.|能按我们导出表的列名做个核对吗？举个例子，同一笔订单有两行杯子，每行 5 个。如果两行的发货明细编号都是 L7，请标出两行供复核。如果分别是 L7 和 L8，就合计为 10 个。"></blockquote>
+          <blockquote data-i="Order 104 has two rows of five mugs. With IDs L7 and L8, count ten mugs. With L7 twice, flag both rows even if quantities differ. Plates on L7 count separately.|订单 104 有两行杯子，每行 5 个。编号 L7、L8 合计 10 个。两行都用 L7 时，即使数量不同也要复核。盘子用 L7 则单独计数。"></blockquote>
           <a href="https://github.com/Lz020316/order-check/releases/tag/shipment-example-v1.0.0" target="_blank" rel="noopener noreferrer" data-i="See the six-row example ↗|查看六行发货明细示例 ↗"></a>
-          <p data-i="The tools here are free. For one CSV layout, a custom offline check would cost about US$49. It would export suspicious rows and withhold totals for affected order and SKU pairs. Includes one retest. We confirm the scope, examples and price in writing first.|网页工具免费使用。为一种 CSV 格式定制离线查重，预估 49 美元。工具会导出疑似重复行，暂停汇总受影响的订单和商品组合。含一次复测，开工前书面确认范围、样例和价格。"></p>
+          <p data-i="US$49 estimate for an offline check of one CSV layout, including one retest. Export flagged rows and pause totals for affected order and SKU pairs. If a line ID must be unique across products, tell us. We agree on scope and price in writing first. The web tools stay free.|网页免费。定制一种 CSV 格式的离线查重预估 49 美元，含一次复测。导出可疑行，受影响的订单和商品组合暂停汇总。若明细编号跨商品也要唯一，请说明。开工前书面确认范围和价格。"></p>
         </div>
         <div id="boxes" hidden>
           <blockquote data-i="Could you check our packing export against the plan, box by box? For example, order 001 calls for seven cups in box A and five in B. If we pack five in A and seven in B, flag both boxes even though the total is still twelve.|能按箱核对装箱计划和仓库导出的装箱明细吗？举个例子，订单 001 计划在 A 箱装 7 个杯子，B 箱装 5 个。如果实际 A 箱装了 5 个、B 箱装了 7 个，虽然总数仍是 12 个，也请标出这两箱。"></blockquote>
