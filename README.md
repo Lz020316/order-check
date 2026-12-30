@@ -8,6 +8,8 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 **[CSV Key Diff](https://lz020316.github.io/order-check/csv-diff.html)** compares two tables by one or more key columns. For example, match translation files by ID and locale even if the rows move. The report shows edited cells, missing rows and original line numbers. Choose **Order + SKU** to sum split deliveries. [View the standalone source](docs/csv-diff.html).
 
+**[Which store changed its product photo?](https://lz020316.github.io/order-check/csv-diff.html#photos)** In this fictional example, East and West both sell an item with SKU `001`. Choose **Changed** and expand **All fields** on lines 2 and 4. The product and variant IDs (P10 and V31) stayed the same. The filename switched from `tall.jpg` to West’s `striped.jpg`. West’s SKU `002` lost its filename. The check compares the two exports without opening any images.
+
 **[Two $150 totals. Which orders need review?](https://lz020316.github.io/order-check/csv-diff.html#payments)** In this fictional example, order 002 has no payment record and payment 005 has no order. Filter by **Changed** to export the two amounts that differ by $5 in opposite directions. Use one row per order per file, with the same currency and decimal format. Split payments and refunds require separate checks.
 
 **[Were the 12 cups packed in the right boxes?](https://lz020316.github.io/order-check/csv-diff.html#parcels)** Order 001 needs seven in A and five in B. The packing list shows five in A and seven in B. Choose **Same total, different parcels** to isolate this order and export the lines to check. Reordering rows makes no difference. Use just `Order`, `SKU`, `Parcel` and `Qty` with matching parcel IDs and one positive whole quantity per combination. A repeated combination flags both lines for review.
@@ -18,7 +20,7 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 **[Check a migration with equal row counts](https://lz020316.github.io/order-check/csv-diff.html#migration)** · Both exports have five fictional records. Match by External ID to find the missing ID, the new ID and the program change. CSV Key Diff compares up to 30,000 data rows per file, with a limit of 5 MB and 150 columns. It flags duplicate keys for review and leaves the source files unchanged.
 
-**[Download CSV Key Diff and six sample CSVs](https://github.com/Lz020316/order-check/releases/download/csv-v1.2.0/csv-key-diff.zip)** · Open `START.txt` for three offline exercises. Compare two 30,000-row migration files, check the Medusa example, then match stock across two warehouses. Two linked variants share 50 cups. The West warehouse shows two fewer boxes. Try changing a single 50 to 51 to see which rows disagree.
+**[Download CSV Key Diff and eight sample CSVs](https://github.com/Lz020316/order-check/releases/download/csv-v1.3.0/csv-key-diff.zip)** · Open `START.txt` for four offline exercises, including a store and photo comparison. Compare two 30,000-row migration files, check the Medusa example, then match stock across two warehouses. Two linked variants share 50 cups. The West warehouse shows two fewer boxes. Try changing a single 50 to 51 to see which rows disagree.
 
 **[Download the six Order Check tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest)
 
@@ -129,7 +131,9 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 [核对两张行数一样的迁移表](https://lz020316.github.io/order-check/csv-diff.html#migration) · 两张表各有五条虚构记录。按 External ID 核对，找出消失的编号、新增的编号和发生变化的项目。CSV 关键列比对每份文件最多支持 30,000 行数据、5 MB 和 150 列。重复编号会提示复查，原文件保持不变。
 
-[下载 CSV 比对工具和六张样表](https://github.com/Lz020316/order-check/releases/download/csv-v1.2.0/csv-key-diff.zip)，解压后看 `START.txt`。可先核对两张各 30,000 行的迁移表，再试 Medusa 和按两列匹配仓库库存。两个规格共用 50 只杯子，西仓的箱子少了两个。把其中一个 50 改成 51，就能看到哪两行冲突。
+[下载 CSV 比对工具和八张样表](https://github.com/Lz020316/order-check/releases/download/csv-v1.3.0/csv-key-diff.zip)，解压后看 `START.txt`。四个练习涵盖跨店配图、两张各 30,000 行的迁移表、Medusa 规格关联和按两列匹配仓库库存。两个规格共用 50 只杯子，西仓的箱子少了两个。把其中一个 50 改成 51，就能看到哪两行冲突。
+
+[哪家店的商品换了配图？](https://lz020316.github.io/order-check/csv-diff.html#photos) 这组虚构记录中，两家店都有编码 `001`。选择「变更」，展开原表第 2 行和新表第 4 行的「全部字段」。东店的商品 P10、规格 V31 没变，文件名却从 `tall.jpg` 换成了西店的 `striped.jpg`。西店 `002` 的文件名被清空。工具只核对表中字段，不读取图片。
 
 [两张表都是 150 美元，哪几单有问题？](https://lz020316.github.io/order-check/csv-diff.html#payments) 这组虚构订单中，002 缺付款记录，005 只有付款。选择“变更”可导出一笔少 5 美元、一笔多 5 美元的金额差异。每张表每个订单一行，币种和小数格式一致。分笔付款和退款须另行核对。
 

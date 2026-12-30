@@ -153,7 +153,7 @@ li{margin:7px 0}
 .mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .mode label{font-weight:650;font-size:14px}
 .mode span{font-size:13px;color:var(--muted)}
-#migrationNote{margin-bottom:14px}
+#migrationNote,#photoNote{margin-bottom:14px}
 #preset{font-weight:600;padding:5px 10px}
 #customize{margin-left:auto;color:var(--accent)}
 #customize::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
@@ -205,6 +205,8 @@ tbody td, tbody td:first-child,tbody td:nth-child(2){min-width:0;max-width:none;
 #splitInquiry small{display:block;margin-top:6px;color:var(--muted);font-size:13px;border:0;padding:0}
 .footer{margin:18px auto 45px;align-items:baseline;flex-wrap:wrap}
 details{margin:0}
+.source-row summary{margin-top:6px;padding:5px 0;font-size:13px}
+.source-row[open] summary{margin-bottom:8px;border-bottom:1px solid var(--line)}
 #help p{font-size:14px}
 @media(max-width:680px){
  #customize{margin-left:0}
@@ -266,6 +268,7 @@ details{margin:0}
   </section>
   <p id="paymentNote" hidden data-i="Example · Orders on the left, payments on the right. Both total $150. Match by Order to spot two wrong amounts, one missing payment and one unmatched payment. Use one row per order in each file, with the same currency and decimal format.|示例 · 左侧订单、右侧付款，合计均为 150 美元。按 Order 核对，可找出两笔金额不符、一笔缺付款记录和一笔无对应订单的付款。每表每单一行，币种和小数格式须一致。"></p>
   <p id="migrationNote" hidden data-i="Five fictional records before migration, five after. Match by External ID. Record 004 disappeared, 006 appeared, and 003 changed programs. The IDs 001 and 1 stayed separate.|迁移前后各有五条虚构记录。按 External ID 核对，004 消失，006 新增，003 的项目发生变化。001 和 1 仍是两条不同记录。"></p>
+  <p id="photoNote" hidden data-i="Match by Store and SKU. East 001 now uses West’s striped.jpg, and West 002 lost its photo. Open All fields to check the product and variant. The check uses filenames. It does not inspect images.|按店铺和商品编码核对。东店 001 换成了西店的 striped.jpg，西店 002 的图片名被清空。展开「全部字段」查看商品与规格编号。这里只比对图片文件名，不识别图像内容。"></p>
   <div id="sources" class="sources"></div>
   <template id="panel"><section class="source">
     <div class="row"><h2><span class="number"></span><label></label></h2>
@@ -305,7 +308,7 @@ details{margin:0}
       <p data-i="Keys can have different names. Other columns match by exact header, so a renamed field appears as a removed column and a new one. An empty cell differs from a missing column. Source lines count from 1, including the header.|左右关键列可以不同名。其余各列按表头精确匹配，改名视为删列和新增列。空单元格与缺列不同。原始行号从 1 开始，含表头。"></p>
       <p data-i="Export includes every filtered row across all pages. IDs keep their zeros in the CSV. Import as text in spreadsheets. A leading apostrophe protects text that could run as a formula. No files or settings are sent to a server.|导出包含筛选后的所有页。CSV 文件保留编号前导零，请在表格软件中按文本导入。可能被当作公式的文本会加单引号。文件和设置不会发送至服务器。"></p>
     </details>
-    <a id="offline" hidden href="https://github.com/Lz020316/order-check/releases/download/csv-v1.2.0/csv-key-diff.zip" data-i="Download offline tool + sample CSVs|下载离线工具和 CSV 样表"></a>
+    <a id="offline" hidden href="https://github.com/Lz020316/order-check/releases/download/csv-v1.3.0/csv-key-diff.zip" data-i="Download offline tool + sample CSVs|下载离线工具和 CSV 样表"></a>
     <a id="custom" href="https://github.com/Lz020316/order-check#custom-csv-checks" target="_blank" rel="noopener" data-i="Request a custom CSV check ↗|咨询 CSV 核对定制 ↗"></a>
   </div>
 </main>
@@ -628,6 +631,8 @@ const pageSize = 25;
 const labels = {all:'All rows|所有记录', changed:'Changed|变更', added:'Added|新增', removed:'Removed|移除', same:'Unchanged|未变'};
 const locationHeader = 'Item Id,Variant Id,Location [East] Stocked Quantity\n';
 const samples = {
+  photos:['Store,SKU,Product,Variant,Photo\nEast,001,P10,V31,tall.jpg\nEast,1,P10,V32,short.jpg\nWest,001,P20,V91,striped.jpg\nWest,002,P20,V92,dotted.jpg',
+          'SKU,Store,Variant,Product,Photo\n001,West,V91,P20,striped.jpg\n1,East,V32,P10,short.jpg\n001,East,V31,P10,striped.jpg\n002,West,V92,P20,'],
   migration:['External ID,Program\n001,Arts\n1,Science\n003,Design\n004,Law\n005,Trade',
              'External ID,Program\n005,Trade\n1,Science\n003,Law\n001,Arts\n006,Music'],
   payments:['Order,USD\n001,45.00\n002,20.00\n003,35.00\n004,50.00',
@@ -817,13 +822,17 @@ function refresh() {
     if (!pairs.length || names !== columns) {
       columns = names;
       pairs = mode==='key' ? [] : (mode==='stock' || mode==='medusa') ? [[0,0]] : [[0,0],[1,1]];
-      if (mode==='key') pairs.push(nextPair());
+      if (mode==='key') {
+        pairs.push(nextPair());
+        if (example && keyExample==='photos') pairs.push(nextPair());
+      }
     }
   }
   $('#sampleBadge').hidden = !example;
   $('#splitInquiry').hidden = mode!=='key' || keyExample!=='payments';
   $('#paymentNote').hidden = !example || $('#splitInquiry').hidden;
   $('#migrationNote').hidden = !example || mode!=='key' || keyExample!=='migration';
+  $('#photoNote').hidden = !example || mode!=='key' || keyExample!=='photos';
   renderPairs();
   compare();
 }
@@ -886,6 +895,17 @@ function field(cell,name,value) {
   else div.append(element('code',value));
   cell.append(div);
 }
+function sourceRow(entry, header) {
+  const details = element('details',undefined,'source-row');
+  details.append(element('summary', t('Line |行 ')+entry.line+t(' · All fields| · 全部字段')));
+  // Build only on demand. A single source record can have 150 fields.
+  details.ontoggle = () => {
+    if (!details.open) return;
+    details.ontoggle = null;
+    header.forEach((name,index) => field(details,name,entry.fields[index]));
+  };
+  return details;
+}
 function renderRow(row) {
   const tr = element('tr');
   const id = tr.insertCell();
@@ -900,7 +920,8 @@ function renderRow(row) {
       const col = i ? c.r : c.l;
       if (col !== undefined || row.status==='changed') field(cell,c.name,entry.fields[col]);
     }
-    cell.append(element('span', t('Line |行 ')+entry.line,'line'));
+    if (mode==='key' && row.status==='changed') cell.append(sourceRow(entry,sides[i].data.header));
+    else cell.append(element('span', t('Line |行 ')+entry.line,'line'));
   }
   tr.insertCell().append(element('span',t(labels[row.status]),'tag '+row.status));
   return tr;
@@ -951,6 +972,7 @@ $('#sample').onclick = () => {
 $('#reset').onclick = () => fill(false);
 // Drafts depend only on the selected preset and language, never on the user's files.
 const exampleRules = {
+  photos:'Flag a photo ID reused across stores unless both variants have approval to share it. List missing photo IDs separately.|同一图片编号跨店使用时，请标记核对，已允许共用该图的两个规格除外。另列缺少图片编号的商品。',
   key:'Flag quantity changes only when the difference exceeds two units. A change from 10 to 12 should pass, but 10 to 13 should be flagged.|数量差超过 2 件才提示。例如 10 变成 12 件通过，变成 13 件则标记。',
   migration:'Match Program in the old export to Course in the new one. If ID 003 moves from Design to Law, show the change. Ignore the column rename itself.|请把原表的 Program 对应到新表的 Course。编号 003 从设计转到法律时要标记，只改列名则忽略。',
   payments:'Match a $45 order to two payments of $20 and $25. Flag repeated payment IDs before adding the amounts.|一笔 45 美元的订单分两次付款，20 和 25 美元合计应匹配。加总前请先标记重复的付款流水号。',
@@ -1029,7 +1051,7 @@ $('#preset').onchange = () => {
 $('#en').onclick = () => language(false);
 $('#zh').onclick = () => language(true);
 $('#offline').hidden = location.protocol === 'file:';
-const keyExample = ['#payments','#migration'].includes(location.hash) ? location.hash.slice(1) : '';
+const keyExample = ['#payments','#migration','#photos'].includes(location.hash) ? location.hash.slice(1) : '';
 if (location.hash==='#stock') mode = 'stock';
 if (location.hash==='#parcels') mode = 'parcels';
 if (location.hash==='#medusa') mode = 'medusa';
