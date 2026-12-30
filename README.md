@@ -50,7 +50,9 @@ Copy just `order-id`, `sku` and `quantity-purchased` from your [Order Report](ht
 
 [Check a support ticket before invoicing](https://lz020316.github.io/order-check/hours.html). On Monday a pack has two hours left and expires that evening. The next pack starts Tuesday. If Monday’s three-hour entry is corrected to 90 minutes, what happens to the 30 minutes returned to the first pack?
 
-Compare the original and revised ticket against the same opening balances, oldest purchase first. The work date controls which pack can cover time. The review date shows which balances have expired. Extra minutes stay under review unless the customer agreed to separate billing. Use one or two packs for a single ticket. Save the page locally to work offline.
+Compare the original and revised ticket against the same opening balances, oldest purchase first. The work date determines normal eligibility. The review date shows which balances have expired. Extra minutes stay under review unless you allocate them to a later pack or the customer agreed to separate billing. Use one or two packs for a single ticket. Save the page locally to work offline.
+
+[Try a 10-hour top-up](https://lz020316.github.io/order-check/hours.html#next). A three-hour ticket uses the last two hours from A. Choose **Use 60 min** to take the extra hour from B, leaving nine hours. Enter a smaller limit to move only part of the hour. **Undo** puts it back. B must be active on the review date. Its start date stays the same.
 
 ## CNC bar stock calculator
 
@@ -130,6 +132,8 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 [12 只杯子装对箱了吗？](https://lz020316.github.io/order-check/csv-diff.html#parcels) 订单 001 的 A 箱应装 7 只，B 箱应装 5 只，实际两箱装反了。切换中文，筛选“总数相同，分装不同”即可单独导出这笔订单。两表只保留订单号、商品编码、包裹号和数量，包裹编号须一致。同一订单、商品和包裹只填一行正整数数量。调换行序不影响结果，重复记录会提示两处原始行号。
 
 [预付工时核对](https://lz020316.github.io/order-check/hours.html#zh) 可在开票前试算单张工单更正前后的一到两个工时包余额。按服务日判断资格，按购买顺序扣减。超过余额的工时默认待确认。网页可另存后离线使用。
+
+[试算续购的 10 小时包](https://lz020316.github.io/order-check/hours.html#next-zh)。3 小时工单先用完旧包的 2 小时。点击「补扣 60 分钟」，新包还剩 9 小时。可以只填部分分钟，或撤销补扣。新包须在核对日有效，补扣不改变生效日。
 
 [CSV 关键列比对](https://lz020316.github.io/order-check/csv-diff.html) 可按一列或多列匹配两张表。比如按编号和语言比对翻译表，行序变化也可以找出改动。选“订单号和商品编码”会先合计分批发货的数量。
 

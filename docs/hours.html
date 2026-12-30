@@ -161,6 +161,10 @@ label.row{justify-content:start;font-weight:500}
 input[type=checkbox]{width:18px;height:18px;margin:0;min-height:0;accent-color:var(--accent);flex-shrink:0}
 .source h2:not(:first-child){padding-top:13px;border-top:1px solid var(--line)}
 .note{font-size:13px;margin:0}
+.choice{display:flex;align-items:end;flex-wrap:wrap;gap:8px 12px}
+.choice label{flex:1 1 140px}
+.choice button{min-height:41px;color:var(--accent)}
+.choice .note{flex-basis:100%}
 .banner span{font-size:14px;color:#d6eeeb}
 .banner strong{display:block;margin:4px 0;font-size:clamp(26px,3vw,39px);letter-spacing:-.035em;color:var(--lime);line-height:1.15}
 .banner p{color:white}
@@ -202,7 +206,8 @@ input[type=checkbox]{width:18px;height:18px;margin:0;min-height:0;accent-color:v
  .intro{margin:0 0 12px}
  .sources{display:block}
  .source{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
- .source h2,.source .note,.source .row{grid-column:1/-1}
+ .source h2,.source .note,.source .row,.choice{grid-column:1/-1}
+ .choice button{display:none}
  .source .pack{grid-column:1/-1;grid-template-columns:1fr 1fr 1fr}
  .source .fields{display:contents}
  .shell{width:100%}
@@ -245,7 +250,13 @@ input[type=checkbox]{width:18px;height:18px;margin:0;min-height:0;accent-color:v
   <label><span data-i="B · End|B · 结束日"></span><input id="endB" type="date" value=""></label>
   <label><span data-i="B · Minutes|B · 分钟"></span><input id="balanceB" inputmode="numeric" value="300" required></label>
  </div>
- <label class="row"><input type="checkbox" id="rate"><span data-i="The customer agreed to pay the normal rate for extra time.|客户已同意超额工时按常规费率另计。"></span></label>
+ <h2><span class="number">03</span><span data-i="Extra time on this ticket|本单超额工时"></span></h2>
+ <div class="choice">
+  <label><span data-i="Later pack B · Limit in minutes|从后购包 B 补扣的上限（分钟）"></span><input id="limitB" inputmode="numeric" value="0" aria-describedby="nextNote" required></label>
+  <button type="button" id="useB"></button>
+  <p id="nextNote" class="note"></p>
+ </div>
+ <label class="row"><input type="checkbox" id="rate"><span data-i="The customer agreed to pay the normal rate for any remaining extra time.|客户已同意未抵扣的超额工时按常规费率另计。"></span></label>
 </form>
 <section aria-live="polite">
  <div id="error" role="alert" hidden></div>
@@ -260,19 +271,22 @@ input[type=checkbox]{width:18px;height:18px;margin:0;min-height:0;accent-color:v
 </section>
 </div>
 <div class="notes">
- <p data-i="The work date determines eligibility, including the end date. Balances reflect the review date. Enter both dates in the same time zone. Each version starts from the same balances and excludes other tickets.|按服务日期判断能否抵扣，结束日当天仍有效。剩余工时状态按核对日期计算。所有日期请用同一时区。两版均从同一组初始余额计算，不联动其他工单。"></p>
+ <p data-i="Use one time zone. The work date determines eligibility, including the end date. A later pack B can cover extra time only if active on the review date and selected for the revised ticket. This leaves its start date and other tickets unchanged.|日期使用同一时区。按服务日期判断能否抵扣，结束日当天仍有效。仅当后购包 B 在核对日有效且手动指定时，才可补扣更正后的超额工时。生效日和其他工单不变。"></p>
  <p data-i="The example uses fictional data. This worksheet runs locally without saving entries, uploading data or issuing invoices.|初始示例为虚构数据。全部在本机试算，不保存输入、不上传数据、不开票。"></p>
  <p class="contact"><a rel="noreferrer" target="_blank" href="https://github.com/Lz020316/order-check/issues/new?title=Support%20hours%20%7C%20Customization&amp;body=Please%20use%20fictional%20examples%20only.%20This%20request%20is%20public.%0A%0AHow%20should%20hours%20be%20allocated%3F" data-i="Ask about paid customization|咨询付费定制"></a> · <span data-i="Public GitHub request. Use fictional data only.|GitHub 公开留言，仅限虚构示例。"></span></p>
 </div>
 </main>
 <script>// Compare two versions of one unsent ticket against the same opening balances.
-function allocateHours(minutes, packs, workDay, asOf, billOverage) {
+function allocateHours(minutes, packs, workDay, asOf, billOverage, nextMinutes = 0) {
   let remaining = minutes;
-  const usage = packs.map(({start, end, balance}) => {
+  const usage = packs.map(({start, end, balance}, index) => {
     const eligible = start <= workDay && (!end || end >= workDay);
-    const used = eligible ? Math.min(balance, remaining) : 0;
-    remaining -= used;
     const state = start > asOf ? 'future' : end && end < asOf ? 'expired' : 'active';
+    // A ticket-specific exception never changes B's start date or ordinary eligibility.
+    const laterPack = index === 1 && start > workDay && state === 'active';
+    const approved = laterPack && Number.isSafeInteger(nextMinutes) && nextMinutes > 0 ? nextMinutes : 0;
+    const used = Math.min(balance, remaining, eligible ? remaining : approved);
+    remaining -= used;
     return {used, left: balance - used, state, eligible};
   });
   return {usage, review: billOverage ? 0 : remaining, bill: billOverage ? remaining : 0};
@@ -281,7 +295,11 @@ if (typeof module !== 'undefined') module.exports = allocateHours;
 </script>
 <script>'use strict';
 const el = id => document.getElementById(id);
-let zh = location.hash === '#zh';
+let zh = location.hash === '#zh' || location.hash === '#next-zh';
+if (location.hash === '#next' || location.hash === '#next-zh') {
+  el('after').defaultValue = '180';
+  el('balanceB').defaultValue = '600';
+}
 const t = pair => pair.split('|')[zh ? 1 : 0];
 const mins = n => n.toLocaleString(zh ? 'zh-CN' : 'en-US') + t(' min| 分钟');
 
@@ -320,7 +338,8 @@ function packLine(pack, i, balance) {
   card.className = 'draw';
   const key = i === 0 ? 'A' : 'B';
   const state = t({expired:'Expired|已过期',future:'Starts later|未生效',active:'Available|可用'}[pack.state]);
-  const eligibility = pack.eligible ? 'Eligible on work date|服务当日有效' : 'Ineligible on work date|服务当日不适用';
+  const eligibility = pack.eligible ? 'Eligible on work date|服务当日有效' :
+    pack.used ? 'This ticket only|仅本单手动补扣' : 'Ineligible on work date|服务当日不适用';
   card.innerHTML = '<div class="row"><strong></strong><span></span></div><div aria-hidden="true" class="track"><i></i></div><p class="note"></p>';
   card.querySelector('strong').textContent = key + ' · ' + state;
   card.querySelector('span').textContent = zh ? '剩余 '+mins(pack.left) : mins(pack.left)+' left';
@@ -330,18 +349,42 @@ function packLine(pack, i, balance) {
   return card;
 }
 
+function showNextChoice(ticket, now) {
+  const b = now.usage[1];
+  const available = !b.eligible && b.state === 'active';
+  const max = available ? b.used + Math.min(b.left, now.review + now.bill) : 0;
+  const undo = ticket.limitB > 0;
+  const button = el('useB');
+  button.disabled = !undo && !max;
+  button.textContent = undo ? t('Undo|撤销补扣') : max ?
+    (zh ? '补扣 ' + mins(max) : 'Use ' + mins(max)) : t('Use pack B|从 B 补扣');
+  button.onclick = () => {
+    el('limitB').value = undo ? '0' : String(max);
+    update();
+  };
+  el('nextNote').textContent = !available ?
+    t('B must start after the work date and be active on the review date.|B 须在服务日之后生效，且在核对日有效。') :
+    !max ? t('No extra time or no balance in B.|本单没有超额工时，或 B 没有余额。') :
+    (zh ? '本单最多可补扣 ' + mins(max) + '，已补扣 ' + mins(b.used) + '。' :
+      mins(b.used) + ' of ' + mins(max) + ' moved to B for this ticket only.');
+}
+
 function update() {
   const ticket = readTicket();
   document.querySelectorAll('[aria-invalid]').forEach(node => node.removeAttribute('aria-invalid'));
   el('error').hidden = !ticket.bad;
   el('report').hidden = el('print').disabled = !!ticket.bad;
   if (ticket.bad) {
+    el('useB').disabled = true;
+    el('useB').textContent = t('Use pack B|从 B 补扣');
+    el('nextNote').textContent = '';
     ticket.bad.setAttribute('aria-invalid','true');
     el('error').textContent = ticket.bad.labels[0].textContent + ' — ' + t(ticket.reason);
     return;
   }
-  const calc = n => allocateHours(n,ticket.packs,ticket.work,ticket.asOf,ticket.rate);
-  const old = calc(ticket.before), now = calc(ticket.after);
+  const calc = (n, limit) => allocateHours(n,ticket.packs,ticket.work,ticket.asOf,ticket.rate,limit);
+  const old = calc(ticket.before), now = calc(ticket.after,ticket.limitB);
+  showNextChoice(ticket, now);
   const extra = now.bill + now.review;
   el('outcome').textContent = extra
     ? mins(extra) + t(now.bill ? ' to bill separately|另计费' : ' to review|待确认')
@@ -351,6 +394,7 @@ function update() {
     const change = old.usage[i].used - pack.used;
     if (!change) return '';
     const name = i ? 'B' : 'A';
+    if (!pack.eligible) return zh ? '从 B 补扣 '+mins(pack.used) : mins(pack.used)+' from the later pack B';
     if (change < 0) return zh ? name+' 多扣 '+mins(-change) : mins(-change)+' more from '+name;
     return zh ? mins(change)+' 退回'+(pack.state==='expired'?'已过期的 ':' ')+name :
       mins(change)+' returned to '+(pack.state==='expired'?'expired pack ':'pack ')+name;
@@ -387,7 +431,10 @@ function language(chinese) {
 }
 el('en').onclick = () => language(false);
 el('zh').onclick = () => language(true);
-el('inputs').oninput = update;
+el('inputs').oninput = event => {
+  if (!['after','rate','limitB'].includes(event.target.id)) el('limitB').value = '0';
+  update();
+};
 el('reset').onclick = () => { el('inputs').reset(); update(); };
 el('print').onclick = () => window.print();
 language(zh);
