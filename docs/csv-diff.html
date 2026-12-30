@@ -155,6 +155,17 @@ li{margin:7px 0}
 .mode span{font-size:13px;color:var(--muted)}
 #migrationNote{margin-bottom:14px}
 #preset{font-weight:600;padding:5px 10px}
+#customize{margin-left:auto;color:var(--accent)}
+#customize::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#customize[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#brief{margin-bottom:16px;padding:16px 20px;border-radius:14px;border:1px solid var(--line);background:white}
+#brief p{font-size:14px;margin:0}
+#brief blockquote{margin:12px 0;padding:4px 14px;border-left:3px solid var(--accent);user-select:all}
+#brief .actions{flex-wrap:wrap;gap:8px 14px}
+#brief button{background:var(--accent);color:white;border-color:var(--accent)}
+#brief button:hover{background:var(--deep)}
+#brief #copied{color:var(--accent);font-size:14px}
+#brief p:last-child{margin-top:10px;font-size:13px}
 textarea{height:137px;white-space:pre;overflow:auto;min-height:110px}
 .source{gap:10px}
 .setup{margin:18px 0;padding:16px 20px;background:#e3eeeb;border:1px solid #cbded9;border-radius:14px}
@@ -196,6 +207,7 @@ tbody td, tbody td:first-child,tbody td:nth-child(2){min-width:0;max-width:none;
 details{margin:0}
 #help p{font-size:14px}
 @media(max-width:680px){
+ #customize{margin-left:0}
  header .row{gap:8px}
  .local{order:3;flex-basis:100%}
  .languages{margin-left:auto}
@@ -240,7 +252,18 @@ details{margin:0}
       <option value="medusa" data-i="Medusa inventory|Medusa 库存"></option>
     </select>
     <span id="description"></span>
+    <button id="customize" aria-expanded="false" aria-controls="brief" data-i="Need a custom rule?|需要定制核对规则？"></button>
   </div>
+  <section id="brief" hidden aria-labelledby="customize">
+    <p data-i="Got this tool by email? Copy this example into your reply and adapt it to your needs. No file data is included.|通过邮件收到本工具？复制下方示例到原邮件的回复中，按需修改。示例不含表格数据。"></p>
+    <blockquote id="briefText"><span data-i="Could you quote for this change?|请问这项定制如何报价？"></span> <span id="briefRule"></span></blockquote>
+    <div class="actions">
+      <button id="copyBrief" data-i="Copy quote request|复制询价内容"></button>
+      <span id="copied" role="status"></span>
+    </div>
+    <p><a id="publicBrief" target="_blank" rel="noopener noreferrer" data-i="Open a public GitHub draft ↗|打开 GitHub 公开留言草稿 ↗"></a>
+      <span data-i="Sign in to post. Use fictional examples only. Omit files and contact details.|登录后才可发布。仅用虚构示例，不附文件或联系方式。"></span></p>
+  </section>
   <p id="paymentNote" hidden data-i="Example · Orders on the left, payments on the right. Both total $150. Match by Order to spot two wrong amounts, one missing payment and one unmatched payment. Use one row per order in each file, with the same currency and decimal format.|示例 · 左侧订单、右侧付款，合计均为 150 美元。按 Order 核对，可找出两笔金额不符、一笔缺付款记录和一笔无对应订单的付款。每表每单一行，币种和小数格式须一致。"></p>
   <p id="migrationNote" hidden data-i="Five fictional records before migration, five after. Match by External ID. Record 004 disappeared, 006 appeared, and 003 changed programs. The IDs 001 and 1 stayed separate.|迁移前后各有五条虚构记录。按 External ID 核对，004 消失，006 新增，003 的项目发生变化。001 和 1 仍是两条不同记录。"></p>
   <div id="sources" class="sources"></div>
@@ -926,6 +949,33 @@ $('#sample').onclick = () => {
   fill(true);
 };
 $('#reset').onclick = () => fill(false);
+// Drafts depend only on the selected preset and language, never on the user's files.
+const exampleRules = {
+  key:'Flag quantity changes only when the difference exceeds two units. A change from 10 to 12 should pass, but 10 to 13 should be flagged.|数量差超过 2 件才提示。例如 10 变成 12 件通过，变成 13 件则标记。',
+  migration:'Match Program in the old export to Course in the new one. If ID 003 moves from Design to Law, show the change. Ignore the column rename itself.|请把原表的 Program 对应到新表的 Course。编号 003 从设计转到法律时要标记，只改列名则忽略。',
+  payments:'Match a $45 order to two payments of $20 and $25. Flag repeated payment IDs before adding the amounts.|一笔 45 美元的订单分两次付款，20 和 25 美元合计应匹配。加总前请先标记重复的付款流水号。',
+  orders:'Ignore cancelled shipments. For an order of five mugs with two shipped and three cancelled, flag three as outstanding.|核对发货时排除已取消的发货单。订购 5 只杯子，已发 2 只，另 3 只的发货单已取消，应提示待发 3 只。',
+  parcels:'Produce a repacking list. If box A has two cups too few and B has two extra, show one move of two cups from B to A.|请生成调箱清单。A 箱少 2 只杯子，B 箱多 2 只时，列出一次操作，从 B 箱移 2 只到 A 箱。',
+  stock:'Flag a colour when its stock drops below five. If teal falls from six to four, show it even when total stock stays at twenty.|某颜色库存降到 5 件以下时提醒。例如青色从 6 件降到 4 件，即使总库存仍是 20 件，也请标记。',
+  medusa:'List Medusa variants that lose their inventory link. If two variants share an item and one is unlinked, show just that variant.|请列出失去库存关联的 Medusa 规格。若两个规格共用一个库存项，只有一个解除关联，则只列出该规格。'
+};
+$('#customize').onclick = () => {
+  const panel = $('#brief');
+  panel.hidden = !panel.hidden;
+  $('#customize').setAttribute('aria-expanded',String(!panel.hidden));
+  $('#copied').textContent = '';
+};
+$('#copyBrief').onclick = async () => {
+  const block = $('#briefText'), text = block.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (block.textContent === text) $('#copied').textContent = t('Copied. Nothing sent.|已复制，尚未发送。');
+  } catch {
+    if (block.textContent !== text || $('#brief').hidden) return;
+    window.getSelection()?.selectAllChildren(block);
+    $('#copied').textContent = t('Copy the selected text manually.|请手动复制选中的文字。');
+  }
+};
 function language(chinese) {
   zh = chinese;
   document.documentElement.lang = zh ? 'zh-CN' : 'en';
@@ -934,10 +984,17 @@ function language(chinese) {
   document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));
   // Only synthetic values go in the public draft, even after files have been loaded.
   const requestTitle = t('Order Check · Split payments|订单核对 · 分笔付款');
-  const requestBody = t('Public enquiry. Use only fictional values. No files or contact details.|公开咨询，仅用虚构值，不附文件或联系方式。') +
+  const warning = t('Public enquiry. Use only fictional values. No files or contact details.|公开咨询，仅用虚构值，不附文件或联系方式。');
+  const issueURL = 'https://github.com/Lz020316/order-check/issues/new?title=';
+  const rule = t(exampleRules[mode === 'key' && keyExample ? keyExample : mode]);
+  $('#briefRule').textContent = rule;
+  $('#copied').textContent = '';
+  $('#publicBrief').href = issueURL + encodeURIComponent(t('CSV Key Diff · Custom rule|CSV 核对 · 定制规则')) +
+    '&body=' + encodeURIComponent(warning + '\n\n' + rule);
+  const requestBody = warning +
     '\n\n' + t('Example: order A totals $45. Two payments of $20 and $25 should match. A repeated payment ID should be flagged for review.|示例：订单 A 共 45 美元。两次付款 20 和 25 美元应匹配。相同付款流水号重复出现时应标记待核。') +
     '\n\n' + t('My rule for split payments or refunds: |我希望如何处理分笔付款或退款：');
-  $('#splitRequest').href = 'https://github.com/Lz020316/order-check/issues/new?title=' +
+  $('#splitRequest').href = issueURL +
     encodeURIComponent(requestTitle) + '&body=' + encodeURIComponent(requestBody);
   const names = mode==='orders' ? ['Orders|订单','Shipments|发货'] :
     mode==='parcels' ? ['Planned|计划装箱','Packed|实际装箱'] : ['Before|原表','After|新表'];
