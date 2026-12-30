@@ -88,6 +88,9 @@ svg{flex-shrink:0}
 #review{color:var(--lime)}
 .filters,.pager{padding:14px 22px}
 .filters{justify-content:flex-start}
+#code-note{flex-wrap:wrap;gap:4px 18px;padding:10px 20px;background:#eff7f4;font-size:14px}
+#code-note span{flex:1 1 320px}
+#code-note button{white-space:normal;text-decoration:underline;text-underline-offset:3px}
 #filter,#query{color:var(--ink)}
 #query{min-width:0;width:min(290px,40vw)}
 #shown{margin-left:auto}
@@ -230,6 +233,11 @@ li{margin:7px 0}
         <div><span data-i="Pairs to review|待核对项"></span><strong id="review">—</strong></div>
       </div>
     </div>
+    <div id="code-note" class="row" hidden>
+      <span data-i="Some SKUs on the same order differ only by leading zeros. Import them as text to keep them separate.|同一订单有商品编码仅前导零不同。请按文本导入，避免合并。"></span>
+      <button type="button" id="only-codes" class="text" data-i="Show SKUs|只看相关编码"></button>
+      <button type="button" id="code-request" class="text" aria-controls="request" data-i="Discuss import rules|咨询导入规则"></button>
+    </div>
     <div class="row filters" hidden>
       <select id="filter" aria-label="Status / 状态"></select>
       <input type="search" id="query" aria-label="Order or SKU / 订单号或商品编码" maxlength="160" autocomplete="off">
@@ -263,23 +271,28 @@ li{margin:7px 0}
       <a href="https://github.com/Lz020316/order-check#readme" target="_blank" rel="noopener noreferrer" data-i="Offline version and guide ↗|离线版与使用说明 ↗"></a>
     </div>
     <details id="request">
-      <summary data-i="Custom CSV checks · Duplicate check est. US$49|咨询 CSV 定制 · 发货明细查重预估 49 美元"></summary>
+      <summary><span data-i="Custom CSV checks|咨询 CSV 定制"></span><span id="repeat-price" data-i=" · Duplicate check est. US$49| · 发货明细查重预估 49 美元"></span></summary>
       <div class="draft">
         <div class="row">
           <label for="scenario" data-i="What should the check catch?|想查出什么问题？"></label>
           <select id="scenario">
             <option value="repeat" data-i="Repeated shipment lines|发货明细重复"></option>
             <option value="boxes" data-i="Right total, wrong box|总数正确，分箱有误"></option>
+            <option value="codes" data-i="SKUs with leading zeros|商品编码前导零"></option>
           </select>
         </div>
-        <div id="repeat">
+        <div id="repeat" data-title="Check repeated shipment line IDs|按明细编号检查重复发货行">
           <blockquote data-i="Order 104 has two rows of five mugs. With IDs L7 and L8, count ten mugs. With L7 twice, flag both rows even if quantities differ. Plates on L7 count separately.|订单 104 有两行杯子，每行 5 个。编号 L7、L8 合计 10 个。两行都用 L7 时，即使数量不同也要复核。盘子用 L7 则单独计数。"></blockquote>
           <a href="https://github.com/Lz020316/order-check/releases/tag/shipment-example-v1.0.0" target="_blank" rel="noopener noreferrer" data-i="See the six-row example ↗|查看六行发货明细示例 ↗"></a>
           <p data-i="US$49 estimate for an offline check of one CSV layout, including one retest. Export flagged rows and pause totals for affected order and SKU pairs. If a line ID must be unique across products, tell us. We agree on scope and price in writing first. The web tools stay free.|网页免费。定制一种 CSV 格式的离线查重预估 49 美元，含一次复测。导出可疑行，受影响的订单和商品组合暂停汇总。若明细编号跨商品也要唯一，请说明。开工前书面确认范围和价格。"></p>
         </div>
-        <div id="boxes" hidden>
+        <div id="boxes" hidden data-title="Check quantities per box|按箱核对数量">
           <blockquote data-i="Could you check our packing export against the plan, box by box? For example, order 001 calls for seven cups in box A and five in B. If we pack five in A and seven in B, flag both boxes even though the total is still twelve.|能按箱核对装箱计划和仓库导出的装箱明细吗？举个例子，订单 001 计划在 A 箱装 7 个杯子，B 箱装 5 个。如果实际 A 箱装了 5 个、B 箱装了 7 个，虽然总数仍是 12 个，也请标出这两箱。"></blockquote>
           <a href="csv-diff.html#parcels" target="_blank" rel="noopener noreferrer" data-i="Try the box comparison ↗|试算分箱示例 ↗"></a>
+        </div>
+        <div id="codes" hidden data-title="Keep seller SKUs distinct on import|导入时区分商品编码">
+          <blockquote data-i="Could you add a check before import? Order A-27 needs five of 001 and three of 1. If both codes become 1, stop the import and show the original rows, even if the total is still eight.|能否在导入前做一次检查？订单 A-27 需要 5 件 001 和 3 件 1。如果转换后两个编码都变成 1，即使总数仍是 8 件，也请暂停导入并列出原始行。"></blockquote>
+          <a href="https://github.com/xiaoruo008/LION-OS/pull/12" target="_blank" rel="noopener noreferrer" data-i="Open-source example · keeping seller codes as text ↗|开源案例 · 保留商品编码的文本类型 ↗"></a>
         </div>
         <p id="request-privacy" data-i="Sign in to review this example on GitHub. Submitting makes it public. Omit real data, files and contact details.|草稿只含虚构示例。登录 GitHub 后可预览，提交后公开。请勿填写真实数据、附文件或留下联系方式。"></p>
         <div class="row actions">
@@ -481,7 +494,7 @@ function roles(i){
   if(i===2) return [shipmentId,labels[0]];
   return [i===1&&linkMode.checked?shipmentId:labels[0],labels[1],labels[2+i]];
 }
-const filters={all:'All items|全部',issues:'To review|待核对',short:'Short|少发',over:'Over|多发',absent:'No shipment|缺发货记录',extra:'No order|缺订单记录',ok:'Matched|一致'};
+const filters={all:'All items|全部',issues:'To review|待核对',short:'Short|少发',over:'Over|多发',absent:'No shipment|缺发货记录',extra:'No order|缺订单记录',ok:'Matched|一致',zeros:'Leading zeros|前导零'};
 const errors={
   tooBig:'File exceeds 5 MB.|文件超过 5 MB。',
   tooWide:'Use at most 150 columns.|最多 150 列。',
@@ -618,6 +631,17 @@ function replaceAll(example){
   if(!example&&examples[location.hash])location.hash='';
   refresh();
 }
+function markSimilarCodes(items){
+  // Each row already represents one distinct order/SKU pair. Never convert identifiers to numbers.
+  const first=new Map();
+  for(const row of items){
+    if(!/^[0-9]+$/.test(row.sku))continue;
+    const key=JSON.stringify([row.order,row.sku.replace(/^0+(?=.)/,'')]);
+    const prior=first.get(key);
+    if(prior) prior.similar=row.similar=true;
+    else first.set(key,row);
+  }
+}
 function refresh(clearFilter=true){
   const [orders,ships,lookup]=inputs;
   aggregate(orders);
@@ -625,6 +649,11 @@ function refresh(clearFilter=true){
   aggregate(ships,linkMode.checked?lookup.data:null);
   const ready=orders.data&&ships.data;
   rows=ready?OrderData.match(orders.data,ships.data):null;
+  if(rows) markSimilarCodes(rows);
+  const hideCodes=!rows?.some(r=>r.similar);
+  $('#code-note').hidden=hideCodes;
+  $('#filter option[value=zeros]').hidden=hideCodes;
+  if(hideCodes && $('#filter').value==='zeros') $('#filter').value='all';
   const totals=ready?[rows.length,rows.reduce((n,r)=>n+r.expected,0),rows.reduce((n,r)=>n+r.sent,0),rows.filter(r=>r.state!=='ok').length]:null;
   ['pairs','ordered','shipped','review'].forEach((id,i)=>{
     const el=$('#'+id); el.textContent=ready?fmt(totals[i]):'—'; el.classList.toggle('long',el.textContent.length>10);
@@ -644,7 +673,7 @@ function refresh(clearFilter=true){
 }
 function filterReport(){
   const type=$('#filter').value, query=$('#query').value.toLowerCase().trim();
-  visible=(rows||[]).filter(r=> (type==='all'||r.state===type||type==='issues'&&r.state!=='ok')&&
+  visible=(rows||[]).filter(r=> (type==='all'||r.state===type||type==='issues'&&r.state!=='ok'||type==='zeros'&&r.similar)&&
       (r.order.toLowerCase().includes(query)||r.sku.toLowerCase().includes(query)));
   $('#shown').textContent=fmt(visible.length)+' / '+fmt(rows?.length||0)+t(rows?.length===1?' pair| 项':' pairs| 项');
   $('#export').disabled=!visible.length;
@@ -689,22 +718,34 @@ function download(name,data){
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 function showRequest(){
-  const boxes=$('#scenario').value==='boxes';
-  $('#repeat').hidden=boxes;
-  $('#boxes').hidden=!boxes;
+  const group=document.getElementById($('#scenario').value);
+  $('#repeat-price').hidden=group.id!=='repeat';
+  document.querySelectorAll('.draft [data-title]').forEach(item=>item.hidden=item!==group);
   const draft=new URL('https://github.com/Lz020316/order-check/issues/new');
-  const title=boxes ? 'Check quantities per box|按箱核对数量' : 'Check repeated shipment line IDs|按明细编号检查重复发货行';
   const prompt=t('Public draft. Fictional rows only. Please omit files and contact details.|公开草稿。请仅使用虚构数据，勿附文件或填写联系方式。');
   // Never build a public URL from the buyer's input, even after a failed import.
-  const example=t($(boxes ? '#boxes blockquote' : '#repeat blockquote').dataset.i);
-  draft.searchParams.set('title','Order Check · '+t(title));
+  const example=t(group.querySelector('blockquote').dataset.i);
+  draft.searchParams.set('title','Order Check · '+t(group.dataset.title));
   draft.searchParams.set('body',prompt+'\n\n'+example);
   $('#request-preview').href=draft.href;
   $('#copy-status').textContent='';
 }
 $('#scenario').onchange=showRequest;
+$('#only-codes').onclick=()=>{
+  $('#query').value='';
+  $('#filter').value='zeros';
+  filterReport();
+  $('#filter').focus();
+};
+$('#code-request').onclick=()=>{
+  $('#request').open=true;
+  $('#scenario').value='codes';
+  showRequest();
+  $('#scenario').focus();
+  $('#request').scrollIntoView({block:'start'});
+};
 $('#copy-request').onclick=async()=>{
-  const group=$('#boxes').hidden ? $('#repeat') : $('#boxes');
+  const group=document.getElementById($('#scenario').value);
   const message=group.querySelector('blockquote').textContent, chinese=zh;
   let result;
   try {
@@ -727,7 +768,7 @@ function locale(chinese){
   });
   const f=$('#filter'), before=f.value;
   f.replaceChildren(...Object.entries(filters).map(([v,k])=>new Option(t(k),v)));f.value=before||'all';
-  $('#query').placeholder=t('Search order or SKU|搜索订单号或商品编码');
+  $('#query').placeholder=t('Order or SKU|订单号或商品编码');
   $('#head').replaceChildren(...labels.map(label=>{const th=document.createElement('th');th.scope='col';th.textContent=t(label);return th}));
   refresh(false);
 }
@@ -758,6 +799,7 @@ function showReport(){
 $('#reset').onclick=()=>replaceAll();
 $('#query').oninput=filterReport;$('#filter').onchange=filterReport;
 for(const [id,step] of [['back',-1],['next',1]])$('#'+id).onclick=()=>{page+=step;render();$('.filters').scrollIntoView({block:'nearest'})};
+if(location.hash==='#sku') $('#scenario').value='codes';
 locale(navigator.language.toLowerCase().startsWith('zh'));
 if(location.hash==='#request') $('#request').open=true;
 if(examples[location.hash])replaceAll(examples[location.hash]);
