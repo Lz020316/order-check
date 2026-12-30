@@ -195,6 +195,8 @@ tbody td, tbody td:first-child,tbody td:nth-child(2){min-width:0;max-width:none;
 .field b,.line{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px}
 .field+.field{margin-top:7px}
 .field code{font:13px/1.4 ui-monospace,monospace}
+.cell-address{font:600 12px ui-monospace,monospace;color:var(--accent);margin-left:4px}
+#gridNote{font-size:13px;padding:0 20px 12px;margin:0}
 .line{margin:6px 0 0}
 .tag.changed{background:#fff0c8;color:#805108}
 .tag.same{background:#e8eeee;color:#3d565a}
@@ -293,6 +295,7 @@ details{margin:0}
       <select id="filter"></select><input id="query" type="search" autocomplete="off"><span id="shown"></span>
     </div>
     <div id="empty" class="empty"></div>
+    <p id="gridNote" hidden data-i="Cell addresses start at A1 in each table and skip blank lines. Line numbers refer to the original text.|单元格位置从两张表各自的 A1 表头起算，跳过空行。行号对应原始文本。"></p>
     <div class="table" hidden><table><thead><tr></tr></thead><tbody></tbody></table></div>
     <div class="row pager" hidden><button id="prev" data-i="Previous|上一页"></button><span id="page"></span><button id="next" data-i="Next|下一页"></button></div>
   </section>
@@ -757,6 +760,8 @@ function parse(item,i) {
       return;
     }
     const n = d.rows.length, width = d.header.length;
+    // Count parsed records, not physical text lines. A quoted cell can span lines.
+    if (mode==='key') d.rows.forEach((row,index) => { row.gridRow = index+2; });
     const count = mode==='medusa' ? n+t(n===1 ? ' inventory item| 个库存项' : ' inventory items| 个库存项')
       : mode==='stock' ? n+t(n===1 ? ' product| 个商品' : ' products| 个商品')
       : mode!=='key' ? n+t(n===1 ? ' order/SKU pair| 个订单商品组合' : ' order/SKU pairs| 个订单商品组合')
@@ -880,7 +885,13 @@ function filter() {
   page = 0;
   draw();
 }
-function field(cell,name,value) {
+function cellAddress(index,row) {
+  let letters = '';
+  for (let n=index+1; n>0; n=Math.floor((n-1)/26))
+    letters = String.fromCharCode(65+(n-1)%26)+letters;
+  return letters+row;
+}
+function field(cell,name,value,address) {
   const div = element('div',undefined,'field');
   if (mode==='stock' && name==='Suggested colour' && !value) value = t('Sold out|售罄');
   if (mode==='medusa' && name==='Linked variants' && value==='') value=t('No variant linked|未关联规格');
@@ -889,7 +900,9 @@ function field(cell,name,value) {
     title = name==='Item Id' ? '库存项编号' : name==='Linked variants' ? '关联规格' :
       name.replace(/^Location \[(.+)\] Stocked Quantity$/, '$1 · 库存数');
   } else if (zh && grouped()) title = (mode==='stock' ? stockNames : parcelNames)[name];
-  div.append(element('b',title));
+  const label = element('b',title);
+  if (address) label.append(' ',element('span',address,'cell-address'));
+  div.append(label);
   if (value === undefined || value === '') div.append(element('span',value === undefined ?
     t('No column|缺少此列') : t('Empty cell|空单元格'),'no-value'));
   else div.append(element('code',value));
@@ -902,7 +915,7 @@ function sourceRow(entry, header) {
   details.ontoggle = () => {
     if (!details.open) return;
     details.ontoggle = null;
-    header.forEach((name,index) => field(details,name,entry.fields[index]));
+    header.forEach((name,index) => field(details,name,entry.fields[index],cellAddress(index,entry.gridRow)));
   };
   return details;
 }
@@ -918,7 +931,10 @@ function renderRow(row) {
     if (!entry) { cell.append(element('span',t('No row|没有记录'),'no-value')); continue; }
     for (const c of shown) {
       const col = i ? c.r : c.l;
-      if (col !== undefined || row.status==='changed') field(cell,c.name,entry.fields[col]);
+      if (col === undefined && row.status!=='changed') continue;
+      const address = mode==='key' && row.status==='changed' && col!==undefined
+        ? cellAddress(col,entry.gridRow) : null;
+      field(cell,c.name,entry.fields[col],address);
     }
     if (mode==='key' && row.status==='changed') cell.append(sourceRow(entry,sides[i].data.header));
     else cell.append(element('span', t('Line |行 ')+entry.line,'line'));
@@ -933,7 +949,9 @@ function draw() {
   $('#empty').textContent = report ? t('No rows match this view.|当前筛选没有记录。') :
     t('Your results will appear here after both tables are ready.|两张表准备好后，结果将显示在这里。');
   const start = page*pageSize;
-  $('tbody').replaceChildren(...filtered.slice(start,start+pageSize).map(renderRow));
+  const visible = filtered.slice(start,start+pageSize);
+  $('#gridNote').hidden = mode!=='key' || !visible.some(row => row.status==='changed');
+  $('tbody').replaceChildren(...visible.map(renderRow));
   $('#shown').textContent = filtered.length+' / '+(report?.rows.length ?? 0)+t(' rows| 行');
   $('.pager').hidden = filtered.length<=pageSize;
   $('#page').textContent = (page+1)+' / '+Math.ceil(filtered.length/pageSize);
