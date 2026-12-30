@@ -26,7 +26,7 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 For private records, extract all six files to one folder and open `index.html` offline. From the top of the order comparison, open the carton worksheet, tracking number check, parcel pickup list, CNC bar stock calculator or Japanese parts checker. You can also open the [carton worksheet](https://lz020316.github.io/order-check/cartons.html) and [Japanese parts checker](https://lz020316.github.io/order-check/parts.html) in your browser without downloading the ZIP.
 
-**[Test a mixed-unit shipment in English and Chinese](https://lz020316.github.io/order-check/freight-eval.html)** · Calculate volume and weight, then open the answer to check for rounding errors. You can request a custom batch of fictional test cases on the page.
+**[Test a mixed-unit shipment in English and Chinese](https://lz020316.github.io/order-check/freight-eval.html)** · Calculate volume and weight, then open the answer to check for rounding errors. The [offline Excel checker](https://lz020316.github.io/order-check/carton-check.xlsx) compares reported totals with two carton types and flags a volume that matches early rounding. You can request a custom batch of fictional test cases on the page.
 
 **Checking Amazon seller-fulfilled orders?** [Open a fictional split shipment](https://lz020316.github.io/order-check/#amazon). Eight ordered, eight shipped. SKU 001 is one short and SKU 002 is one over. Click **Lines** on 001 to see both shipments.
 

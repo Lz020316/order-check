@@ -19,6 +19,8 @@ output,footer a{display:block;background:#0c373b;color:#dcfb79;border-radius:8px
 footer a{color:white}
 p{margin:12px 0}
 small{color:#506569}
+a[download]{display:flex;flex-wrap:wrap;gap:2px 12px;background:#e9f5f0;padding:12px 14px;border-radius:8px}
+@media(max-width:420px){th,td{word-break:keep-all}th{font-size:14px}td:nth-child(2){white-space:nowrap}}
 </style>
 <header><a href="./">Order Check</a><a href="cartons.html">Carton worksheet · 装箱计算器</a></header>
 <main>
@@ -44,6 +46,9 @@ small{color:#506569}
 <p>两种箱型的单箱体积分别是 0.03072 和 0.01573158144 立方米。分别乘以 12 和 5 后相加，得到 0.4472979072 立方米。总毛重为 39 + 19.277675725 = 58.277675725 千克。</p>
 <p>如果先对单箱体积舍入，12 × 0.031 + 5 × 0.016 = 0.452 立方米，报表上就会多出 5 升。</p>
 </details>
+<p><a href="carton-check.xlsx" download><span>Download Excel checker</span><span lang="zh">下载装箱核对表</span></a></p>
+<p>Compare your report with the shipment totals. Edit the yellow cells for one carton type in cm and kg and another in inches and pounds. The workbook runs offline without macros.</p>
+<p lang="zh">把报表合计填到第 7 行，修改两种箱型的黄色单元格，即可核对箱数、总体积和毛重。可离线使用，无需宏。</p>
 </section>
 <footer><strong>Need a paid batch of bilingual test cases?</strong><a href="https://github.com/Lz020316/order-check/issues/new?title=Custom+freight+evaluation+batch&amp;body=This+request+is+public.+Use+fictional+examples+only.+Omit+files%2C+private+data+and+contact+details.%0A%0ANumber+of+cases%3A%0ALanguages%3A%0AUnits+and+rounding+rules%3A%0AExpected+output+format%3A%0AIntended+use+%28internal+testing+or+redistribution%29%3A">Request a batch · 批量定制</a></footer>
 <p>Specify the case count, languages, output format and usage rights you need. The GitHub request is public. Use fictional data only.</p>
