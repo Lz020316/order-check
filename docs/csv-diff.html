@@ -153,6 +153,7 @@ li{margin:7px 0}
 .mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .mode label{font-weight:650;font-size:14px}
 .mode span{font-size:13px;color:var(--muted)}
+#migrationNote{margin-bottom:14px}
 #preset{font-weight:600;padding:5px 10px}
 textarea{height:137px;white-space:pre;overflow:auto;min-height:110px}
 .source{gap:10px}
@@ -241,6 +242,7 @@ details{margin:0}
     <span id="description"></span>
   </div>
   <p id="paymentNote" hidden data-i="Example · Orders on the left, payments on the right. Both total $150. Match by Order to spot two wrong amounts, one missing payment and one unmatched payment. Use one row per order in each file, with the same currency and decimal format.|示例 · 左侧订单、右侧付款，合计均为 150 美元。按 Order 核对，可找出两笔金额不符、一笔缺付款记录和一笔无对应订单的付款。每表每单一行，币种和小数格式须一致。"></p>
+  <p id="migrationNote" hidden data-i="Five fictional records before migration, five after. Match by External ID. Record 004 disappeared, 006 appeared, and 003 changed programs. The IDs 001 and 1 stayed separate.|迁移前后各有五条虚构记录。按 External ID 核对，004 消失，006 新增，003 的项目发生变化。001 和 1 仍是两条不同记录。"></p>
   <div id="sources" class="sources"></div>
   <template id="panel"><section class="source">
     <div class="row"><h2><span class="number"></span><label></label></h2>
@@ -276,11 +278,11 @@ details{margin:0}
   </aside>
   <div class="row footer">
     <details id="help"><summary data-i="File limits, matching and export|文件限制、比对规则与导出说明"></summary>
-      <p data-i="Each UTF-8 file can contain 25,000 data rows, 150 columns and 5 MB. Use unique, nonempty headers. Commas, tabs and semicolons are detected. Empty lines are skipped. Values are trimmed and case-sensitive. Quotes can enclose line breaks.|每份 UTF-8 文件最多 25,000 行数据、150 列和 5 MB。表头不能留空或重名。支持逗号、制表符和分号。忽略空行，去除单元格首尾空白，区分大小写，双引号内可换行。"></p>
+      <p data-i="Each UTF-8 file can contain 30,000 data rows, 150 columns and 5 MB. Use unique, nonempty headers. Commas, tabs and semicolons are detected. Empty lines are skipped. Values are trimmed and case-sensitive. Quotes can enclose line breaks.|每份 UTF-8 文件最多 30,000 行数据、150 列和 5 MB。表头不能留空或重名。支持逗号、制表符和分号。忽略空行，去除单元格首尾空白，区分大小写，双引号内可换行。"></p>
       <p data-i="Keys can have different names. Other columns match by exact header, so a renamed field appears as a removed column and a new one. An empty cell differs from a missing column. Source lines count from 1, including the header.|左右关键列可以不同名。其余各列按表头精确匹配，改名视为删列和新增列。空单元格与缺列不同。原始行号从 1 开始，含表头。"></p>
       <p data-i="Export includes every filtered row across all pages. IDs keep their zeros in the CSV. Import as text in spreadsheets. A leading apostrophe protects text that could run as a formula. No files or settings are sent to a server.|导出包含筛选后的所有页。CSV 文件保留编号前导零，请在表格软件中按文本导入。可能被当作公式的文本会加单引号。文件和设置不会发送至服务器。"></p>
     </details>
-    <a id="offline" hidden href="https://github.com/Lz020316/order-check/releases/download/v1.4.3/csv-key-diff.zip" data-i="Download offline tool + sample CSVs|下载离线工具和 CSV 样表"></a>
+    <a id="offline" hidden href="https://github.com/Lz020316/order-check/releases/download/csv-v1.2.0/csv-key-diff.zip" data-i="Download offline tool + sample CSVs|下载离线工具和 CSV 样表"></a>
     <a id="custom" href="https://github.com/Lz020316/order-check#custom-csv-checks" target="_blank" rel="noopener" data-i="Request a custom CSV check ↗|咨询 CSV 核对定制 ↗"></a>
   </div>
 </main>
@@ -314,7 +316,7 @@ const OrderData = (() => {
     }
     return [...counts].sort((a,b) => b[1]-a[1])[0][0];
   }
-  function read(input, side, linkShipments=false) {
+  function read(input, side, linkShipments=false, maxRows=MAX_ROWS) {
     if (input.length > 5000000) fail('tooBig');
     if (/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]/.test(input)) fail('invalidFile');
     const normalized = input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
@@ -343,7 +345,7 @@ const OrderData = (() => {
         if (c === '\n') {
           if (fields.some(Boolean) || (side==='table' && fields.length>1)) {
             if (rows.length && fields.length !== rows[0].fields.length) fail('width',start);
-            if (rows.length > MAX_ROWS) fail('tooMany',start);
+            if (rows.length > maxRows) fail('tooMany',start);
             rows.push({fields, line:start});
           }
           fields = []; start = ++line;
@@ -442,7 +444,7 @@ const KeyDiff = (() => {
   const csv = typeof module === 'undefined' ? OrderData : require('./compare.js');
 
   function table(text, orders, side) {
-    const data = csv.read(text, orders ? (side === 0 ? 'orders' : 'ships') : 'table');
+    const data = csv.read(text, orders ? (side === 0 ? 'orders' : 'ships') : 'table', false, 30000);
     if (!data) return null;
     const {header, rows} = data;
     if (header.includes('') || new Set(header).size !== header.length) throw new Error('headers');
@@ -603,6 +605,8 @@ const pageSize = 25;
 const labels = {all:'All rows|所有记录', changed:'Changed|变更', added:'Added|新增', removed:'Removed|移除', same:'Unchanged|未变'};
 const locationHeader = 'Item Id,Variant Id,Location [East] Stocked Quantity\n';
 const samples = {
+  migration:['External ID,Program\n001,Arts\n1,Science\n003,Design\n004,Law\n005,Trade',
+             'External ID,Program\n005,Trade\n1,Science\n003,Law\n001,Arts\n006,Music'],
   payments:['Order,USD\n001,45.00\n002,20.00\n003,35.00\n004,50.00',
             'Order,USD\n004,50.00\n001,40.00\n005,20.00\n003,40.00'],
   medusa:[locationHeader+'i_cup,v_blue,7\ni_box,,12', locationHeader+'i_cup,v_red,7\ni_box,,10\ni_cup,v_blue,7'],
@@ -623,7 +627,7 @@ const errors = {
   medusaConflict:'The same item has conflicting stock at a location. Check both lines.|同一库存项在同一仓库的数量不一致，请核对两行。',
   medusaVariant:'An item repeats with a missing or duplicate Variant Id. Check both lines.|同一库存项出现多行，规格编号为空或重复，请核对两行。',
   tooBig:'File exceeds 5 MB.|文件超过 5 MB。', tooWide:'Limit each file to 150 columns.|每份文件最多 150 列。',
-  tooLong:'A field exceeds 8,192 characters.|单元格超过 8,192 字符。', tooMany:'Limit each file to 25,000 rows.|数据行不能超过 25,000 行。',
+  tooLong:'A field exceeds 8,192 characters.|单元格超过 8,192 字符。', tooMany:'Limit each file to 30,000 rows.|数据行不能超过 30,000 行。',
   invalidFile:'Use one UTF-8 CSV or TSV file.|请选择一个 UTF-8 CSV 或 TSV 文件。',
   quote:'Check quotation marks.|请检查引号是否配对。', width:'Column count differs from the header.|列数与表头不符。',
   headers:'Give each column a unique, nonempty name.|请确保每列表头非空，且不重名。',
@@ -794,8 +798,9 @@ function refresh() {
     }
   }
   $('#sampleBadge').hidden = !example;
-  $('#splitInquiry').hidden = mode!=='key' || location.hash!=='#payments';
+  $('#splitInquiry').hidden = mode!=='key' || keyExample!=='payments';
   $('#paymentNote').hidden = !example || $('#splitInquiry').hidden;
+  $('#migrationNote').hidden = !example || mode!=='key' || keyExample!=='migration';
   renderPairs();
   compare();
 }
@@ -904,7 +909,7 @@ $('#export').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href),30000);
 };
 function fill(useSample) {
-  const sample = mode==='key' && location.hash==='#payments' ? samples.payments : samples[mode];
+  const sample = mode==='key' && keyExample ? samples[keyExample] : samples[mode];
   sides.forEach((item,i) => {
     resetSource(item);
     item.area.value = useSample ? sample[i] : '';
@@ -967,12 +972,13 @@ $('#preset').onchange = () => {
 $('#en').onclick = () => language(false);
 $('#zh').onclick = () => language(true);
 $('#offline').hidden = location.protocol === 'file:';
+const keyExample = ['#payments','#migration'].includes(location.hash) ? location.hash.slice(1) : '';
 if (location.hash==='#stock') mode = 'stock';
 if (location.hash==='#parcels') mode = 'parcels';
 if (location.hash==='#medusa') mode = 'medusa';
 $('#preset').value = mode;
 language(false);
-if ((grouped() || location.hash==='#payments') && sides.every(item => !item.area.value)) fill(true);
+if ((grouped() || keyExample) && sides.every(item => !item.area.value)) fill(true);
 
 </script>
 </body>

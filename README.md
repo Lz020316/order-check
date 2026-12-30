@@ -16,7 +16,9 @@ Both files total 40 items. Select **To review** to see the four discrepancies. T
 
 **[Medusa inventory · seven cups or fourteen?](https://lz020316.github.io/order-check/csv-diff.html#medusa)** Linking a second variant repeats the same seven cups on [two export rows](https://github.com/medusajs/medusa/blob/v2.25.5/integration-tests/http/__tests__/inventory/admin/inventory-export.spec.ts#L362-L384). Choose **Only variant links changed** to isolate the cup. The box count really fell from 12 to 10. Match on `Item Id` and compare only the linked `Variant Id` values and each `Location [name] Stocked Quantity`. Quantities are compared as trimmed text. Conflicting balances flag both source lines and block export.
 
-**[Download CSV Key Diff and four sample CSVs](https://github.com/Lz020316/order-check/releases/download/v1.4.3/csv-key-diff.zip)** · Open `START.txt` for two offline exercises. Check the Medusa example, then match stock across two warehouses. Two linked variants share 50 cups. The West warehouse shows two fewer boxes. Try changing a single 50 to 51 to see which rows disagree.
+**[Check a migration with equal row counts](https://lz020316.github.io/order-check/csv-diff.html#migration)** · Both exports have five fictional records. Match by External ID to find the missing ID, the new ID and the program change. CSV Key Diff compares up to 30,000 data rows per file, with a limit of 5 MB and 150 columns. It flags duplicate keys for review and leaves the source files unchanged.
+
+**[Download CSV Key Diff and six sample CSVs](https://github.com/Lz020316/order-check/releases/download/csv-v1.2.0/csv-key-diff.zip)** · Open `START.txt` for three offline exercises. Compare two 30,000-row migration files, check the Medusa example, then match stock across two warehouses. Two linked variants share 50 cups. The West warehouse shows two fewer boxes. Try changing a single 50 to 51 to see which rows disagree.
 
 **[Download the six Order Check tools](https://github.com/Lz020316/order-check/releases/latest/download/order-check.zip)** · [Release notes](https://github.com/Lz020316/order-check/releases/latest)
 
@@ -125,7 +127,9 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 [Medusa 库存里，杯子是 7 只还是 14 只？](https://lz020316.github.io/order-check/csv-diff.html#medusa) 多关联一个商品规格，导出表里就多了一行相同的 7 只。切换中文，筛选“仅规格关联变化”即可单独看到杯子。箱子库存则确实从 12 个降至 10 个。工具按 `Item Id` 匹配，只核对关联的 `Variant Id` 和各仓的 `Location [name] Stocked Quantity`。数量去除首尾空格后按文本比对。同一库存项在同一仓库的记录冲突时，会提示原始行号并暂停导出。
 
-[下载 CSV 比对工具和四张样表](https://github.com/Lz020316/order-check/releases/download/v1.4.3/csv-key-diff.zip)，解压后看 `START.txt`。先试 Medusa 样表，再按两列匹配仓库库存。两个规格共用 50 只杯子，西仓的箱子少了两个。把其中一个 50 改成 51，就能看到哪两行冲突。
+[核对两张行数一样的迁移表](https://lz020316.github.io/order-check/csv-diff.html#migration) · 两张表各有五条虚构记录。按 External ID 核对，找出消失的编号、新增的编号和发生变化的项目。CSV 关键列比对每份文件最多支持 30,000 行数据、5 MB 和 150 列。重复编号会提示复查，原文件保持不变。
+
+[下载 CSV 比对工具和六张样表](https://github.com/Lz020316/order-check/releases/download/csv-v1.2.0/csv-key-diff.zip)，解压后看 `START.txt`。可先核对两张各 30,000 行的迁移表，再试 Medusa 和按两列匹配仓库库存。两个规格共用 50 只杯子，西仓的箱子少了两个。把其中一个 50 改成 51，就能看到哪两行冲突。
 
 [两张表都是 150 美元，哪几单有问题？](https://lz020316.github.io/order-check/csv-diff.html#payments) 这组虚构订单中，002 缺付款记录，005 只有付款。选择“变更”可导出一笔少 5 美元、一笔多 5 美元的金额差异。每张表每个订单一行，币种和小数格式一致。分笔付款和退款须另行核对。
 
