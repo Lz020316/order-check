@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Fill a product template by SKU · Order Check</title>
+<meta name="description" content="Fill empty cells from a product catalog. Check duplicates, missing values and conflicts by SKU, then save a CSV with a separate cell-by-cell record. Local and offline.">
+<style>:root{--ink:#102f35;--muted:#50696a;--line:#cfddda;--base:#f2f6f4;--accent:#08685f;--deep:#0c373b;--lime:#dcfb79}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--base);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif;color:var(--ink)}
+.shell{width:min(1120px,92%);margin:auto}
+.row,button,.brand,.languages,.actions,h2,nav,.privacy{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between}
+header .row{border-bottom:1px solid var(--line);padding:16px 0;gap:24px}
+.brand{font-size:21px;letter-spacing:-.6px;font-weight:750}
+nav{margin-left:auto;gap:22px}
+a,.text{color:var(--accent);font-size:14px;text-decoration:none;font-weight:600}
+a:hover,.text:hover{text-decoration:underline}
+small{font-size:10px;border:1px solid var(--line);padding:2px 4px;border-radius:4px}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,input{font-size:14px;border:1px solid #bfd0cb;background:white;border-radius:8px;padding:8px 13px;min-height:38px}
+button,select,summary{cursor:pointer}
+button{font-weight:600;justify-content:center;line-height:1.35;white-space:nowrap}
+button:disabled{opacity:.56;cursor:default}
+button:enabled:hover{border-color:var(--accent);background:#e1efeb}
+:focus-visible{outline:3px solid #cc7a08;outline-offset:2px}
+.languages{gap:2px;background:#e0ebe7;border-radius:9px;padding:3px}
+.languages button{border:0;font-size:13px;background:none;min-height:30px;padding:5px 11px}
+.languages [aria-pressed=true]{color:white;background:var(--deep);pointer-events:none}
+.languages button[aria-pressed=true]:enabled:hover{color:white;background:var(--deep)}
+.intro{margin:28px 0 22px;gap:16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.04em;line-height:1.16}
+p{color:var(--muted);margin-top:8px}
+#sample{background:var(--accent);border-color:var(--accent);color:white}
+#sample:hover{background:var(--deep)}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.source,.report{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 5px #042c3304}
+.source{padding:14px 18px;display:flex;flex-direction:column;gap:11px;container-type:inline-size}
+.source.drag{background:#eaf7dd;outline:2px dashed var(--accent)}
+h2{font-size:18px;letter-spacing:-.02em}
+.number{font-size:12px;background:#e1f2eb;color:var(--accent);padding:4px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.upload{color:var(--accent);gap:6px;min-height:34px;padding:6px 11px;font-size:13px}
+textarea{display:block;width:100%;resize:vertical;min-height:93px;height:119px;padding:10px 12px;tab-size:12;border:1px dashed #a6bcb8;border-radius:9px;background:#f7faf9;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+textarea::placeholder,input::placeholder{color:#677e7d;opacity:1}
+textarea:focus{border-style:solid}
+.status,.under,.filters,.pager,details{font-size:13px;color:var(--muted)}
+.status{min-height:19px;overflow-wrap:anywhere}
+.error{color:#9f3619;font-weight:600}
+.mapping{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mapping label{font-size:12px;color:var(--muted);font-weight:600}
+.mapping select{display:block;width:100%;font-size:13px;color:var(--ink);padding:4px;margin-top:3px;min-height:32px}
+.link-toggle{display:flex;align-items:center;gap:8px;width:fit-content;cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;margin:12px 2px 0}
+#link-mode{accent-color:var(--accent);min-height:0;width:17px;height:17px;flex:none;margin:0;cursor:pointer}
+#lookup p{font-size:14px;margin:6px 2px 12px}
+#lookup .mapping{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lookup textarea{height:95px}
+.under{margin:8px 2px 14px}
+.privacy{gap:6px}
+svg{flex-shrink:0}
+.text{padding:3px 0;border:none;background:none;font-size:13px}
+.text:enabled:hover{background:none}
+.report{overflow:hidden}
+.banner{background:var(--deep);padding:19px 24px 23px;color:white}
+.report-title{justify-content:flex-start}
+.report-title h2{font-size:20px}
+#sampleBadge{font-size:12px;color:#d5e6e5;border:1px solid #69908e;padding:3px 8px;border-radius:6px}
+#export{margin-left:auto;background:var(--lime);border-color:var(--lime);color:var(--deep)}
+#export:enabled:hover{background:#ecffae}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;gap:16px}
+.totals div{min-width:0}
+.totals div+div{border-left:1px solid #426569;padding-left:24px}
+.totals span{display:block;font-size:14px;color:#cae2de}
+.totals strong{display:block;font-size:clamp(22px,2.5vw,34px);font-variant-numeric:tabular-nums;line-height:1.23;letter-spacing:-.02em;overflow-wrap:anywhere}
+.totals strong.long{font-size:18px}
+#review{color:var(--lime)}
+.filters,.pager{padding:14px 22px}
+.filters{justify-content:flex-start}
+#filter,#query{color:var(--ink)}
+#query{min-width:0;width:min(290px,40vw)}
+#shown{margin-left:auto}
+.empty{text-align:center;padding:30px 13px;color:var(--muted)}
+.table{overflow:auto}
+.table:focus-visible{outline-offset:-3px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:11px 14px;text-align:left;border-top:1px solid #e0e9e6}
+th{background:#f6f9f8;color:var(--muted);font-size:12px;font-weight:600}
+th:first-child,td:first-child{padding-left:24px}
+th:last-child,td:last-child{padding-right:24px}
+td:first-child,td:nth-child(2){white-space:normal;overflow-wrap:anywhere;min-width:113px;max-width:240px}
+td:nth-child(n+3):nth-child(-n+5),th:nth-child(n+3):nth-child(-n+5){text-align:right;font-variant-numeric:tabular-nums}
+td:last-child,th:last-child{text-align:right}
+tr.entry{cursor:pointer}
+tr.entry:hover,tr.entry:focus-within{background:#f6faf7}
+.tag{display:inline-block;font-weight:600;padding:3px 8px;border-radius:6px;background:#ffe8dc;color:#963818;font-size:12px}
+.ok{background:#def3e9;color:#19644f}
+.over,.extra{background:#fff0c8;color:#805108}
+.inspect{margin-left:auto;color:var(--accent);padding:4px 8px;min-height:30px;font-size:13px}
+.trace td{background:#eff7f4;padding:13px 24px;white-space:normal;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+.pager{border-top:1px solid var(--line)}
+details{margin:20px 0 36px;max-width:850px}
+summary{font-weight:600;color:var(--accent);font-size:14px}
+li{margin:7px 0}
+@media(max-width:800px){
+ .intro{align-items:flex-start;flex-direction:column;margin:22px 0 16px}
+ .sources{grid-template-columns:minmax(0,1fr);gap:12px}
+ .source{padding:14px;gap:9px}
+ textarea{height:99px}
+ .totals div+div{padding-left:14px}
+}
+@media(max-width:620px){
+ header .row{gap:10px;flex-wrap:wrap;padding:12px 0}
+ nav{order:3;flex-basis:100%;margin:0}
+ .under{align-items:flex-start;flex-direction:column;gap:0;margin-bottom:5px}
+ .banner{padding:16px}
+ .report-title{gap:7px;flex-wrap:wrap}
+ .report-title h2{font-size:17px}
+ #export{font-size:13px;padding:7px;gap:5px}
+ #sampleBadge{order:3;flex-basis:100%;padding:0;border:0}
+ .totals{grid-template-columns:1fr 1fr;gap:12px}
+ .totals div:nth-child(3){border:0;padding:0}
+ .totals span{font-size:13px}
+ .filters{flex-wrap:wrap;padding:12px}
+ #filter,#query{font-size:13px;padding:5px 7px}
+ #query{flex:1;width:100%;min-width:110px}
+ #shown{width:100%}
+ .table{overflow:visible}
+ table,tbody{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tr.entry{display:grid;grid-template-columns:1fr 1fr 1fr;padding:12px 14px;gap:11px;border-top:1px solid var(--line)}
+ .entry td{display:block;padding:0;border:0;min-width:0;max-width:none;white-space:normal;text-align:left!important;overflow-wrap:anywhere}
+ .entry td:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}
+ .entry td:first-child{grid-column:1/3}
+ .entry td:nth-child(2){grid-column:3}
+ .entry td:nth-child(6){grid-column:1/3;align-self:center}
+ .entry td:nth-child(n+6):before{content:none}
+ .trace,.trace td{display:block;max-width:none!important}
+ .pager{padding:12px}
+ .pager button{padding:6px 9px;font-size:13px}
+}
+@container (max-width:440px){
+ #lookup .mapping,.mapping{grid-template-columns:1fr;gap:6px}
+ .mapping label{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}
+ .mapping select{margin:0}
+}
+
+.brand svg{width:26px;height:26px}
+.local{color:var(--accent);font-weight:600;font-size:13px}
+.local:before{display:inline-block;width:8px;height:8px;border-radius:50%;background:#15946e;content:"";margin-right:7px}
+.intro,.actions,.control{flex-wrap:wrap}
+.intro p{max-width:775px}
+.actions{gap:8px}
+.source{gap:10px}
+textarea{height:171px;tab-size:10;white-space:pre;font:13px/1.6 ui-monospace,monospace}
+.source h2{font-size:17px}
+.map{display:flex;gap:14px;flex-wrap:wrap;margin:17px 0;align-items:flex-end}
+.map label{flex:1 1 165px;min-width:0;max-width:100%;font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.map select{display:block;width:100%;margin-top:5px;min-width:0;padding:6px}
+.map small{font:inherit;color:var(--muted);border:0;font-weight:400}
+#mapping{display:contents}
+#message{color:#9f3619;font-weight:600;white-space:pre-wrap}
+#message:not(:empty){margin:15px 0}
+.control{padding:20px;background:var(--deep);color:white;gap:14px}
+.counts{display:flex;gap:25px;align-items:center}
+.counts span{display:flex;gap:8px;align-items:baseline;font-weight:500;font-size:14px}
+.counts b{font-size:28px;line-height:1.25;font-variant-numeric:tabular-nums}
+#filled{color:var(--lime)}
+#holds{color:#ffcd94}
+.control button{color:var(--deep)}
+#output{background:var(--lime);border-color:var(--lime)}
+#output:hover{background:#ecffbb}
+#review{color:var(--ink);padding:15px 20px;flex-wrap:wrap}
+#review label{font-size:14px;display:flex;align-items:center;gap:6px}
+input[type=checkbox]{min-height:0;accent-color:var(--accent);width:15px;height:15px}
+.tag.FILL{background:#ddf3e6;color:#085e47}
+.tag.KEEP{background:#ecf0ef;color:#476064}
+table{table-layout:fixed}
+table tr th,table tr td{white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top;text-align:left!important}
+th:first-child{width:12%}th:nth-child(2){width:16%}th:nth-child(3){width:11%}th:nth-child(4){width:24%}
+.cell{display:block;white-space:pre-wrap}
+.cell+.cell{margin-top:4px}
+.cell b{font:600 12px ui-monospace,monospace;color:var(--accent);padding-right:8px}
+.info{margin:12px 0 18px;font-size:13px;line-height:1.65}
+#more{margin:12px auto}
+footer{margin:22px 0 40px;border-top:1px solid var(--line);padding-top:17px;flex-wrap:wrap}
+@media(max-width:800px){
+  textarea{height:112px}
+  .control{padding:15px}
+}
+@media(max-width:680px){
+  table,tbody{display:block}
+  thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #results tr{display:grid;grid-template-columns:1fr 1fr 78px;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+  #results td{padding:0;border:0;display:block;min-width:0;max-width:none}
+  #results td:nth-child(n+4){grid-column:1/-1}
+  #results td:before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}
+  .counts{width:100%;gap:12px;justify-content:space-between}
+  .counts span{gap:4px;font-size:13px}
+  .counts b{font-size:22px}
+  .map label{flex:1 1 132px}
+  .control button{font-size:13px;padding:8px 9px}
+  .local{font-size:12px}
+}
+</style>
+<header><div class="shell row">
+<a href="./" class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><rect fill="#08685f" width="28" height="28" rx="7"/><path d="M6 14l5 5L22 8" fill="none" stroke="#dcfb79" stroke-width="3"/></svg>Order Check</a>
+<span class="local">Local processing</span>
+</div></header>
+<main class="shell">
+<section class="row intro">
+<div><h1>Fill a template by SKU</h1>
+<p>Put the SKU first in both tables. Choose which fields to fill. One conflict holds the entire row for review.</p></div>
+<div class="actions"><button id="sample">Load example</button><button id="clear">Clear both</button></div>
+</section>
+<div class="sources">
+<section class="source"><div class="row"><h2><span class="number">01</span><label for="catalog">Catalog</label></h2>
+<button class="upload" data-for="catalog" aria-label="Open file for catalog">Open file</button></div>
+<textarea id="catalog" spellcheck="false" placeholder="Paste source rows with headings"></textarea></section>
+<section class="source"><div class="row"><h2><span class="number">02</span><label for="template">Template</label></h2>
+<button class="upload" data-for="template" aria-label="Open file for template">Open file</button></div>
+<textarea id="template" spellcheck="false" placeholder="Paste requested rows with headings"></textarea></section>
+</div>
+<input type="file" id="file" hidden accept=".csv,.tsv">
+<p class="info"><strong id="exampleNote">Fictional example.</strong> Paste cells with headers or open UTF-8 CSV / TSV. Up to 5,000 rows and 25 columns per table. Keep leading zeros, spaces and case exactly as supplied. No upload.</p>
+<div class="map"><div id="mapping"></div><button id="check">Check rows</button></div>
+<p id="message" role="alert"></p>
+<section class="report" hidden>
+<div class="row control">
+<div class="counts" role="status">
+<span><b id="filled"></b> to fill</span><span><b id="kept"></b> unchanged</span><span><b id="holds"></b> on hold</span>
+</div>
+<div class="actions"><button id="output">Save filled CSV</button><button id="audit">Save audit CSV</button></div>
+</div>
+<div class="row" id="review"><h2>Row review</h2><label><input id="held" type="checkbox">Only holds</label></div>
+<table><thead><tr><th>Template row</th><th>SKU</th><th>Action</th><th>Fields or reason</th><th>Catalog → template</th></tr></thead><tbody id="results"></tbody></table>
+<p hidden class="info" id="none">No rows on hold.</p>
+<button hidden id="more">Show more</button>
+</section>
+<p class="info">Only empty cells are filled. A missing source value or duplicate SKU holds the whole row. Held rows stay as supplied. Both CSVs include all rows, regardless of the filter. Cell references start at A1 in the pasted tables. The audit lists the original, source and output values. Image links are copied as text and never fetched.</p>
+<details><summary>Using the results in Excel</summary>
+<p>Import the CSV as text to retain leading zeros. Values that could start a spreadsheet formula are prefixed with an apostrophe in both downloads. Use the audit to copy approved values into a separate working copy. CSV files do not carry formulas, formatting or dropdowns. Never replace a workbook with the CSV.</p>
+</details>
+<footer class="row"><a href="csv-diff.html#photos">Compare two photo lists →</a><a rel="noreferrer" href="https://github.com/Lz020316/order-check/issues/new?title=Template%20fill%20rule&amp;body=With%20a%20fictional%20SKU%20and%20made-up%20fields%2C%20the%20rule%20I%20need%20is%20">Suggest a rule with fictional data on GitHub ↗</a></footer>
+</main>
+<script>/* One source row represents one quantity movement, including split shipments. */
+const OrderData = (() => {
+  const MAX_ROWS = 25000, MAX_FIELDS = 150, MAX_UNITS = 999999999;
+  const aliases = [
+    ['order','orderno','ordernumber','orderid','incrementid','orderreference','salesorder','po','pono','ponumber','订单','订单号','订单编号','销售单号','订单号码','订单id','注文番号'],
+    ['sku','sellersku','item','productcode','itemcode','itemsku','variant sku','partnumber','partno','货号','产品编号','产品编码','商品编码','商家编码','商品sku','物料编码','品番'],
+    ['qty','quantity','units','count','数量','件数','個数']
+  ];
+  const shipmentIds = ['shipmentid','shipmentnumber','shipmentno','warehouseshipmentid','发货单号','仓库发货单号','出库单号'];
+  const quantityAliases = {
+    orders:['ordered','orderedqty','qtyordered','orderedquantity','quantityordered','quantitypurchased','orderqty','订购','下单数量','订购数量','订单数量','订购量','受注数'],
+    ships:['shipped','shippedqty','qtyshipped','shippedquantity','quantityshipped','shippedunits','dispatchqty','发货','发货数量','已发货数量','已发数量','发货量','发货数','出荷数']
+  };
+  const shopifyOrder = ['name','lineitemsku','lineitemquantity'];
+  const norm = s => s.toLowerCase().replace(/[\s_#.\-]/gu, '');
+  function fail(code, row) { throw Object.assign(new Error(code), {code, row}); }
+  // Ignore separators inside quotes when detecting the first record's format.
+  function delimiter(text) {
+    const counts = new Map([['\t',0],[',',0],[';',0]]);
+    let quoted = false;
+    for (const c of text) {
+      if (c === '"') quoted = !quoted;
+      if (quoted) continue;
+      if (c === '\n') break;
+      if (counts.has(c)) counts.set(c,counts.get(c)+1);
+    }
+    return [...counts].sort((a,b) => b[1]-a[1])[0][0];
+  }
+  function read(input, side, linkShipments=false, maxRows=MAX_ROWS) {
+    if (input.length > 5000000) fail('tooBig');
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]/.test(input)) fail('invalidFile');
+    const normalized = input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    const first = normalized.search(/[^ \t\n]/);
+    if (first < 0) return null;
+    const begin = normalized.lastIndexOf('\n',first)+1;
+    const preserve = side === 'template';
+    if (preserve && begin) fail('width',1);
+    const text = normalized.slice(begin);
+    const sep = delimiter(text), rows = [];
+    let line = 1;
+    for (let i=0;i<begin;i++) if(normalized[i]==='\n') line++;
+    let start = line, fields = [], part = '', quoted = false, afterQuote = false;
+    for (let i=0;i<=text.length;i++) {
+      const c = i === text.length ? '\n' : text[i];
+      if (quoted) {
+        if (c === '"') {
+          if (text[i+1] === '"') { part += '"'; i++; }
+          else { quoted = false; afterQuote = true; }
+        } else {
+          if (c === '\n') line++;
+          part += c;
+        }
+      } else if (c === sep || c === '\n') {
+        fields.push(preserve ? part : part.trim());
+        part = ''; afterQuote = false;
+        if (fields.length > MAX_FIELDS) fail('tooWide',start);
+        if (c === '\n') {
+          if (fields.some(Boolean) || (side==='table' && fields.length>1) || (preserve && (i < text.length || fields.length>1))) {
+            if (rows.length && fields.length !== rows[0].fields.length) fail('width',start);
+            if (rows.length > maxRows) fail('tooMany',start);
+            rows.push({fields, line:start});
+          }
+          fields = []; start = ++line;
+        }
+      } else if (afterQuote) {
+        if (preserve || !/\s/.test(c)) fail('quote',start);
+      } else if (c === '"') {
+        if (preserve ? part : part.trim()) fail('quote',start);
+        part=''; quoted=true;
+      } else part+=c;
+      if (part.length > 8192) fail('tooLong',start);
+    }
+    if (quoted) fail('quote',start);
+    if (!rows.length) return null;
+    const header = rows.shift().fields;
+    if (side==='table' || preserve) return {header, rows};
+    if (side==='links' && header.length<2) fail('needLinks');
+    if (side!=='links' && header.length<3) fail('needCols');
+    if (!rows.length) fail('empty');
+    // Only Shopify's complete order header makes "Name" an order number.
+    const keys = header.map(norm);
+    const shopify = side==='orders' && shopifyOrder.every(key=>keys.includes(key));
+    const fieldsByRole = side==='links' ? [shipmentIds, aliases[0]] :
+      side==='ships' && linkShipments ? [shipmentIds, aliases[1], aliases[2]] : aliases;
+    const columns = fieldsByRole.map((names,j) => {
+      const set = new Set((j===2 ? names.concat(quantityAliases[side]) : names).map(norm));
+      if (shopify) set.add(shopifyOrder[j]);
+      const matches = keys.flatMap((key,i)=>set.has(key) ? [i] : []);
+      return matches.length===1 ? matches[0] : -1;
+    });
+    return {header, columns, rows};
+  }
+  function validateColumns(source, count) {
+    const cols = source.columns;
+    if (cols.length !== count || cols.some(c=>!Number.isInteger(c)||c<0||c>=source.header.length)) fail('mapping');
+    if (new Set(cols).size !== count) fail('duplicate');
+    return cols;
+  }
+  function identifiers(a,b,line) {
+    if (!a || !b || /[\r\n\t]/.test(a+b)) fail('missingId',line);
+    if (a.length>160 || b.length>160) fail('longId',line);
+  }
+  function shipmentOrders(source) {
+    const [idCol,orderCol]=validateColumns(source,2);
+    const links=new Map();
+    for (const {fields,line} of source.rows) {
+      const id=fields[idCol], order=fields[orderCol];
+      identifiers(id,order,line);
+      if (links.has(id) && links.get(id)!==order) fail('conflict',line);
+      links.set(id,order);
+    }
+    return links;
+  }
+  function aggregate(source,links) {
+    const cols=validateColumns(source,3);
+    if (/^\d+$/.test(source.header[cols[2]])) fail('header');
+    const items = new Map();
+    for (const {fields,line} of source.rows) {
+      const [reference,sku,raw] = cols.map(c=>fields[c]);
+      identifiers(reference,sku,line);
+      const order=links ? links.get(reference) : reference;
+      if (!order) fail('unlinked',line);
+      if (!/^\d+$/.test(raw) || Number(raw)>MAX_UNITS) fail('badQty',line);
+      const id=JSON.stringify([order,sku]);
+      if (!items.has(id)) items.set(id,{order,sku,qty:0,lines:[]});
+      const item=items.get(id);
+      item.qty+=Number(raw);
+      item.lines.push(line);
+    }
+    return items;
+  }
+  function match(orders,ships) {
+    const result=[];
+    for (const key of new Set([...orders.keys(),...ships.keys()])) {
+      const a=orders.get(key), b=ships.get(key);
+      const {order,sku}=a||b, expected=a?.qty??0, sent=b?.qty??0, delta=sent-expected;
+      const state=!a?'extra':!b?'absent':delta<0?'short':delta>0?'over':'ok';
+      result.push({order,sku,expected,sent,delta,state,left:a?.lines||[],right:b?.lines||[]});
+    }
+    return result.sort((a,b)=>Number(a.state==='ok')-Number(b.state==='ok'));
+  }
+  function csv(records) {
+    const escape = value => {
+      if (typeof value === 'number') return String(value);
+      const s=String(value);
+      const prefix = /^[\s\u200b-\u200f\u202a-\u202e\u2060\ufeff]*[=+@\-＝＋＠－]/u.test(s) ? "'" : '';
+      return '"'+prefix+s.replaceAll('"','""')+'"';
+    };
+    return '\uFEFF'+records.map(r=>r.map(escape).join(',')).join('\r\n')+'\r\n';
+  }
+  return {read,aggregate,shipmentOrders,match,csv};
+})();
+if (typeof module!=='undefined') module.exports=OrderData;
+
+const TemplateFill = (() => {
+  const csv = typeof module === 'undefined' ? OrderData : require('./compare.js');
+
+  function parse(text) {
+    const table = csv.read(text, 'template', false, 5000);
+    if (!table?.rows.length) throw new Error('Include a header and at least one item.');
+    const labels = table.header.map(h => h.trim());
+    if (labels.length < 2 || labels.length > 25) throw new Error('Include a SKU and 1 to 24 fields.');
+    if (table.header.some(h=>h.length>80)) throw new Error('Limit headings to 80 characters.');
+    if (labels.includes('') || new Set(labels).size !== labels.length)
+      throw new Error('Give every column a unique, nonempty heading.');
+    return table;
+  }
+
+  function index(table) {
+    const bySku = new Map();
+    table.rows.forEach(({fields}, i) => {
+      const sku = fields[0];
+      if (!bySku.has(sku)) bySku.set(sku, []);
+      bySku.get(sku).push(i);
+    });
+    return bySku;
+  }
+
+  function fill(source, target, columns) {
+    if (columns.length !== target.header.length - 1 ||
+        Array.from(columns).some(i => !Number.isInteger(i) || i < 0 || i >= source.header.length) ||
+        !columns.some(Boolean)) throw new Error('Choose at least one source field.');
+    const picked = columns.filter(Boolean);
+    if (new Set(picked).size !== picked.length) throw new Error('Use each catalog field only once.');
+    const catalog = index(source), requests = index(target);
+    return target.rows.map(({fields}, row) => {
+      const sku = fields[0], matches = catalog.get(sku) || [];
+      const hold = note => ({status:'HOLD', fields, note, row, matches, changed:[]});
+      if (!sku.trim()) return hold('Missing SKU');
+      if (requests.get(sku).length > 1) return hold('Duplicate template SKU');
+      if (!matches.length) return hold('SKU not found');
+      if (matches.length > 1) return hold('Duplicate catalog SKU');
+
+      const record = source.rows[matches[0]].fields;
+      const output = fields.slice(), changed = [], problems = [];
+      columns.forEach((from, i) => {
+        if (!from) return;
+        const dest = i+1, name = target.header[dest], value = record[from];
+        if (!value.trim()) problems.push(name+' missing in catalog');
+        else if (fields[dest] === '') {
+          output[dest] = value;
+          changed.push(name);
+        } else if (fields[dest] !== value) problems.push(name+' conflicts');
+      });
+      if (problems.length) return hold(problems.join(' · '));
+      return {status:changed.length ? 'FILL' : 'KEEP', fields:output, row, matches, changed,
+              note:changed.length ? changed.join(' · ') : 'Already matches'};
+    });
+  }
+
+  // Letters refer to the supplied tables, with the header in row 1.
+  function audit(source, target, columns, result) {
+    const records = [['SKU','Decision','Template cell','Field','Catalog cell','Current','Source','Output','Reason']];
+    for (const {status, row, matches, fields, note} of result) {
+      const previous = target.rows[row].fields;
+      if (matches.length !== 1 || !previous[0].trim() || note === 'Duplicate template SKU') {
+        records.push([previous[0],status,'A'+(row+2),target.header[0],
+          matches.length > 8 ? matches.length+' matches' : matches.map(r=>'A'+(r+2)).join(' '),previous[0],'',previous[0],note]);
+        continue;
+      }
+      const src = matches[0];
+      const first = columns.findIndex(Boolean);
+      columns.forEach((from,i) => {
+        if (!from) return;
+        const dest = i+1, original = previous[dest], value = source.rows[src].fields[from];
+        const decision = status === 'HOLD' ? 'HOLD' : original === '' ? 'FILL' : 'KEEP';
+        records.push([fields[0],decision,String.fromCharCode(65+dest)+(row+2),target.header[dest],
+          String.fromCharCode(65+from)+(src+2),original,value,fields[dest],decision === 'HOLD' && i === first ? note : '']);
+      });
+    }
+    return csv.csv(records);
+  }
+  return {parse,fill,audit};
+})();
+if (typeof module !== 'undefined') module.exports = TemplateFill;
+
+const get = id => document.getElementById(id);
+const panels = [get('catalog'), get('template')];
+const report = document.querySelector('.report');
+let source, target, result, columns, visible, pendingRead = 0;
+const labels = Array.from(document.querySelectorAll('th'), h => h.textContent);
+const errors = {
+  width:'Check the column count, including empty cells and blank lines.',
+  invalidFile:'Use plain UTF-8 text.', quote:'Check the quotation marks.',
+  tooMany:'Use at most 5,000 rows.', tooWide:'Use at most 25 columns.',
+  tooBig:'Use at most 5 MB of text.', tooLong:'Use at most 8,192 characters per field.'
+};
+
+function reset() {
+  pendingRead++;
+  get('check').disabled = false;
+  result = null;
+  report.hidden = true;
+  get('message').textContent = '';
+  get('results').replaceChildren();
+}
+
+const examples = new Set();
+function markExamples() {
+  const note = get('exampleNote');
+  note.hidden = examples.size === 0;
+  note.textContent = examples.size === 2 ? 'Fictional example.' :
+    examples.has(panels[0]) ? 'Catalog still uses fictional data.' : 'Template still uses fictional data.';
+}
+
+function readTable(panel) {
+  try {
+    return TemplateFill.parse(panel.value);
+  } catch (e) {
+    const line = e.row ? ' (line '+e.row+')' : '';
+    throw new Error((panel === panels[0] ? 'Catalog' : 'Template') + line + ' — ' + (errors[e.code] || e.message));
+  }
+}
+
+function mapFields(showError) {
+  const mapping = get('mapping');
+  mapping.replaceChildren();
+  try {
+    source = readTable(panels[0]);
+    target = readTable(panels[1]);
+  } catch (e) {
+    if (showError) get('message').textContent = e.message;
+    return;
+  }
+  for (const heading of target.header.slice(1)) {
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    label.textContent = heading;
+    const hint = document.createElement('small');
+    hint.textContent = ' ← catalog';
+    select.add(new Option('Leave unchanged','0'));
+    source.header.slice(1).forEach((name,i) => select.add(new Option(name,i+1,false,name===heading)));
+    select.onchange = reset;
+    label.append(hint,select);
+    mapping.append(label);
+  }
+}
+
+function page() {
+  const body = get('results');
+  for (const item of visible.slice(body.childElementCount, body.childElementCount+40)) {
+    const tr = body.insertRow();
+    function cell(text) {
+      const td = tr.insertCell();
+      td.dataset.label = labels[td.cellIndex];
+      td.textContent = text;
+      return td;
+    }
+    cell(item.row+2);
+    cell(item.fields[0] || '—');
+    const tag = document.createElement('span');
+    tag.className = 'tag '+item.status;
+    tag.textContent = item.status;
+    cell('').append(tag);
+    cell(item.note);
+    const trace = cell('');
+    if (item.matches.length !== 1 || !item.fields[0].trim()) {
+      trace.textContent = item.matches.length > 1 ? item.matches.length+' possible rows' : '—';
+      continue;
+    }
+    const src = item.matches[0];
+    columns.forEach((from,i) => {
+      if (!from) return;
+      const line = document.createElement('span'), addr = document.createElement('b');
+      line.className = 'cell';
+      addr.textContent = String.fromCharCode(65+from)+(src+2)+' → '+String.fromCharCode(66+i)+(item.row+2);
+      const value = source.rows[src].fields[from];
+      const old = target.rows[item.row].fields[i+1];
+      line.append(addr, value || '∅');
+      if (old && value !== old) line.append(' (kept '+old+')');
+      trace.append(line);
+    });
+  }
+  get('more').hidden = body.childElementCount >= visible.length;
+  get('none').hidden = visible.length > 0;
+}
+
+function filter() {
+  visible = get('held').checked ? result.filter(item => item.status==='HOLD') : result;
+  get('results').replaceChildren();
+  page();
+}
+
+function check() {
+  get('message').textContent = '';
+  if (!get('mapping').childElementCount) mapFields(true);
+  if (get('message').textContent) return;
+  columns = Array.from(document.querySelectorAll('#mapping select'), s => Number(s.value));
+  try {
+    result = TemplateFill.fill(source, target, columns);
+  } catch (e) {
+    get('message').textContent = e.message;
+    return;
+  }
+  for (const [id,status] of [['filled','FILL'],['kept','KEEP'],['holds','HOLD']])
+    get(id).textContent = result.filter(r=>r.status===status).length;
+  get('held').checked = false;
+  report.hidden = false;
+  filter();
+}
+
+function save(name,text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type:'text/csv;charset=utf-8'}));
+  a.download = name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+get('output').onclick = () => save('filled-template.csv',OrderData.csv([target.header,...result.map(r=>r.fields)]));
+get('audit').onclick = () => save('cell-audit.csv',TemplateFill.audit(source,target,columns,result));
+get('check').onclick = check;
+get('held').onchange = filter;
+get('more').onclick = page;
+for (const panel of panels) panel.oninput = () => {
+  reset();
+  examples.delete(panel);
+  markExamples();
+  mapFields(false);
+};
+get('clear').onclick = () => {
+  reset();
+  for (const panel of panels) panel.value = '';
+  examples.clear();
+  markExamples();
+  source = target = visible = null;
+  get('mapping').replaceChildren();
+  panels[0].focus();
+};
+for (const button of document.querySelectorAll('[data-for]')) {
+  button.onclick = () => {
+    const file = get('file');
+    file.value = '';
+    file.onchange = async () => {
+      const selected = file.files[0];
+      if (!selected) return;
+      reset();
+      const version = pendingRead;
+      get('check').disabled = true;
+      try {
+        if (selected.size>5000000 || !/\.(csv|tsv)$/i.test(selected.name)) throw new Error();
+        const text = new TextDecoder('utf-8',{fatal:true}).decode(await selected.arrayBuffer());
+        if (version !== pendingRead) return;
+        const panel = get(button.dataset.for);
+        panel.value = text;
+        examples.delete(panel);
+        markExamples();
+        mapFields(panels.every(p=>p.value));
+      } catch {
+        if (version === pendingRead) get('message').textContent = 'File not loaded. Both tables are unchanged. Open a UTF-8 CSV or TSV no larger than 5 MB.';
+      } finally {
+        if (version === pendingRead) get('check').disabled = false;
+      }
+    };
+    file.click();
+  };
+}
+
+function sample() {
+  reset();
+  panels[0].value = 'SKU,Title,Finish,Photo\n001,Tall cup,Sand,tall.jpg\n1,Short cup,Ink,short.jpg\nV2,Vase,Clay,vase.jpg\nS4,Saucer,Sand,saucer.jpg\nP3,Pitcher,Moss,pour.jpg';
+  panels[1].value = 'Item,Title,Finish,Photo\n1,Short cup,,\n001,,,\nV2,,Blue,\nS4,Saucer,Sand,saucer.jpg\nP3,,Moss,\nX8,,,';
+  panels.forEach(p => examples.add(p));
+  markExamples();
+  mapFields(true);
+  check();
+}
+get('sample').onclick = () => {
+  if (panels.some(p=>p.value && !examples.has(p)) && !confirm('Replace both tables with the fictional example?')) return;
+  sample();
+};
+sample();
+</script>
+</html>

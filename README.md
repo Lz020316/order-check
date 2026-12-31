@@ -6,6 +6,8 @@ Compare orders with shipments by order number and SKU. See which items were shor
 
 Both files total 40 items. Select **To review** to see the four discrepancies. The comparison runs in your browser without uploading your files.
 
+**[Fill a product template by SKU](https://lz020316.github.io/order-check/template-fill.html)** · In the sample, `001` and `1` get different photos. The vase stays on hold because its two finishes disagree. Paste two tables with the SKU first, map the fields and save a filled CSV and a cell-by-cell audit. Both downloads include held rows. Import the SKU column as text. Works offline with [one HTML file](docs/template-fill.html). No workbook is edited.
+
 **[CSV Key Diff](https://lz020316.github.io/order-check/csv-diff.html)** compares two tables by one or more key columns. For example, match translation files by ID and locale even if the rows move. The report shows edited cells, missing rows and original line numbers. Choose **Order + SKU** to sum split deliveries. [View the standalone source](docs/csv-diff.html).
 
 **[Which store changed its product photo?](https://lz020316.github.io/order-check/csv-diff.html#photos)** In this fictional example, East and West both sell an item with SKU `001`. Choose **Changed** and compare the photo in **E2** before and **E4** after. Expand **All fields** to trace the row even when columns moved. The product and variant IDs (P10 and V31) stayed the same. The filename switched from `tall.jpg` to West’s `striped.jpg`. West’s SKU `002` lost its filename. The check compares the two exports without opening any images.
