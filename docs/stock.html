@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Stock movement report · Order Check</title>
-<meta name="description" content="Paste opening stock and signed movements to check closing quantities, shortages and reorder points by SKU. Download a CSV. Works offline.">
+<meta name="description" content="Open CSV or TSV files or paste stock and movement records to check closing quantities, shortages and reorder points by SKU. Works offline.">
 <style>:root{--ink:#102f35;--muted:#50696a;--line:#cfddda;--base:#f2f6f4;--accent:#08685f;--deep:#0c373b;--lime:#dcfb79}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -150,6 +150,8 @@ li{margin:7px 0}
 .local:before{content:"";display:inline-block;width:8px;height:8px;background:#15946e;border-radius:50%;margin-right:7px}
 .intro,.under,footer{flex-wrap:wrap}
 .source{gap:8px}
+.source .row{flex-wrap:wrap;gap:6px}
+.source h2{font-size:17px}
 textarea{white-space:pre;tab-size:10;height:146px}
 .under{margin:15px 0;align-items:center}
 #run{background:var(--deep);color:white;border-color:var(--deep);padding-inline:20px}
@@ -189,12 +191,13 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px}
 <main class="shell">
 <section class="row intro">
 <div><h1>Stock movement report</h1>
-<p>Paste Excel cells or CSV with headers to see which items ran short or need reordering.</p></div>
+<p>Open CSV or TSV files, or paste Excel cells with headers. Check shortages and reorder points by SKU.</p></div>
 <div class="actions"><button id="sample">Load example</button><button id="clear">Clear both</button></div>
 </section>
 <div class="sources">
 <section class="source">
-<h2><span class="number">01</span><label for="stock">Opening stock</label></h2>
+<div class="row"><h2><span class="number">01</span><label for="stock">Opening stock</label></h2>
+<button class="upload" data-for="stock" aria-label="Open file for opening stock">Open file</button></div>
 <div class="status" id="stockHint">One row per SKU. Reorder is the minimum stock level.</div>
 <textarea id="stock" aria-describedby="stockHint" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="SKU,Opening,Reorder">SKU	Opening	Reorder
 001	8	3
@@ -203,7 +206,8 @@ MUG-02	9	2
 TEA-04	5	1</textarea>
 </section>
 <section class="source">
-<h2><span class="number">02</span><label for="moves">Movements</label></h2>
+<div class="row"><h2><span class="number">02</span><label for="moves">Movements</label></h2>
+<button class="upload" data-for="moves" aria-label="Open file for movements">Open file</button></div>
 <div class="status" id="movesHint">Use a unique ID per row. Enter +5 for five units in or -5 for five out.</div>
 <textarea id="moves" aria-describedby="movesHint" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="ID,SKU,Change">ID	SKU	Change
 R-01	001	+3
@@ -212,6 +216,7 @@ S-02	1	-8
 R-02	MUG-02	+4</textarea>
 </section>
 </div>
+<input type="file" id="file" hidden accept=".csv,.tsv">
 <div class="row under"><span id="exampleNote" role="status"></span><button id="run">Calculate stock →</button></div>
 <div id="message" class="error" role="alert"></div>
 <section id="report" class="report" hidden>
@@ -233,7 +238,8 @@ R-02	MUG-02	+4</textarea>
 <p class="info">Closing stock equals opening units plus receipts minus issues. A negative balance is a shortage. A nonnegative balance at or below the reorder point triggers a reorder flag. Only the final balance is checked.</p>
 <details><summary>How to prepare the tables and open the CSV in Excel</summary>
 <p>Use one location and one period per report. Include the headers shown above and up to 5,000 data rows per table. Use whole units. With no movements, paste just the movement headers. Duplicate IDs, unknown SKUs and duplicate stock rows stop the calculation.</p>
-<p>Match case and keep leading zeros. Format SKU and ID as text before copying from Excel. Import the CSV with SKU set to text. Potential formula prefixes in SKUs get a leading apostrophe. This tool reads pasted text only. It never opens or changes a workbook.</p>
+<p>Use UTF-8 CSV or TSV files up to 5 MB each. For Excel workbooks, paste cells or export each sheet separately. Files stay in your browser.</p>
+<p>Match case and keep leading zeros. Format SKU and ID as text before copying from Excel. Import the CSV with SKU set to text. Potential formula prefixes in SKUs get a leading apostrophe.</p>
 </details>
 <footer class="row"><a href="template-fill.html">Fill a template by SKU →</a><a href="sales-margin.html">Check sales after costs →</a><a rel="noreferrer" href="https://github.com/Lz020316/order-check/issues/new?title=Stock%20movement%20report&amp;body=With%20a%20fictional%20SKU%20and%20made-up%20movements%2C%20I%20expected%20">Send feedback using fictional data on GitHub ↗</a></footer>
 </main>
@@ -542,6 +548,37 @@ function calculate() {
   get('report').hidden = false;
 }
 
+const picker = get('file');
+const openButtons = Array.from(document.querySelectorAll('.upload'));
+
+async function openTable(field, file) {
+  if (!file) return;
+  reset();
+  // Keep a pending read from replacing a newer edit or restored example.
+  const controls = [...inputs, ...openButtons, get('run'), get('clear'), get('sample')];
+  for (const control of controls) control.disabled = true;
+  get('exampleNote').textContent = 'Reading locally…';
+  try {
+    if (!/\.(csv|tsv)$/i.test(file.name) || !file.size || file.size > 5000000) throw new Error();
+    const text = new TextDecoder('utf-8', {fatal:true}).decode(await file.arrayBuffer());
+    if (!text.trim() || text.includes('\0')) throw new Error();
+    field.value = text;
+    reset();
+  } catch {
+    reset();
+    get('message').textContent = 'File not opened. Previous entries kept. Choose a nonempty UTF-8 CSV or TSV up to 5 MB.';
+  } finally {
+    picker.value = '';
+    for (const control of controls) control.disabled = false;
+  }
+}
+
+for (const button of openButtons) {
+  button.onclick = () => {
+    picker.onchange = () => openTable(get(button.dataset.for), picker.files[0]);
+    picker.click();
+  };
+}
 for (const field of inputs) field.oninput = reset;
 get('run').onclick = calculate;
 get('flagged').onchange = showRows;

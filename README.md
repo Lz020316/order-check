@@ -6,7 +6,7 @@ Compare orders with shipments by order number and SKU. See which items were shor
 
 Both files total 40 items. Select **To review** to see the four discrepancies. The comparison runs in your browser without uploading your files.
 
-**[Check stock movements](https://lz020316.github.io/order-check/stock.html)** · SKU `001` starts with 8 units, receives 3 and ships 13. The report flags a shortage of 2. SKU `1` finishes exactly at its reorder point of 4. Paste opening balances and signed movements from Excel, filter for both flags, then save all balances as CSV. Duplicate movement IDs stop the calculation. [Save the standalone HTML](docs/stock.html) to work offline.
+**[Check stock movements](https://lz020316.github.io/order-check/stock.html)** · SKU `001` starts with 8 units, receives 3 and ships 13. The report flags a shortage of 2. SKU `1` finishes exactly at its reorder point of 4. Open two UTF-8 CSV or TSV files (up to 5 MB and 5,000 rows each) or paste opening balances and signed movements from Excel. Filter for both flags and save all balances as CSV. Duplicate movement IDs stop the calculation. [Save the standalone HTML](docs/stock.html) to work offline.
 
 **[Fill a product template by SKU](https://lz020316.github.io/order-check/template-fill.html)** · In the sample, `001` and `1` get different photos. The vase stays on hold because its two finishes disagree. Paste two tables with the SKU first, map the fields and save a filled CSV and a cell-by-cell audit. Both downloads include held rows. Import the SKU column as text. Works offline with [one HTML file](docs/template-fill.html). No workbook is edited.
 
