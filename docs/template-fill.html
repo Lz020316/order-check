@@ -176,6 +176,7 @@ textarea{height:171px;tab-size:10;white-space:pre;font:13px/1.6 ui-monospace,mon
 #mapping{display:contents}
 #message{color:#9f3619;font-weight:600;white-space:pre-wrap}
 #message:not(:empty){margin:15px 0}
+#candidateNote{margin:0;padding:11px 20px;background:#fffaed;color:#614715;font-size:13px}
 .control{padding:20px;background:var(--deep);color:white;gap:14px}
 .counts{display:flex;gap:25px;align-items:center}
 .counts span{display:flex;gap:8px;align-items:baseline;font-weight:500;font-size:14px}
@@ -237,7 +238,7 @@ footer{margin:22px 0 40px;border-top:1px solid var(--line);padding-top:17px;flex
 <textarea id="template" spellcheck="false" placeholder="Paste requested rows with headings"></textarea></section>
 </div>
 <input type="file" id="file" hidden accept=".csv,.tsv">
-<p class="info"><strong id="exampleNote">Fictional example.</strong> Paste cells with headers or open UTF-8 CSV / TSV. Up to 5,000 rows and 25 columns per table. Keep leading zeros, spaces and case exactly as supplied. No upload.</p>
+<p class="info"><strong id="exampleNote">Fictional example.</strong> Paste cells with headers or open UTF-8 CSV / TSV. Up to 5,000 rows and 25 columns per table. Keep leading zeros, spaces and case exactly as supplied. No upload. <a href="template-fill.html#similar-skus" target="_blank" rel="noreferrer">Try similar SKUs in a new tab ↗</a></p>
 <div class="map"><div id="mapping"></div><button id="check">Check rows</button>
 <button id="customize" aria-expanded="false" aria-controls="brief">Need a custom rule?</button></div>
 <section id="brief" hidden aria-labelledby="customize">
@@ -254,6 +255,7 @@ footer{margin:22px 0 40px;border-top:1px solid var(--line);padding-top:17px;flex
 </div>
 <div class="actions"><button id="output">Save filled CSV</button><button id="audit">Save audit CSV</button></div>
 </div>
+<p id="candidateNote" hidden><strong id="similar"></strong> Check the quoted codes for extra spaces, case or leading zeros. None of these suggestions are applied. The audit shows the first candidate in catalog order.</p>
 <div class="row" id="review"><h2>Row review</h2><label><input id="held" type="checkbox">Only holds</label></div>
 <table><thead><tr><th>Template row</th><th>SKU</th><th>Action</th><th>Fields or reason</th><th>Catalog → template</th></tr></thead><tbody id="results"></tbody></table>
 <p hidden class="info" id="none">No rows on hold.</p>
@@ -435,10 +437,18 @@ const TemplateFill = (() => {
     return table;
   }
 
-  function index(table) {
+  // Review keys never participate in matching or duplicate detection.
+  function reviewKey(sku) {
+    const trimmed = sku.trim();
+    return /^[0-9]+$/.test(trimmed)
+      ? trimmed.replace(/^0+(?=[0-9])/, '')
+      : trimmed.replace(/[A-Z]/g, c => c.toLowerCase());
+  }
+
+  function index(table, key = sku => sku) {
     const bySku = new Map();
     table.rows.forEach(({fields}, i) => {
-      const sku = fields[0];
+      const sku = key(fields[0]);
       if (!bySku.has(sku)) bySku.set(sku, []);
       bySku.get(sku).push(i);
     });
@@ -451,13 +461,17 @@ const TemplateFill = (() => {
         !columns.some(Boolean)) throw new Error('Choose at least one source field.');
     const picked = columns.filter(Boolean);
     if (new Set(picked).size !== picked.length) throw new Error('Use each catalog field only once.');
-    const catalog = index(source), requests = index(target);
+    const catalog = index(source), requests = index(target), review = index(source, reviewKey);
     return target.rows.map(({fields}, row) => {
       const sku = fields[0], matches = catalog.get(sku) || [];
       const hold = note => ({status:'HOLD', fields, note, row, matches, changed:[]});
       if (!sku.trim()) return hold('Missing SKU');
       if (requests.get(sku).length > 1) return hold('Duplicate template SKU');
-      if (!matches.length) return hold('SKU not found');
+      if (!matches.length) {
+        const candidates = review.get(reviewKey(sku));
+        if (!candidates) return hold('SKU not found');
+        return {...hold('No exact match · Review only'), candidates};
+      }
       if (matches.length > 1) return hold('Duplicate catalog SKU');
 
       const record = source.rows[matches[0]].fields;
@@ -480,8 +494,14 @@ const TemplateFill = (() => {
   // Letters refer to the supplied tables, with the header in row 1.
   function audit(source, target, columns, result) {
     const records = [['SKU','Decision','Template cell','Field','Catalog cell','Current','Source','Output','Reason']];
-    for (const {status, row, matches, fields, note} of result) {
+    for (const {status, row, matches, fields, note, candidates} of result) {
       const previous = target.rows[row].fields;
+      if (candidates) {
+        const src = candidates[0], sku = previous[0];
+        records.push([sku,status,'A'+(row+2),target.header[0],'A'+(src+2),sku,source.rows[src].fields[0],sku,
+          'Showing 1 of '+candidates.length+' · Manual review only · Row unchanged']);
+        continue;
+      }
       if (matches.length !== 1 || !previous[0].trim() || note === 'Duplicate template SKU') {
         records.push([previous[0],status,'A'+(row+2),target.header[0],
           matches.length > 8 ? matches.length+' matches' : matches.map(r=>'A'+(r+2)).join(' '),previous[0],'',previous[0],note]);
@@ -565,6 +585,19 @@ function mapFields(showError) {
   }
 }
 
+// Show the boundaries of the supplied text, including any extra spaces.
+function showCandidates(trace, indexes) {
+  for (const row of indexes.slice(0, 3)) {
+    const line = document.createElement('span');
+    line.className = 'cell';
+    const address = document.createElement('b');
+    address.textContent = 'A' + (row + 2);
+    line.append(address, JSON.stringify(source.rows[row].fields[0]));
+    trace.append(line);
+  }
+  if (indexes.length > 3) trace.append('Showing 3 of ' + indexes.length + ' possible rows');
+}
+
 function page() {
   const body = get('results');
   for (const item of visible.slice(body.childElementCount, body.childElementCount+40)) {
@@ -576,13 +609,17 @@ function page() {
       return td;
     }
     cell(item.row+2);
-    cell(item.fields[0] || '—');
+    cell(item.candidates ? JSON.stringify(item.fields[0]) : item.fields[0] || '—');
     const tag = document.createElement('span');
     tag.className = 'tag '+item.status;
     tag.textContent = item.status;
     cell('').append(tag);
     cell(item.note);
     const trace = cell('');
+    if (item.candidates) {
+      showCandidates(trace, item.candidates);
+      continue;
+    }
     if (item.matches.length !== 1 || !item.fields[0].trim()) {
       trace.textContent = item.matches.length > 1 ? item.matches.length+' possible rows' : '—';
       continue;
@@ -623,6 +660,10 @@ function check() {
   }
   for (const [id,status] of [['filled','FILL'],['kept','KEEP'],['holds','HOLD']])
     get(id).textContent = result.filter(r=>r.status===status).length;
+  const count = result.filter(r => r.candidates).length;
+  get('candidateNote').hidden = count === 0;
+  get('similar').textContent = count === 1 ? '1 held row has a similar SKU.' :
+    count + ' held rows have similar SKUs.';
   get('held').checked = false;
   report.hidden = false;
   filter();
@@ -687,8 +728,13 @@ for (const button of document.querySelectorAll('[data-for]')) {
 
 function sample() {
   reset();
-  panels[0].value = 'SKU,Title,Finish,Photo\n001,Tall cup,Sand,tall.jpg\n1,Short cup,Ink,short.jpg\nV2,Vase,Clay,vase.jpg\nS4,Saucer,Sand,saucer.jpg\nP3,Pitcher,Moss,pour.jpg';
-  panels[1].value = 'Item,Title,Finish,Photo\n1,Short cup,,\n001,,,\nV2,,Blue,\nS4,Saucer,Sand,saucer.jpg\nP3,,Moss,\nX8,,,';
+  if (location.hash === '#similar-skus') {
+    panels[0].value = 'SKU,Title,Finish\n001,Tall cup,Sand\nBAG,Canvas bag,Clay\nBAG ,Beach bag,Ink\nP3,Pitcher,Moss';
+    panels[1].value = 'Item,Title,Finish\n1,,\nbag,,Blue\nP3,,Moss\nX8,,';
+  } else {
+    panels[0].value = 'SKU,Title,Finish,Photo\n001,Tall cup,Sand,tall.jpg\n1,Short cup,Ink,short.jpg\nV2,Vase,Clay,vase.jpg\nS4,Saucer,Sand,saucer.jpg\nP3,Pitcher,Moss,pour.jpg';
+    panels[1].value = 'Item,Title,Finish,Photo\n1,Short cup,,\n001,,,\nV2,,Blue,\nS4,Saucer,Sand,saucer.jpg\nP3,,Moss,\nX8,,,';
+  }
   panels.forEach(p => examples.add(p));
   markExamples();
   mapFields(true);
