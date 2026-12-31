@@ -145,6 +145,21 @@ li{margin:7px 0}
  .mapping select{margin:0}
 }
 
+#customize{margin-left:auto;color:var(--accent)}
+#customize::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#customize[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#brief{margin-bottom:16px;padding:16px 20px;border-radius:14px;border:1px solid var(--line);background:white}
+#brief p{font-size:14px;margin:0}
+#brief blockquote{margin:12px 0;padding:4px 14px;border-left:3px solid var(--accent);user-select:all}
+#brief .actions{flex-wrap:wrap;gap:8px 14px}
+#brief button{background:var(--accent);color:white;border-color:var(--accent)}
+#brief button:hover{background:var(--deep)}
+#brief #copied{color:var(--accent);font-size:14px}
+
+#brief p:last-child{margin-top:12px;font-size:13px}
+#check{background:var(--deep);border-color:var(--deep);color:white}
+#check:hover{background:var(--accent)}
+@media(max-width:680px){#customize{margin-left:0}}
 .brand svg{width:26px;height:26px}
 .local{color:var(--accent);font-weight:600;font-size:13px}
 .local:before{display:inline-block;width:8px;height:8px;border-radius:50%;background:#15946e;content:"";margin-right:7px}
@@ -223,7 +238,14 @@ footer{margin:22px 0 40px;border-top:1px solid var(--line);padding-top:17px;flex
 </div>
 <input type="file" id="file" hidden accept=".csv,.tsv">
 <p class="info"><strong id="exampleNote">Fictional example.</strong> Paste cells with headers or open UTF-8 CSV / TSV. Up to 5,000 rows and 25 columns per table. Keep leading zeros, spaces and case exactly as supplied. No upload.</p>
-<div class="map"><div id="mapping"></div><button id="check">Check rows</button></div>
+<div class="map"><div id="mapping"></div><button id="check">Check rows</button>
+<button id="customize" aria-expanded="false" aria-controls="brief">Need a custom rule?</button></div>
+<section id="brief" hidden aria-labelledby="customize">
+  <p>Got this tool by email? Copy this example into your reply and edit it there. It uses fictional data only.</p>
+  <blockquote id="briefText">Could you quote for matching by store and SKU? East and West both sell SKU 001. If East has no photo, please flag the row and leave the photo cell empty, even if West has a photo.</blockquote>
+  <div class="actions"><button id="copyBrief">Copy quote request</button><span id="copied" role="status"></span></div>
+  <p>No files or table values are copied. Nothing is sent automatically.</p>
+</section>
 <p id="message" role="alert"></p>
 <section class="report" hidden>
 <div class="row control">
@@ -675,5 +697,30 @@ get('sample').onclick = () => {
   sample();
 };
 sample();
+
+{
+  const toggle = document.getElementById('customize');
+  const panel = document.getElementById('brief');
+  const block = document.getElementById('briefText');
+  const status = document.getElementById('copied');
+  toggle.onclick = () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute('aria-expanded', String(!panel.hidden));
+    status.textContent = '';
+  };
+  document.getElementById('copyBrief').onclick = async () => {
+    const text = block.textContent;
+    const chinese = document.documentElement.lang === 'zh-CN';
+    try {
+      await navigator.clipboard.writeText(text);
+      if (!panel.hidden && block.textContent === text)
+        status.textContent = chinese ? '已复制，尚未发送。' : 'Copied. Nothing sent.';
+    } catch {
+      if (panel.hidden || block.textContent !== text) return;
+      window.getSelection()?.selectAllChildren(block);
+      status.textContent = chinese ? '请手动复制选中的文字。' : 'Copy the selected text manually.';
+    }
+  };
+}
 </script>
 </html>

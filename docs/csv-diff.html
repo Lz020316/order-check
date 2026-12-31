@@ -165,6 +165,7 @@ li{margin:7px 0}
 #brief button{background:var(--accent);color:white;border-color:var(--accent)}
 #brief button:hover{background:var(--deep)}
 #brief #copied{color:var(--accent);font-size:14px}
+
 #brief p:last-child{margin-top:10px;font-size:13px}
 textarea{height:137px;white-space:pre;overflow:auto;min-height:110px}
 .source{gap:10px}
@@ -243,7 +244,8 @@ details{margin:0}
 <main class="shell">
   <section class="row intro">
     <div><h1 data-i="What changed between two CSVs?|两张表，哪些记录变了？"></h1>
-    <p data-i="Match by one or more columns, even if the rows are in a different order.|按一列或多列匹配记录，行序不同也能核对。"></p></div>
+    <p data-i="Match by one or more columns, even if the rows are in a different order.|按一列或多列匹配记录，行序不同也能核对。"></p>
+    <a id="fillTool" hidden href="template-fill.html" target="_blank" rel="noopener noreferrer" data-i="Fill blank cells by SKU ↗|按商品编码填空（英文）↗"></a></div>
     <div class="actions"><button id="sample" data-i="Try an example|载入示例"></button><button id="reset" data-i="Clear both|清空两表"></button></div>
   </section>
   <div class="mode">
@@ -352,6 +354,8 @@ const OrderData = (() => {
     const first = normalized.search(/[^ \t\n]/);
     if (first < 0) return null;
     const begin = normalized.lastIndexOf('\n',first)+1;
+    const preserve = side === 'template';
+    if (preserve && begin) fail('width',1);
     const text = normalized.slice(begin);
     const sep = delimiter(text), rows = [];
     let line = 1;
@@ -368,11 +372,11 @@ const OrderData = (() => {
           part += c;
         }
       } else if (c === sep || c === '\n') {
-        fields.push(part.trim());
+        fields.push(preserve ? part : part.trim());
         part = ''; afterQuote = false;
         if (fields.length > MAX_FIELDS) fail('tooWide',start);
         if (c === '\n') {
-          if (fields.some(Boolean) || (side==='table' && fields.length>1)) {
+          if (fields.some(Boolean) || (side==='table' && fields.length>1) || (preserve && (i < text.length || fields.length>1))) {
             if (rows.length && fields.length !== rows[0].fields.length) fail('width',start);
             if (rows.length > maxRows) fail('tooMany',start);
             rows.push({fields, line:start});
@@ -380,9 +384,9 @@ const OrderData = (() => {
           fields = []; start = ++line;
         }
       } else if (afterQuote) {
-        if (!/\s/.test(c)) fail('quote',start);
+        if (preserve || !/\s/.test(c)) fail('quote',start);
       } else if (c === '"') {
-        if (part.trim()) fail('quote',start);
+        if (preserve ? part : part.trim()) fail('quote',start);
         part=''; quoted=true;
       } else part+=c;
       if (part.length > 8192) fail('tooLong',start);
@@ -390,7 +394,7 @@ const OrderData = (() => {
     if (quoted) fail('quote',start);
     if (!rows.length) return null;
     const header = rows.shift().fields;
-    if (side==='table') return {header, rows};
+    if (side==='table' || preserve) return {header, rows};
     if (side==='links' && header.length<2) fail('needLinks');
     if (side!=='links' && header.length<3) fail('needCols');
     if (!rows.length) fail('empty');
@@ -999,23 +1003,6 @@ const exampleRules = {
   stock:'Flag a colour when its stock drops below five. If teal falls from six to four, show it even when total stock stays at twenty.|某颜色库存降到 5 件以下时提醒。例如青色从 6 件降到 4 件，即使总库存仍是 20 件，也请标记。',
   medusa:'List Medusa variants that lose their inventory link. If two variants share an item and one is unlinked, show just that variant.|请列出失去库存关联的 Medusa 规格。若两个规格共用一个库存项，只有一个解除关联，则只列出该规格。'
 };
-$('#customize').onclick = () => {
-  const panel = $('#brief');
-  panel.hidden = !panel.hidden;
-  $('#customize').setAttribute('aria-expanded',String(!panel.hidden));
-  $('#copied').textContent = '';
-};
-$('#copyBrief').onclick = async () => {
-  const block = $('#briefText'), text = block.textContent;
-  try {
-    await navigator.clipboard.writeText(text);
-    if (block.textContent === text) $('#copied').textContent = t('Copied. Nothing sent.|已复制，尚未发送。');
-  } catch {
-    if (block.textContent !== text || $('#brief').hidden) return;
-    window.getSelection()?.selectAllChildren(block);
-    $('#copied').textContent = t('Copy the selected text manually.|请手动复制选中的文字。');
-  }
-};
 function language(chinese) {
   zh = chinese;
   document.documentElement.lang = zh ? 'zh-CN' : 'en';
@@ -1068,7 +1055,7 @@ $('#preset').onchange = () => {
 };
 $('#en').onclick = () => language(false);
 $('#zh').onclick = () => language(true);
-$('#offline').hidden = location.protocol === 'file:';
+$('#offline').hidden = $('#fillTool').hidden = location.protocol === 'file:';
 const keyExample = ['#payments','#migration','#photos'].includes(location.hash) ? location.hash.slice(1) : '';
 if (location.hash==='#stock') mode = 'stock';
 if (location.hash==='#parcels') mode = 'parcels';
@@ -1076,6 +1063,31 @@ if (location.hash==='#medusa') mode = 'medusa';
 $('#preset').value = mode;
 language(false);
 if ((grouped() || keyExample) && sides.every(item => !item.area.value)) fill(true);
+
+{
+  const toggle = document.getElementById('customize');
+  const panel = document.getElementById('brief');
+  const block = document.getElementById('briefText');
+  const status = document.getElementById('copied');
+  toggle.onclick = () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute('aria-expanded', String(!panel.hidden));
+    status.textContent = '';
+  };
+  document.getElementById('copyBrief').onclick = async () => {
+    const text = block.textContent;
+    const chinese = document.documentElement.lang === 'zh-CN';
+    try {
+      await navigator.clipboard.writeText(text);
+      if (!panel.hidden && block.textContent === text)
+        status.textContent = chinese ? '已复制，尚未发送。' : 'Copied. Nothing sent.';
+    } catch {
+      if (panel.hidden || block.textContent !== text) return;
+      window.getSelection()?.selectAllChildren(block);
+      status.textContent = chinese ? '请手动复制选中的文字。' : 'Copy the selected text manually.';
+    }
+  };
+}
 
 </script>
 </body>
