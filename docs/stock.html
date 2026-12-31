@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Stock movement report · Order Check</title>
+<meta name="description" content="Paste opening stock and signed movements to check closing quantities, shortages and reorder points by SKU. Download a CSV. Works offline.">
+<style>:root{--ink:#102f35;--muted:#50696a;--line:#cfddda;--base:#f2f6f4;--accent:#08685f;--deep:#0c373b;--lime:#dcfb79}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--base);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif;color:var(--ink)}
+.shell{width:min(1120px,92%);margin:auto}
+.row,button,.brand,.languages,.actions,h2,nav,.privacy{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between}
+header .row{border-bottom:1px solid var(--line);padding:16px 0;gap:24px}
+.brand{font-size:21px;letter-spacing:-.6px;font-weight:750}
+nav{margin-left:auto;gap:22px}
+a,.text{color:var(--accent);font-size:14px;text-decoration:none;font-weight:600}
+a:hover,.text:hover{text-decoration:underline}
+small{font-size:10px;border:1px solid var(--line);padding:2px 4px;border-radius:4px}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,input{font-size:14px;border:1px solid #bfd0cb;background:white;border-radius:8px;padding:8px 13px;min-height:38px}
+button,select,summary{cursor:pointer}
+button{font-weight:600;justify-content:center;line-height:1.35;white-space:nowrap}
+button:disabled{opacity:.56;cursor:default}
+button:enabled:hover{border-color:var(--accent);background:#e1efeb}
+:focus-visible{outline:3px solid #cc7a08;outline-offset:2px}
+.languages{gap:2px;background:#e0ebe7;border-radius:9px;padding:3px}
+.languages button{border:0;font-size:13px;background:none;min-height:30px;padding:5px 11px}
+.languages [aria-pressed=true]{color:white;background:var(--deep);pointer-events:none}
+.languages button[aria-pressed=true]:enabled:hover{color:white;background:var(--deep)}
+.intro{margin:28px 0 22px;gap:16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.04em;line-height:1.16}
+p{color:var(--muted);margin-top:8px}
+#sample{background:var(--accent);border-color:var(--accent);color:white}
+#sample:hover{background:var(--deep)}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.source,.report{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 5px #042c3304}
+.source{padding:14px 18px;display:flex;flex-direction:column;gap:11px;container-type:inline-size}
+.source.drag{background:#eaf7dd;outline:2px dashed var(--accent)}
+h2{font-size:18px;letter-spacing:-.02em}
+.number{font-size:12px;background:#e1f2eb;color:var(--accent);padding:4px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.upload{color:var(--accent);gap:6px;min-height:34px;padding:6px 11px;font-size:13px}
+textarea{display:block;width:100%;resize:vertical;min-height:93px;height:119px;padding:10px 12px;tab-size:12;border:1px dashed #a6bcb8;border-radius:9px;background:#f7faf9;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+textarea::placeholder,input::placeholder{color:#677e7d;opacity:1}
+textarea:focus{border-style:solid}
+.status,.under,.filters,.pager,details{font-size:13px;color:var(--muted)}
+.status{min-height:19px;overflow-wrap:anywhere}
+.error{color:#9f3619;font-weight:600}
+.mapping{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mapping label{font-size:12px;color:var(--muted);font-weight:600}
+.mapping select{display:block;width:100%;font-size:13px;color:var(--ink);padding:4px;margin-top:3px;min-height:32px}
+.link-toggle{display:flex;align-items:center;gap:8px;width:fit-content;cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;margin:12px 2px 0}
+#link-mode{accent-color:var(--accent);min-height:0;width:17px;height:17px;flex:none;margin:0;cursor:pointer}
+#lookup p{font-size:14px;margin:6px 2px 12px}
+#lookup .mapping{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lookup textarea{height:95px}
+.under{margin:8px 2px 14px}
+.privacy{gap:6px}
+svg{flex-shrink:0}
+.text{padding:3px 0;border:none;background:none;font-size:13px}
+.text:enabled:hover{background:none}
+.report{overflow:hidden}
+.banner{background:var(--deep);padding:19px 24px 23px;color:white}
+.report-title{justify-content:flex-start}
+.report-title h2{font-size:20px}
+#sampleBadge{font-size:12px;color:#d5e6e5;border:1px solid #69908e;padding:3px 8px;border-radius:6px}
+#export{margin-left:auto;background:var(--lime);border-color:var(--lime);color:var(--deep)}
+#export:enabled:hover{background:#ecffae}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;gap:16px}
+.totals div{min-width:0}
+.totals div+div{border-left:1px solid #426569;padding-left:24px}
+.totals span{display:block;font-size:14px;color:#cae2de}
+.totals strong{display:block;font-size:clamp(22px,2.5vw,34px);font-variant-numeric:tabular-nums;line-height:1.23;letter-spacing:-.02em;overflow-wrap:anywhere}
+.totals strong.long{font-size:18px}
+#review{color:var(--lime)}
+.filters,.pager{padding:14px 22px}
+.filters{justify-content:flex-start}
+#filter,#query{color:var(--ink)}
+#query{min-width:0;width:min(290px,40vw)}
+#shown{margin-left:auto}
+.empty{text-align:center;padding:30px 13px;color:var(--muted)}
+.table{overflow:auto}
+.table:focus-visible{outline-offset:-3px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:11px 14px;text-align:left;border-top:1px solid #e0e9e6}
+th{background:#f6f9f8;color:var(--muted);font-size:12px;font-weight:600}
+th:first-child,td:first-child{padding-left:24px}
+th:last-child,td:last-child{padding-right:24px}
+td:first-child,td:nth-child(2){white-space:normal;overflow-wrap:anywhere;min-width:113px;max-width:240px}
+td:nth-child(n+3):nth-child(-n+5),th:nth-child(n+3):nth-child(-n+5){text-align:right;font-variant-numeric:tabular-nums}
+td:last-child,th:last-child{text-align:right}
+tr.entry{cursor:pointer}
+tr.entry:hover,tr.entry:focus-within{background:#f6faf7}
+.tag{display:inline-block;font-weight:600;padding:3px 8px;border-radius:6px;background:#ffe8dc;color:#963818;font-size:12px}
+.ok{background:#def3e9;color:#19644f}
+.over,.extra{background:#fff0c8;color:#805108}
+.inspect{margin-left:auto;color:var(--accent);padding:4px 8px;min-height:30px;font-size:13px}
+.trace td{background:#eff7f4;padding:13px 24px;white-space:normal;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+.pager{border-top:1px solid var(--line)}
+details{margin:20px 0 36px;max-width:850px}
+summary{font-weight:600;color:var(--accent);font-size:14px}
+li{margin:7px 0}
+@media(max-width:800px){
+ .intro{align-items:flex-start;flex-direction:column;margin:22px 0 16px}
+ .sources{grid-template-columns:minmax(0,1fr);gap:12px}
+ .source{padding:14px;gap:9px}
+ textarea{height:99px}
+ .totals div+div{padding-left:14px}
+}
+@media(max-width:620px){
+ header .row{gap:10px;flex-wrap:wrap;padding:12px 0}
+ nav{order:3;flex-basis:100%;margin:0}
+ .under{align-items:flex-start;flex-direction:column;gap:0;margin-bottom:5px}
+ .banner{padding:16px}
+ .report-title{gap:7px;flex-wrap:wrap}
+ .report-title h2{font-size:17px}
+ #export{font-size:13px;padding:7px;gap:5px}
+ #sampleBadge{order:3;flex-basis:100%;padding:0;border:0}
+ .totals{grid-template-columns:1fr 1fr;gap:12px}
+ .totals div:nth-child(3){border:0;padding:0}
+ .totals span{font-size:13px}
+ .filters{flex-wrap:wrap;padding:12px}
+ #filter,#query{font-size:13px;padding:5px 7px}
+ #query{flex:1;width:100%;min-width:110px}
+ #shown{width:100%}
+ .table{overflow:visible}
+ table,tbody{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tr.entry{display:grid;grid-template-columns:1fr 1fr 1fr;padding:12px 14px;gap:11px;border-top:1px solid var(--line)}
+ .entry td{display:block;padding:0;border:0;min-width:0;max-width:none;white-space:normal;text-align:left!important;overflow-wrap:anywhere}
+ .entry td:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}
+ .entry td:first-child{grid-column:1/3}
+ .entry td:nth-child(2){grid-column:3}
+ .entry td:nth-child(6){grid-column:1/3;align-self:center}
+ .entry td:nth-child(n+6):before{content:none}
+ .trace,.trace td{display:block;max-width:none!important}
+ .pager{padding:12px}
+ .pager button{padding:6px 9px;font-size:13px}
+}
+@container (max-width:440px){
+ #lookup .mapping,.mapping{grid-template-columns:1fr;gap:6px}
+ .mapping label{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}
+ .mapping select{margin:0}
+}
+
+.brand svg{width:26px;height:26px}
+.local{font-size:13px;font-weight:600;color:var(--accent)}
+.local:before{content:"";display:inline-block;width:8px;height:8px;background:#15946e;border-radius:50%;margin-right:7px}
+.intro,.under,footer{flex-wrap:wrap}
+.source{gap:8px}
+textarea{white-space:pre;tab-size:10;height:146px}
+.under{margin:15px 0;align-items:center}
+#run{background:var(--deep);color:white;border-color:var(--deep);padding-inline:20px}
+#run:hover{background:var(--accent)}
+#message:not(:empty){margin-bottom:16px}
+.totals div:nth-child(2) strong{color:#ffaf97}
+.totals div:nth-child(3) strong{color:#ffda8f}
+.totals div:nth-child(4) strong{color:var(--lime)}
+.filters label{display:flex;align-items:center;gap:7px;cursor:pointer}
+#flagged{min-height:0;width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.table{overflow:auto;max-height:62vh}
+th{position:sticky;top:0}
+td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+td:first-child{white-space:pre-wrap;font-family:ui-monospace,monospace}
+td:nth-child(5){font-weight:700}
+tr.entry{cursor:auto}
+.info{margin-top:14px;font-size:13px}
+footer{border-top:1px solid var(--line);padding:16px 0 30px}
+@media(max-width:620px){
+ .under{align-items:stretch;gap:8px}
+ .table{max-height:max(62vh,700px)}
+ .report-title{justify-content:space-between}
+ .entry td:nth-child(2){grid-column:auto}
+ .entry td:nth-child(6){grid-column:2/4}
+ .entry td:nth-child(6):before{content:attr(data-label)}
+ .entry td:last-child{grid-area:1/3;text-align:right!important}
+ .entry td:first-child{white-space:pre-wrap}
+ .entry td{font-variant-numeric:tabular-nums}
+ #export{margin-left:0}
+ textarea{height:125px;tab-size:8}
+}
+</style>
+<header><div class="shell row">
+<a href="./" class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><rect fill="#08685f" width="28" height="28" rx="7"/><path d="M6 14l5 5L22 8" fill="none" stroke="#dcfb79" stroke-width="3"/></svg>Order Check</a>
+<span class="local">Local processing</span>
+</div></header>
+<main class="shell">
+<section class="row intro">
+<div><h1>Stock movement report</h1>
+<p>Paste Excel cells or CSV with headers to see which items ran short or need reordering.</p></div>
+<div class="actions"><button id="sample">Load example</button><button id="clear">Clear both</button></div>
+</section>
+<div class="sources">
+<section class="source">
+<h2><span class="number">01</span><label for="stock">Opening stock</label></h2>
+<div class="status" id="stockHint">One row per SKU. Reorder is the minimum stock level.</div>
+<textarea id="stock" aria-describedby="stockHint" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="SKU,Opening,Reorder">SKU	Opening	Reorder
+001	8	3
+1	12	4
+MUG-02	9	2
+TEA-04	5	1</textarea>
+</section>
+<section class="source">
+<h2><span class="number">02</span><label for="moves">Movements</label></h2>
+<div class="status" id="movesHint">Use a unique ID per row. Enter +5 for five units in or -5 for five out.</div>
+<textarea id="moves" aria-describedby="movesHint" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="ID,SKU,Change">ID	SKU	Change
+R-01	001	+3
+S-01	001	-13
+S-02	1	-8
+R-02	MUG-02	+4</textarea>
+</section>
+</div>
+<div class="row under"><span id="exampleNote" role="status"></span><button id="run">Calculate stock →</button></div>
+<div id="message" class="error" role="alert"></div>
+<section id="report" class="report" hidden>
+<div class="banner">
+<div class="row report-title"><h2>Closing stock</h2><button id="export">Save all rows as CSV ↓</button></div>
+<div class="totals" role="status">
+<div><span>SKUs checked</span><strong id="total"></strong></div>
+<div><span>Shortage</span><strong id="short"></strong></div>
+<div><span>Reorder</span><strong id="low"></strong></div>
+<div><span>OK</span><strong id="ok"></strong></div>
+</div></div>
+<div class="row filters"><label><input type="checkbox" id="flagged">Only shortages and reorders</label><span id="shown" role="status"></span></div>
+<div class="table" tabindex="0" role="region" aria-label="Stock by SKU">
+<table aria-label="Closing quantities"><thead><tr><th>SKU</th><th>Opening</th><th>Received</th><th>Issued</th><th>Closing</th><th>Reorder point</th><th>Status</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<div class="empty" hidden id="empty">All closing quantities are above their reorder points.</div>
+</div>
+</section>
+<p class="info">Closing stock equals opening units plus receipts minus issues. A negative balance is a shortage. A nonnegative balance at or below the reorder point triggers a reorder flag. Only the final balance is checked.</p>
+<details><summary>How to prepare the tables and open the CSV in Excel</summary>
+<p>Use one location and one period per report. Include the headers shown above and up to 5,000 data rows per table. Use whole units. With no movements, paste just the movement headers. Duplicate IDs, unknown SKUs and duplicate stock rows stop the calculation.</p>
+<p>Match case and keep leading zeros. Format SKU and ID as text before copying from Excel. Import the CSV with SKU set to text. Potential formula prefixes in SKUs get a leading apostrophe. This tool reads pasted text only. It never opens or changes a workbook.</p>
+</details>
+<footer class="row"><a href="template-fill.html">Fill a template by SKU →</a><a rel="noreferrer" href="https://github.com/Lz020316/order-check/issues/new?title=Stock%20movement%20report&amp;body=With%20a%20fictional%20SKU%20and%20made-up%20movements%2C%20I%20expected%20">Send feedback using fictional data on GitHub ↗</a></footer>
+</main>
+<script>/* One source row represents one quantity movement, including split shipments. */
+const OrderData = (() => {
+  const MAX_ROWS = 25000, MAX_FIELDS = 150, MAX_UNITS = 999999999;
+  const aliases = [
+    ['order','orderno','ordernumber','orderid','incrementid','orderreference','salesorder','po','pono','ponumber','订单','订单号','订单编号','销售单号','订单号码','订单id','注文番号'],
+    ['sku','sellersku','item','productcode','itemcode','itemsku','variant sku','partnumber','partno','货号','产品编号','产品编码','商品编码','商家编码','商品sku','物料编码','品番'],
+    ['qty','quantity','units','count','数量','件数','個数']
+  ];
+  const shipmentIds = ['shipmentid','shipmentnumber','shipmentno','warehouseshipmentid','发货单号','仓库发货单号','出库单号'];
+  const quantityAliases = {
+    orders:['ordered','orderedqty','qtyordered','orderedquantity','quantityordered','quantitypurchased','orderqty','订购','下单数量','订购数量','订单数量','订购量','受注数'],
+    ships:['shipped','shippedqty','qtyshipped','shippedquantity','quantityshipped','shippedunits','dispatchqty','发货','发货数量','已发货数量','已发数量','发货量','发货数','出荷数']
+  };
+  const shopifyOrder = ['name','lineitemsku','lineitemquantity'];
+  const norm = s => s.toLowerCase().replace(/[\s_#.\-]/gu, '');
+  function fail(code, row) { throw Object.assign(new Error(code), {code, row}); }
+  // Ignore separators inside quotes when detecting the first record's format.
+  function delimiter(text) {
+    const counts = new Map([['\t',0],[',',0],[';',0]]);
+    let quoted = false;
+    for (const c of text) {
+      if (c === '"') quoted = !quoted;
+      if (quoted) continue;
+      if (c === '\n') break;
+      if (counts.has(c)) counts.set(c,counts.get(c)+1);
+    }
+    return [...counts].sort((a,b) => b[1]-a[1])[0][0];
+  }
+  function read(input, side, linkShipments=false, maxRows=MAX_ROWS) {
+    if (input.length > 5000000) fail('tooBig');
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]/.test(input)) fail('invalidFile');
+    const normalized = input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    const first = normalized.search(/[^ \t\n]/);
+    if (first < 0) return null;
+    const begin = normalized.lastIndexOf('\n',first)+1;
+    const preserve = side === 'template';
+    if (preserve && begin) fail('width',1);
+    const text = normalized.slice(begin);
+    const sep = delimiter(text), rows = [];
+    let line = 1;
+    for (let i=0;i<begin;i++) if(normalized[i]==='\n') line++;
+    let start = line, fields = [], part = '', quoted = false, afterQuote = false;
+    for (let i=0;i<=text.length;i++) {
+      const c = i === text.length ? '\n' : text[i];
+      if (quoted) {
+        if (c === '"') {
+          if (text[i+1] === '"') { part += '"'; i++; }
+          else { quoted = false; afterQuote = true; }
+        } else {
+          if (c === '\n') line++;
+          part += c;
+        }
+      } else if (c === sep || c === '\n') {
+        fields.push(preserve ? part : part.trim());
+        part = ''; afterQuote = false;
+        if (fields.length > MAX_FIELDS) fail('tooWide',start);
+        if (c === '\n') {
+          if (fields.some(Boolean) || (side==='table' && fields.length>1) || (preserve && (i < text.length || fields.length>1))) {
+            if (rows.length && fields.length !== rows[0].fields.length) fail('width',start);
+            if (rows.length > maxRows) fail('tooMany',start);
+            rows.push({fields, line:start});
+          }
+          fields = []; start = ++line;
+        }
+      } else if (afterQuote) {
+        if (preserve || !/\s/.test(c)) fail('quote',start);
+      } else if (c === '"') {
+        if (preserve ? part : part.trim()) fail('quote',start);
+        part=''; quoted=true;
+      } else part+=c;
+      if (part.length > 8192) fail('tooLong',start);
+    }
+    if (quoted) fail('quote',start);
+    if (!rows.length) return null;
+    const header = rows.shift().fields;
+    if (side==='table' || preserve) return {header, rows};
+    if (side==='links' && header.length<2) fail('needLinks');
+    if (side!=='links' && header.length<3) fail('needCols');
+    if (!rows.length) fail('empty');
+    // Only Shopify's complete order header makes "Name" an order number.
+    const keys = header.map(norm);
+    const shopify = side==='orders' && shopifyOrder.every(key=>keys.includes(key));
+    const fieldsByRole = side==='links' ? [shipmentIds, aliases[0]] :
+      side==='ships' && linkShipments ? [shipmentIds, aliases[1], aliases[2]] : aliases;
+    const columns = fieldsByRole.map((names,j) => {
+      const set = new Set((j===2 ? names.concat(quantityAliases[side]) : names).map(norm));
+      if (shopify) set.add(shopifyOrder[j]);
+      const matches = keys.flatMap((key,i)=>set.has(key) ? [i] : []);
+      return matches.length===1 ? matches[0] : -1;
+    });
+    return {header, columns, rows};
+  }
+  function validateColumns(source, count) {
+    const cols = source.columns;
+    if (cols.length !== count || cols.some(c=>!Number.isInteger(c)||c<0||c>=source.header.length)) fail('mapping');
+    if (new Set(cols).size !== count) fail('duplicate');
+    return cols;
+  }
+  function identifiers(a,b,line) {
+    if (!a || !b || /[\r\n\t]/.test(a+b)) fail('missingId',line);
+    if (a.length>160 || b.length>160) fail('longId',line);
+  }
+  function shipmentOrders(source) {
+    const [idCol,orderCol]=validateColumns(source,2);
+    const links=new Map();
+    for (const {fields,line} of source.rows) {
+      const id=fields[idCol], order=fields[orderCol];
+      identifiers(id,order,line);
+      if (links.has(id) && links.get(id)!==order) fail('conflict',line);
+      links.set(id,order);
+    }
+    return links;
+  }
+  function aggregate(source,links) {
+    const cols=validateColumns(source,3);
+    if (/^\d+$/.test(source.header[cols[2]])) fail('header');
+    const items = new Map();
+    for (const {fields,line} of source.rows) {
+      const [reference,sku,raw] = cols.map(c=>fields[c]);
+      identifiers(reference,sku,line);
+      const order=links ? links.get(reference) : reference;
+      if (!order) fail('unlinked',line);
+      if (!/^\d+$/.test(raw) || Number(raw)>MAX_UNITS) fail('badQty',line);
+      const id=JSON.stringify([order,sku]);
+      if (!items.has(id)) items.set(id,{order,sku,qty:0,lines:[]});
+      const item=items.get(id);
+      item.qty+=Number(raw);
+      item.lines.push(line);
+    }
+    return items;
+  }
+  function match(orders,ships) {
+    const result=[];
+    for (const key of new Set([...orders.keys(),...ships.keys()])) {
+      const a=orders.get(key), b=ships.get(key);
+      const {order,sku}=a||b, expected=a?.qty??0, sent=b?.qty??0, delta=sent-expected;
+      const state=!a?'extra':!b?'absent':delta<0?'short':delta>0?'over':'ok';
+      result.push({order,sku,expected,sent,delta,state,left:a?.lines||[],right:b?.lines||[]});
+    }
+    return result.sort((a,b)=>Number(a.state==='ok')-Number(b.state==='ok'));
+  }
+  function csv(records) {
+    const escape = value => {
+      if (typeof value === 'number') return String(value);
+      const s=String(value);
+      const prefix = /^[\s\u200b-\u200f\u202a-\u202e\u2060\ufeff]*[=+@\-＝＋＠－]/u.test(s) ? "'" : '';
+      return '"'+prefix+s.replaceAll('"','""')+'"';
+    };
+    return '\uFEFF'+records.map(r=>r.map(escape).join(',')).join('\r\n')+'\r\n';
+  }
+  return {read,aggregate,shipmentOrders,match,csv};
+})();
+if (typeof module!=='undefined') module.exports=OrderData;
+
+const StockReport = (() => {
+  const data = typeof module === 'undefined' ? OrderData : require('./compare.js');
+  const errors = {
+    tooBig: 'Limit the file to 5 million characters.',
+    invalidFile: 'Remove invalid characters or use UTF-8.',
+    quote: 'Check quoted fields.',
+    width: 'Use three fields on every row.',
+    tooWide: 'Use only the required columns.',
+    tooLong: 'Limit each field to 8192 characters.',
+    tooMany: 'Limit the table to 5000 data rows.'
+  };
+
+  function fail(name, line, message) {
+    throw new Error(name + ' line ' + line + ': ' + message);
+  }
+
+  function read(text, name, columns) {
+    let table;
+    try {
+      table = data.read(text, 'template', false, 5000);
+    } catch (error) {
+      let line = error.row;
+      if (error.code === 'invalidFile') {
+        const prefix = text.split(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]/, 1)[0];
+        line = prefix.split(/\r\n?|\n/).length;
+      }
+      fail(name, line || 1, errors[error.code] || 'Check the input format.');
+    }
+    const headings = table?.header.map(h => h.trim().toLowerCase()) || [];
+    const indexes = columns.map(column => headings.indexOf(column.toLowerCase()));
+    if (headings.length !== columns.length || indexes.includes(-1))
+      fail(name, 1, 'Use exactly these columns: ' + columns.join(', ') + '.');
+    return table.rows.map(({fields, line}) => ({line, fields: indexes.map(i => fields[i])}));
+  }
+
+  function key(value, name, line, field) {
+    if (!value || value.trim() !== value || /[\r\n\t\u2028\u2029]/.test(value))
+      fail(name, line, 'Check ' + field + ' for blanks, outer spaces or line breaks.');
+  }
+
+  function quantity(value, line, field) {
+    const n = Number(value);
+    if (field === 'Change') {
+      if (!/^[+-]?\d+$/.test(value) || !n || Math.abs(n) > 999999999)
+        fail('Movements', line, 'Use a nonzero integer from -999999999 to 999999999 for Change.');
+    } else if (!/^\d+$/.test(value) || n > 999999999) {
+      fail('Stock', line, 'Use an integer from 0 to 999999999 for ' + field + '.');
+    }
+    return n;
+  }
+
+  function run(openingText, movesText) {
+    const stock = new Map();
+    const ids = new Set();
+    const rows = read(openingText, 'Stock', ['SKU', 'Opening', 'Reorder']);
+    if (!rows.length) fail('Stock', 2, 'Include at least one stock item.');
+    for (const {fields: [sku, start, threshold], line} of rows) {
+      key(sku, 'Stock', line, 'SKU');
+      if (stock.has(sku)) fail('Stock', line, 'Duplicate SKU.');
+      const opening = quantity(start, line, 'Opening');
+      const reorder = quantity(threshold, line, 'Reorder');
+      stock.set(sku, {sku, opening, received: 0, issued: 0, reorder});
+    }
+
+    const moves = read(movesText, 'Movements', ['ID', 'SKU', 'Change']);
+    for (const {fields: [id, sku, amount], line} of moves) {
+      key(id, 'Movements', line, 'ID');
+      key(sku, 'Movements', line, 'SKU');
+      if (ids.has(id)) fail('Movements', line, 'Duplicate ID.');
+      ids.add(id);
+      const item = stock.get(sku);
+      if (!item) fail('Movements', line, 'SKU is missing from Stock.');
+      const change = quantity(amount, line, 'Change');
+      if (change > 0) item.received += change;
+      else item.issued -= change;
+    }
+    return Array.from(stock.values(), ({sku, opening, received, issued, reorder}) => {
+      const closing = opening + received - issued;
+      const status = closing < 0 ? 'Shortage' : closing <= reorder ? 'Reorder' : 'OK';
+      return {sku, opening, received, issued, closing, reorder, status};
+    });
+  }
+
+  function exportCsv(rows) {
+    return data.csv([
+      ['SKU', 'Opening', 'Received', 'Issued', 'Closing', 'Reorder', 'Status'],
+      ...rows.map(r => [r.sku, r.opening, r.received, r.issued, r.closing, r.reorder, r.status])
+    ]);
+  }
+  return {run, exportCsv};
+})();
+if (typeof module !== 'undefined') module.exports = StockReport;
+
+const get = id => document.getElementById(id);
+const inputs = [get('stock'), get('moves')];
+const headings = Array.from(document.querySelectorAll('th'), th => th.textContent);
+let rows = [];
+
+function reset() {
+  rows = [];
+  get('report').hidden = true;
+  get('export').disabled = true;
+  get('rows').replaceChildren();
+  get('message').textContent = '';
+  get('flagged').checked = false;
+  const [stock, moves] = inputs.map(field => field.value === field.defaultValue);
+  get('exampleNote').textContent = stock && moves ? 'Fictional example · Replace both tables to check your stock.'
+    : stock ? 'Opening stock still contains the example.'
+    : moves ? 'The movements table still contains the example.'
+    : 'Up to 5,000 rows per table. Your entries stay in this tab.';
+}
+
+function showRows() {
+  const visible = get('flagged').checked ? rows.filter(r => r.status !== 'OK') : rows;
+  const body = document.createDocumentFragment();
+  for (const r of visible) {
+    const tr = document.createElement('tr');
+    tr.className = 'entry';
+    [r.sku, r.opening, r.received, r.issued, r.closing, r.reorder].forEach((value, index) => {
+      const td = tr.insertCell();
+      td.dataset.label = headings[index];
+      td.textContent = value;
+    });
+    const tag = document.createElement('span');
+    tag.textContent = r.status;
+    tag.className = 'tag ' + (r.status === 'OK' ? 'ok' : r.status === 'Reorder' ? 'over' : '');
+    tr.insertCell().append(tag);
+    body.append(tr);
+  }
+  get('rows').replaceChildren(body);
+  get('shown').textContent = visible.length + ' of ' + rows.length + ' shown';
+  get('empty').hidden = visible.length > 0;
+}
+
+function calculate() {
+  reset();
+  try {
+    rows = StockReport.run(get('stock').value, get('moves').value);
+  } catch (error) {
+    get('message').textContent = error.message;
+    return;
+  }
+  get('total').textContent = rows.length;
+  get('short').textContent = rows.filter(r => r.status === 'Shortage').length;
+  get('low').textContent = rows.filter(r => r.status === 'Reorder').length;
+  get('ok').textContent = rows.filter(r => r.status === 'OK').length;
+  showRows();
+  get('export').disabled = false;
+  get('report').hidden = false;
+}
+
+for (const field of inputs) field.oninput = reset;
+get('run').onclick = calculate;
+get('flagged').onchange = showRows;
+get('sample').onclick = () => {
+  for (const field of inputs) field.value = field.defaultValue;
+  calculate();
+};
+get('clear').onclick = () => {
+  for (const field of inputs) field.value = '';
+  reset();
+  get('stock').focus();
+};
+get('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([StockReport.exportCsv(rows)], {type:'text/csv;charset=utf-8'}));
+  a.download = 'closing-stock.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+calculate();
+</script>
+</html>
