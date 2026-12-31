@@ -6,7 +6,7 @@ Compare orders with shipments by order number and SKU. See which items were shor
 
 Both files total 40 items. Select **To review** to see the four discrepancies. The comparison runs in your browser without uploading your files.
 
-**[Check stock movements](https://lz020316.github.io/order-check/stock.html)** · SKU `001` starts with 8 units, receives 3 and ships 13. The report flags a shortage of 2. SKU `1` finishes exactly at its reorder point of 4. Open two UTF-8 CSV or TSV files (up to 5 MB and 5,000 rows each) or paste opening balances and signed movements from Excel. Filter for both flags and save all balances as CSV. Duplicate movement IDs stop the calculation. [Save the standalone HTML](docs/stock.html) to work offline.
+**[Check stock movements](https://lz020316.github.io/order-check/stock.html)** · SKU `001` starts with 8 units, receives 3 and ships 13. The report flags a shortage of 2. SKU `1` has 6 on hand, but 2 are on hold. That leaves 4 available, right at the reorder point. The optional `Reserved` column counts only units still on hold at closing. Omit it to keep the original seven-column export. Open two UTF-8 CSV or TSV files (up to 5 MB and 5,000 rows each) or paste opening balances and signed movements from Excel. Filter for both flags and save all balances as CSV. Duplicate movement IDs stop the calculation. [Save the standalone HTML](docs/stock.html) to work offline.
 
 **[Fill a product template by SKU](https://lz020316.github.io/order-check/template-fill.html)** · In the sample, `001` and `1` get different photos. The vase stays on hold because its two finishes disagree. Paste two tables with the SKU first, map the fields and save a filled CSV and a cell-by-cell audit. Both downloads include held rows. Import the SKU column as text. Works offline with [one HTML file](docs/template-fill.html). No workbook is edited.
 
@@ -131,7 +131,7 @@ GitHub requires sign-in. Your request will be public. Leave out real files, orde
 
 ## 中文说明
 
-[库存收发与补货检查](https://lz020316.github.io/order-check/stock.html)可直接粘贴 Excel 单元格或 CSV。示例中货号 `001` 期初 8 件，入库 3 件，出库 13 件，缺 2 件。货号 `1` 剩 4 件，刚好达到补货线。勾选筛选框只看缺货和待补货项，下载的 CSV 仍保留全部货号。按文本导入货号列可保留前导零。
+[库存收发与补货检查](https://lz020316.github.io/order-check/stock.html)可直接粘贴 Excel 单元格或 CSV。示例中货号 `001` 期初 8 件，入库 3 件，出库 13 件，缺 2 件。货号 `1` 期末有 6 件，其中 2 件已预留，可售 4 件，刚好达到补货线。可选列 `Reserved` 只填期末仍未发货的预留量。已发货的只记出库。省略该列时按期末库存检查，仍导出原来的七列。勾选筛选框只看缺货和待补货项，下载的 CSV 仍保留全部货号。按文本导入货号列可保留前导零。
 
 [Medusa 库存里，杯子是 7 只还是 14 只？](https://lz020316.github.io/order-check/csv-diff.html#medusa) 多关联一个商品规格，导出表里就多了一行相同的 7 只。切换中文，筛选“仅规格关联变化”即可单独看到杯子。箱子库存则确实从 12 个降至 10 个。工具按 `Item Id` 匹配，只核对关联的 `Variant Id` 和各仓的 `Location [name] Stocked Quantity`。数量去除首尾空格后按文本比对。同一库存项在同一仓库的记录冲突时，会提示原始行号并暂停导出。
 

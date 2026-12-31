@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Stock movement report · Order Check</title>
-<meta name="description" content="Open CSV or TSV files or paste stock and movement records to check closing quantities, shortages and reorder points by SKU. Works offline.">
+<meta name="description" content="Check closing stock, reserved units, quantities available to sell and reorder points by SKU. Use CSV, TSV or pasted tables offline.">
 <style>:root{--ink:#102f35;--muted:#50696a;--line:#cfddda;--base:#f2f6f4;--accent:#08685f;--deep:#0c373b;--lime:#dcfb79}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -152,7 +152,8 @@ li{margin:7px 0}
 .source{gap:8px}
 .source .row{flex-wrap:wrap;gap:6px}
 .source h2{font-size:17px}
-textarea{white-space:pre;tab-size:10;height:146px}
+textarea{white-space:pre;tab-size:9;height:146px}
+.source textarea{margin-top:auto}
 .under{margin:15px 0;align-items:center}
 #run{background:var(--deep);color:white;border-color:var(--deep);padding-inline:20px}
 #run:hover{background:var(--accent)}
@@ -166,17 +167,32 @@ textarea{white-space:pre;tab-size:10;height:146px}
 th{position:sticky;top:0}
 td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 td:first-child{white-space:pre-wrap;font-family:ui-monospace,monospace}
-td:nth-child(5){font-weight:700}
+td[data-label="Closing"],td[data-label="Available"]{font-weight:700}
+.with-holds td[data-label="Closing"]{font-weight:400}
+.with-holds td[data-label="Available"]{color:var(--accent)}
+td[data-label="Available"].negative{color:#a33019}
 tr.entry{cursor:auto}
 .info{margin-top:14px;font-size:13px}
 footer{border-top:1px solid var(--line);padding:16px 0 30px}
+@media(min-width:621px) and (max-width:1000px){
+ .table :is(td,th){padding-inline:7px}
+ .table td:first-child,.table td:nth-child(2){min-width:68px}
+}
+@media(min-width:621px) and (max-width:699px){
+ .with-holds .table :is(td,th){padding-inline:4px}
+ .with-holds .table td:first-child,.with-holds .table td:nth-child(2){min-width:54px}
+ .with-holds th[data-key="reorder"]{white-space:normal}
+}
 @media(max-width:620px){
  .under{align-items:stretch;gap:8px}
  .table{max-height:max(62vh,700px)}
  .report-title{justify-content:space-between}
  .entry td:nth-child(2){grid-column:auto}
  .entry td:nth-child(6){grid-column:2/4}
- .entry td:nth-child(6):before{content:attr(data-label)}
+ .entry td:not(:last-child):before{content:attr(data-label)}
+ .with-holds .entry td:first-child{grid-column:1}
+ .with-holds .entry td:nth-child(6){grid-column:auto}
+ .with-holds .entry td:nth-child(8){grid-area:1/2}
  .entry td:last-child{grid-area:1/3;text-align:right!important}
  .entry td:first-child{white-space:pre-wrap}
  .entry td{font-variant-numeric:tabular-nums}
@@ -191,28 +207,28 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px}
 <main class="shell">
 <section class="row intro">
 <div><h1>Stock movement report</h1>
-<p>Open CSV or TSV files, or paste Excel cells with headers. Check shortages and reorder points by SKU.</p></div>
+<p>See what’s left to sell after shipments and reservations. Open CSV or TSV files, or paste cells from Excel.</p></div>
 <div class="actions"><button id="sample">Load example</button><button id="clear">Clear both</button></div>
 </section>
 <div class="sources">
 <section class="source">
 <div class="row"><h2><span class="number">01</span><label for="stock">Opening stock</label></h2>
 <button class="upload" data-for="stock" aria-label="Open file for opening stock">Open file</button></div>
-<div class="status" id="stockHint">One row per SKU. Reorder is the minimum stock level.</div>
-<textarea id="stock" aria-describedby="stockHint" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="SKU,Opening,Reorder">SKU	Opening	Reorder
-001	8	3
-1	12	4
-MUG-02	9	2
-TEA-04	5	1</textarea>
+<div class="status" id="stockHint">One row per SKU. The optional Reserved column counts units still on hold at closing.</div>
+<textarea id="stock" aria-describedby="stockHint" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="SKU,Opening,Reorder">SKU	Opening	Reorder	Reserved
+001	8	3	0
+1	12	4	2
+MUG-02	9	2	3
+TEA-04	5	1	0</textarea>
 </section>
 <section class="source">
 <div class="row"><h2><span class="number">02</span><label for="moves">Movements</label></h2>
 <button class="upload" data-for="moves" aria-label="Open file for movements">Open file</button></div>
-<div class="status" id="movesHint">Use a unique ID per row. Enter +5 for five units in or -5 for five out.</div>
+<div class="status" id="movesHint">Use a unique ID per row. Enter +5 for five units in or -5 for five out. Exclude unshipped holds.</div>
 <textarea id="moves" aria-describedby="movesHint" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="ID,SKU,Change">ID	SKU	Change
 R-01	001	+3
 S-01	001	-13
-S-02	1	-8
+S-02	1	-6
 R-02	MUG-02	+4</textarea>
 </section>
 </div>
@@ -230,14 +246,19 @@ R-02	MUG-02	+4</textarea>
 </div></div>
 <div class="row filters"><label><input type="checkbox" id="flagged">Only shortages and reorders</label><span id="shown" role="status"></span></div>
 <div class="table" tabindex="0" role="region" aria-label="Stock by SKU">
-<table aria-label="Closing quantities"><thead><tr><th>SKU</th><th>Opening</th><th>Received</th><th>Issued</th><th>Closing</th><th>Reorder point</th><th>Status</th></tr></thead>
+<table aria-label="Closing quantities"><thead><tr>
+<th data-key="sku">SKU</th><th data-key="opening">Opening</th><th data-key="received">Received</th><th data-key="issued">Issued</th>
+<th data-key="closing">Closing</th><th data-key="reserved">Reserved</th><th data-key="available">Available</th><th data-key="reorder">Reorder point</th><th>Status</th>
+</tr></thead>
 <tbody id="rows"></tbody></table>
-<div class="empty" hidden id="empty">All closing quantities are above their reorder points.</div>
+<div class="empty" hidden id="empty">All SKUs are above their reorder points.</div>
 </div>
 </section>
-<p class="info">Closing stock equals opening units plus receipts minus issues. A negative balance is a shortage. A nonnegative balance at or below the reorder point triggers a reorder flag. Only the final balance is checked.</p>
+<p class="info"><strong>Closing</strong> is opening stock plus receipts minus issues. <strong>Available</strong> is closing stock minus reserved units. A negative available quantity means a shortage. From zero through the reorder point, the report flags a reorder.</p>
 <details><summary>How to prepare the tables and open the CSV in Excel</summary>
 <p>Use one location and one period per report. Include the headers shown above and up to 5,000 data rows per table. Use whole units. With no movements, paste just the movement headers. Duplicate IDs, unknown SKUs and duplicate stock rows stop the calculation.</p>
+<p>Enter physical quantities in Opening. If you include Reserved, enter the outstanding holds at the end of the period for each SKU. Use 0 for none. Once an order ships, remove those units from Reserved and enter the shipment as a negative movement. Only the final balance is checked.</p>
+<p>For a report without holds, use just SKU, Opening and Reorder. Flags then use Closing. To start another period, use the previous Closing as Opening and refresh any holds.</p>
 <p>Use UTF-8 CSV or TSV files up to 5 MB each. For Excel workbooks, paste cells or export each sheet separately. Files stay in your browser.</p>
 <p>Match case and keep leading zeros. Format SKU and ID as text before copying from Excel. Import the CSV with SKU set to text. Potential formula prefixes in SKUs get a leading apostrophe.</p>
 </details>
@@ -403,8 +424,8 @@ const StockReport = (() => {
     tooBig: 'Limit the file to 5 million characters.',
     invalidFile: 'Remove invalid characters or use UTF-8.',
     quote: 'Check quoted fields.',
-    width: 'Use three fields on every row.',
-    tooWide: 'Use only the required columns.',
+    width: 'Use the same number of fields as the header on every row.',
+    tooWide: 'Use only the supported columns.',
     tooLong: 'Limit each field to 8192 characters.',
     tooMany: 'Limit the table to 5000 data rows.'
   };
@@ -413,7 +434,7 @@ const StockReport = (() => {
     throw new Error(name + ' line ' + line + ': ' + message);
   }
 
-  function read(text, name, columns) {
+  function read(text, name, required, optional) {
     let table;
     try {
       table = data.read(text, 'template', false, 5000);
@@ -426,9 +447,13 @@ const StockReport = (() => {
       fail(name, line || 1, errors[error.code] || 'Check the input format.');
     }
     const headings = table?.header.map(h => h.trim().toLowerCase()) || [];
+    const columns = optional && headings.includes(optional.toLowerCase())
+      ? [...required, optional] : required;
     const indexes = columns.map(column => headings.indexOf(column.toLowerCase()));
-    if (headings.length !== columns.length || indexes.includes(-1))
-      fail(name, 1, 'Use exactly these columns: ' + columns.join(', ') + '.');
+    if (headings.length !== columns.length || indexes.includes(-1)) {
+      const suffix = optional ? ' and optionally ' + optional : '';
+      fail(name, 1, 'Use exactly these columns: ' + required.join(', ') + suffix + '.');
+    }
     return table.rows.map(({fields, line}) => ({line, fields: indexes.map(i => fields[i])}));
   }
 
@@ -451,14 +476,16 @@ const StockReport = (() => {
   function run(openingText, movesText) {
     const stock = new Map();
     const ids = new Set();
-    const rows = read(openingText, 'Stock', ['SKU', 'Opening', 'Reorder']);
+    const rows = read(openingText, 'Stock', ['SKU', 'Opening', 'Reorder'], 'Reserved');
     if (!rows.length) fail('Stock', 2, 'Include at least one stock item.');
-    for (const {fields: [sku, start, threshold], line} of rows) {
+    for (const {fields: [sku, start, threshold, held], line} of rows) {
       key(sku, 'Stock', line, 'SKU');
       if (stock.has(sku)) fail('Stock', line, 'Duplicate SKU.');
       const opening = quantity(start, line, 'Opening');
       const reorder = quantity(threshold, line, 'Reorder');
-      stock.set(sku, {sku, opening, received: 0, issued: 0, reorder});
+      const item = {sku, opening, received: 0, issued: 0, reorder};
+      if (held !== undefined) item.reserved = quantity(held, line, 'Reserved');
+      stock.set(sku, item);
     }
 
     const moves = read(movesText, 'Movements', ['ID', 'SKU', 'Change']);
@@ -473,17 +500,22 @@ const StockReport = (() => {
       if (change > 0) item.received += change;
       else item.issued -= change;
     }
-    return Array.from(stock.values(), ({sku, opening, received, issued, reorder}) => {
+    return Array.from(stock.values(), ({sku, opening, received, issued, reorder, reserved}) => {
       const closing = opening + received - issued;
-      const status = closing < 0 ? 'Shortage' : closing <= reorder ? 'Reorder' : 'OK';
-      return {sku, opening, received, issued, closing, reorder, status};
+      const available = closing - (reserved ?? 0);
+      const status = available < 0 ? 'Shortage' : available <= reorder ? 'Reorder' : 'OK';
+      const allocation = reserved === undefined ? {} : {reserved, available};
+      return {sku, opening, received, issued, closing, ...allocation, reorder, status};
     });
   }
 
   function exportCsv(rows) {
+    const withReserved = rows[0]?.reserved !== undefined;
+    const extra = withReserved ? ['Reserved', 'Available'] : [];
     return data.csv([
-      ['SKU', 'Opening', 'Received', 'Issued', 'Closing', 'Reorder', 'Status'],
-      ...rows.map(r => [r.sku, r.opening, r.received, r.issued, r.closing, r.reorder, r.status])
+      ['SKU', 'Opening', 'Received', 'Issued', 'Closing', ...extra, 'Reorder', 'Status'],
+      ...rows.map(r => [r.sku, r.opening, r.received, r.issued, r.closing,
+        ...(withReserved ? [r.reserved, r.available] : []), r.reorder, r.status])
     ]);
   }
   return {run, exportCsv};
@@ -492,7 +524,7 @@ if (typeof module !== 'undefined') module.exports = StockReport;
 
 const get = id => document.getElementById(id);
 const inputs = [get('stock'), get('moves')];
-const headings = Array.from(document.querySelectorAll('th'), th => th.textContent);
+const columns = Array.from(document.querySelectorAll('th[data-key]'));
 let rows = [];
 
 function reset() {
@@ -510,16 +542,19 @@ function reset() {
 }
 
 function showRows() {
+  const fields = columns.filter(th => !th.hidden);
   const visible = get('flagged').checked ? rows.filter(r => r.status !== 'OK') : rows;
   const body = document.createDocumentFragment();
   for (const r of visible) {
     const tr = document.createElement('tr');
     tr.className = 'entry';
-    [r.sku, r.opening, r.received, r.issued, r.closing, r.reorder].forEach((value, index) => {
+    for (const th of fields) {
+      const value = r[th.dataset.key];
       const td = tr.insertCell();
-      td.dataset.label = headings[index];
+      td.dataset.label = th.textContent;
       td.textContent = value;
-    });
+      if (th.dataset.key === 'available' && value < 0) td.classList.add('negative');
+    }
     const tag = document.createElement('span');
     tag.textContent = r.status;
     tag.className = 'tag ' + (r.status === 'OK' ? 'ok' : r.status === 'Reorder' ? 'over' : '');
@@ -539,6 +574,8 @@ function calculate() {
     get('message').textContent = error.message;
     return;
   }
+  for (const th of columns) th.hidden = !(th.dataset.key in rows[0]);
+  get('report').classList.toggle('with-holds', 'reserved' in rows[0]);
   get('total').textContent = rows.length;
   get('short').textContent = rows.filter(r => r.status === 'Shortage').length;
   get('low').textContent = rows.filter(r => r.status === 'Reorder').length;
